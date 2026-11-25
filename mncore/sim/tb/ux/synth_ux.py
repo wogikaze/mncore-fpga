@@ -48,9 +48,21 @@ def main(argv=None):
     ap.add_argument("--top", default="mn_ux")
     ap.add_argument("--unit", default="ux")
     ap.add_argument("--files", nargs="*")
+    ap.add_argument("--list", help="a files.txt (e.g. mncore/fpga/top_m3/files.txt)")
+    ap.add_argument("--hier", action="store_true", help="keep the hierarchy (-noflatten) and print per module")
     ap.add_argument("--param", action="append", default=[])
     a = ap.parse_args(argv)
-    if a.files:
+    if a.list:
+        files, inc = [], []
+        for raw in (ROOT / a.list).read_text(encoding="utf-8").splitlines():
+            line = raw.split("#", 1)[0].strip()
+            if not line or line.startswith("rtl_top:"):
+                continue
+            if line.startswith("incdir:"):
+                inc.append(line.split(":", 1)[1].strip())
+                continue
+            files.append(line)
+    elif a.files:
         files, inc = a.files, []
     else:
         files, cfg = unit_files(a.unit)
@@ -58,9 +70,10 @@ def main(argv=None):
     incs = " ".join(f"-I{d}" for d in inc)
     reads = " ".join(f"read_verilog {incs} {f};" for f in files)
     chp = "".join(f" chparam -set {kv.split('=', 1)[0]} {kv.split('=', 1)[1]} {a.top};" for kv in a.param)
-    script = f"{reads}{chp} synth_gowin -family gw2a -top {a.top} -nowidelut; stat"
+    script = f"{reads}{chp} synth_gowin -family gw2a -top {a.top} -nowidelut{' -noflatten' if a.hier else ''}; stat"
     (HERE / "build").mkdir(exist_ok=True)
-    log = HERE / "build" / f"synth_{a.top}.log"
+    tag = "".join(f"_{kv.replace('=', '')}" for kv in a.param) + ("_hier" if a.hier else "")
+    log = HERE / "build" / f"synth_{a.top}{tag}.log"
     r = subprocess.run(["yosys", "-p", script], cwd=ROOT, capture_output=True, text=True)
     log.write_text(r.stdout + r.stderr, encoding="utf-8")
     if r.returncode:

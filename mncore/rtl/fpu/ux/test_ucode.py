@@ -23,7 +23,7 @@ import ucode  # noqa: E402
 from ux import Sim, M32  # noqa: E402
 from vecio import VecFile  # noqa: E402
 
-KIND_MAU, KIND_FPALU, KIND_BFN = 0, 1, 2
+KIND_MAU, KIND_FPALU, KIND_BFN, KIND_IMMS, KIND_IMMU = 0, 1, 2, 3, 4
 
 
 def words(v128):
@@ -81,6 +81,16 @@ class Engine:
         self.record(KIND_BFN, job, regs, out, s.FA)
         return out, n
 
+    def imm(self, kind, payload):
+        s = self.sim
+        regs = list(s.R[0:20])
+        n = s.run(payload, kind)
+        z = 0
+        for w in s.ZA:
+            z = (z << 32) | w
+        self.record(kind, payload, regs, [z], s.FA)
+        return z, s.FA, n
+
     def fpalu(self, job, x, y):
         s = self.sim
         for i, w in enumerate(words(x)):
@@ -125,12 +135,27 @@ def fpalu_job(dmode, aluop, uns, iselb):
 
 
 def test_fpalu(eng, d, maxrows, only):
+    """the fpalu (FP ALU) or alu (integer ALU) vectors as ALU jobs; imm / immu as imm jobs"""
     bad = tot = 0
     for p in sorted(d.glob("*.vec")):
         if (only and only not in p.name) or "bf" in p.name:
             continue
         f = VecFile(p)
-        dm = int(f.get("dmode"), 2)
+        if f.get("op") in ("imm", "immu"):
+            kind = KIND_IMMU if f.get("op") == "immu" else KIND_IMMS
+            nb = 0
+            rows = f.rows[:maxrows] if maxrows else f.rows
+            for i, (inp, outp) in enumerate(rows):
+                z, fa, n = eng.imm(kind, inp[0])
+                tot += 1
+                if z != ((outp[0] << 64) | outp[1]) or fa != outp[2]:
+                    bad += 1
+                    nb += 1
+                    if nb <= 3:
+                        print(f"  MISMATCH {p.name} row {i + 2}: {inp[0]:08x} got {z:032x} {fa:x}")
+            print(f"{p.name:16s} rows {len(rows):6d} bad {nb:5d}")
+            continue
+        dm = int(f.get("dmode", "00"), 2)
         aluop = int(f.get("aluop"), 2)
         uns = int(f.get("is_unsigned", "0"))
         iselb = int(f.get("iselb", "000"), 2)
@@ -289,6 +314,10 @@ def main(argv=None):
         bad += b
     if "fpalu" in a.what:
         t, b = test_fpalu(eng, vec_dir("fpalu", a.fixed), a.max, a.only)
+        tot += t
+        bad += b
+    if "alu" in a.what:
+        t, b = test_fpalu(eng, vec_dir("alu", a.fixed), a.max, a.only)
         tot += t
         bad += b
     if "bfn" in a.what:

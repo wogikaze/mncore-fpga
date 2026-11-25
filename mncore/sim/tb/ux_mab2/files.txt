@@ -1,0 +1,28 @@
+# WP39: WP30's 4-PE directed programs (mncore/sim/tb/mab/fixed/all.scr, expected values from the official
+# emulator) with every ALU instruction, the MAU and bfn / bfe on the shared unit mn_ux (mn_core N_PE = 4, UX = 2).
+top: tb_core
+rtl_top: mn_mab
+incdir: mncore/rtl/dec
+define: TB_NPE=4
+define: TB_UX=2
+define: TB_SCRIPT="mncore/sim/tb/mab/fixed/all.scr"
+mncore/fpga/recipes/mn_ram_lut.v
+mncore/fpga/recipes/mn_ram_1r1w.v
+mncore/fpga/recipes/mn_mul_pipe.v
+mncore/rtl/dec/mn_dec_j.v
+mncore/rtl/alu/mn_alu_cls.v
+mncore/rtl/alu/mn_alu_rnd.v
+mncore/rtl/fpu/mn_ux_rom.v
+mncore/rtl/fpu/mn_ux.v
+mncore/rtl/pe/mn_pe_agen.v
+mncore/rtl/pe/mn_pe_treg.v
+mncore/rtl/pe/mn_pe_store.v
+mncore/rtl/pe/mn_pe_lsu.v
+mncore/rtl/pe/mn_pe_mem.v
+mncore/rtl/mab/mn_mab_mem.v
+mncore/rtl/mab/mn_mab_mrnd.v
+mncore/rtl/mab/mn_mab_mat.v
+mncore/rtl/pe/mn_pe_core.v
+mncore/rtl/mab/mn_mab.v
+mncore/rtl/core/mn_core.v
+mncore/sim/tb/core/tb_core.v

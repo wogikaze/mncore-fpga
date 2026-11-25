@@ -127,10 +127,11 @@
 // UX = 1 (WP39, M3): the FP ALU instructions, the MAU vector instructions and (through mn_mab) bfn / bfe
 // run on one shared micro-coded unit, mn_ux (rtl/fpu/mn_ux.v), instead of mn_fp_alu, mn_mau_vec and
 // mn_fp_alu_bfn; the results are the same bit for bit. Set FPALU = 1, MAU = 1 (and BFN = 1 in mn_mab) with
-// it; MAT must be 0. The integer ALU (mn_alu_int) stays. In a normal step:
+// it; MAT must be 0. UX = 1 keeps the integer ALU (mn_alu_int); UX = 2 runs the integer instructions on
+// mn_ux too (mn_alu_int left out; imm: a job whose word is the payload). In a normal step:
 //   - the gather writes the ports the unit uses into its registers, a word per clock (x R0..R3, y R4..R7
-//     for an FP ALU instruction; a R8..R11, b R12..R15, c R16..R19 for a MAU instruction), while the unit
-//     is idle;
+//     for an FP ALU instruction, or any ALU instruction with UX = 2; a R8..R11, b R12..R15, c R16..R19 for
+//     a MAU instruction), while the unit is idle;
 //   - the cycle's jobs run one after the other (FP ALU, then MAU), after the cycles before were collected;
 //     their results (za / fa, zm / fm) are read by the collect.
 //   Between steps mn_mab drives the unit for the block-float conversion of a cycle (bx_*): it writes the x
@@ -272,6 +273,7 @@ module mn_pe_core #(
 
     localparam MP   = (N_PE > 1);                  // more than one PE
     localparam UXE  = (UX != 0);                   // the shared unit mn_ux (WP39)
+    localparam UXI  = (UX >= 2);                   // ... also for the integer instructions
     localparam GRND = (FPALU != 0) || MP;          // `r` applied at the gather (else in mn_alu_int)
     localparam MX   = (MAT != 0) && MP;            // the matrix unit of the MAB (WP36)
     // the matrix unit without the vector MAU: it also keeps the MAU result of the cycle and $mauf
@@ -323,7 +325,7 @@ module mn_pe_core #(
     /* verilator lint_on PINMISSING */
 
     // ------------------------------------------------------------------ classification
-    wire cls_int, cls_fp, cls_xpe, cls_none, cls_bad;   // mn_alu_cls inside mn_alu_int
+    wire cls_int, cls_fp, cls_xpe, cls_none, cls_bad;   // mn_alu_cls (inside mn_alu_int unless UX = 2)
     // bfn / bfe (the same decode as mn_fp_alu's cls_bf)
     wire cls_bf  = (alu_aluop == 5'b11101) | ((alu_aluop == 5'b11110) & (alu_iselb[2:1] != 2'b11));
     // FP instructions of the configured FP ALU (FPALU): floor / ftoi (aluop 11110, iselb 11x)
@@ -333,6 +335,7 @@ module mn_pe_core #(
     wire fp_here = (FPALU == 1) | ((FPALU == 2) & ~fp_ft) | ((FPALU == 3) & ~fp_ft & ~fp_mm);
     wire alu_act = cls_int | (fp_here & cls_fp & ~cls_bf);   // the ALU runs this step
     wire alu_int = cls_int;                             // 1: mn_alu_int, 0: mn_fp_alu
+    wire alu_iu  = alu_int & ~UXI;                      // the instruction runs on mn_alu_int
     wire mau_vec = mau_enfma & ~mau_mmode;              // MAU vector instruction
     wire mau_act = (MAU != 0) & mau_vec;
     // matrix MAU (f / g / h) and ?mwrite on the MAB's matrix unit (MAT = 1)
@@ -599,7 +602,7 @@ module mn_pe_core #(
     // normal step) goes into the unit's registers, one word per clock (gw), while the unit is idle
     wire       ux_busy;
     reg  [1:0] gw;
-    wire       g_toux = UXE & ~rdo_q & ((glow[0] | glow[1]) ? (alu_act & ~alu_int) :
+    wire       g_toux = UXE & ~rdo_q & ((glow[0] | glow[1]) ? (alu_act & ~alu_iu) :
                                         (glow[2] | glow[3] | glow[4]) ? mau_act : 1'b0);
     wire       g_last = ~g_toux | (gw == 2'd3);
     wire g_on  = g_req & (~fr_g | fr_rdy) & lb_ok & ~(g_toux & ux_busy);
@@ -633,7 +636,7 @@ module mn_pe_core #(
     wire mau_iv = iss_on & mau_on & ~mau_isd;
     wire int_ir, fp_ir, mau_ir;
     wire mau_got;   // a MAU result arrives (one per cycle of the step)
-    wire alu_ir = alu_int ? int_ir : fp_ir;
+    wire alu_ir = alu_iu ? int_ir : fp_ir;
     wire alu_acc = alu_iv & alu_ir;
     wire mau_acc = mau_iv & mau_ir;
     // the matrix unit: one request per cycle, done after its work (mt_done / mw_done). Without the
@@ -650,24 +653,43 @@ module mn_pe_core #(
     wire         int_ov, fp_ov, int_err, fp_err;
     wire [127:0] int_z, fp_z;
     wire [3:0]   int_f, fp_f;
-    wire         alu_ov = alu_int ? int_ov : fp_ov;
+    wire         alu_ov = alu_iu ? int_ov : fp_ov;
     // the ALU result of the cycle: the ALU's, or mn_mab's for an xpe word (flags 0)
-    wire [127:0] alu_z  = xpe_q ? xz_z : alu_int ? int_z : fp_z;
-    wire [3:0]   alu_f  = xpe_q ? 4'd0 : alu_int ? int_f : fp_f;
+    wire [127:0] alu_z  = xpe_q ? xz_z : alu_iu ? int_z : fp_z;
+    wire [3:0]   alu_f  = xpe_q ? 4'd0 : alu_iu ? int_f : fp_f;
     assign xz_cycle = coll_c;
 
     wire         acc;   // cycle coll_c accepted by mn_pe_lsu
     wire         alu_pop = acc & alu_on & ~unsup_q;
 
-    mn_alu_int #(.RND(GRND ? 0 : 1)) u_alu (
-        .clk(clk), .rst(rst),
-        .in_valid(alu_iv & alu_int), .in_ready(int_ir),
-        .pe_aluc_dmode(alu_dmode), .pe_aluc_aluop(alu_aluop), .pe_aluc_is_unsigned(alu_uns),
-        .pe_aluc_rounda(alu_rounda), .pe_aluc_roundb(alu_roundb), .pe_aluc_isela(alu_isela),
-        .imm32(d_imm32), .x(px), .y(py),
-        .cls_int(cls_int), .cls_fp(cls_fp), .cls_xpe(cls_xpe), .cls_none(cls_none), .cls_bad(cls_bad),
-        .out_valid(int_ov), .out_ready(alu_pop & alu_int), .z(int_z), .flags(int_f), .out_err(int_err)
-    );
+    generate
+        if (UXI) begin : g_noint
+            // UX = 2: the integer instructions run on mn_ux (g_ux); the routing alone
+            mn_alu_cls u_cls (
+                .dmode(alu_dmode), .aluop(alu_aluop), .is_unsigned(alu_uns), .rounda(alu_rounda),
+                .roundb(alu_roundb), .isela(alu_isela),
+                .cls_int(cls_int), .cls_fp(cls_fp), .cls_xpe(cls_xpe), .cls_none(cls_none), .cls_bad(cls_bad));
+            assign int_ir  = 1'b1;
+            assign int_ov  = 1'b0;
+            assign int_z   = 128'd0;
+            assign int_f   = 4'd0;
+            assign int_err = 1'b0;
+            /* verilator lint_off UNUSEDSIGNAL */
+            // the integer ALU's operand registers have no reader
+            wire unused_int = ^{px, py, alu_pop};
+            /* verilator lint_on UNUSEDSIGNAL */
+        end else begin : g_int
+            mn_alu_int #(.RND(GRND ? 0 : 1)) u_alu (
+                .clk(clk), .rst(rst),
+                .in_valid(alu_iv & alu_int), .in_ready(int_ir),
+                .pe_aluc_dmode(alu_dmode), .pe_aluc_aluop(alu_aluop), .pe_aluc_is_unsigned(alu_uns),
+                .pe_aluc_rounda(alu_rounda), .pe_aluc_roundb(alu_roundb), .pe_aluc_isela(alu_isela),
+                .imm32(d_imm32), .x(px), .y(py),
+                .cls_int(cls_int), .cls_fp(cls_fp), .cls_xpe(cls_xpe), .cls_none(cls_none), .cls_bad(cls_bad),
+                .out_valid(int_ov), .out_ready(alu_pop & alu_int), .z(int_z), .flags(int_f), .out_err(int_err)
+            );
+        end
+    endgenerate
 
     // MAU and its results of the step, by cycle (mn_mau_vec has no output stall). The matrix
     // MAU's results (MAT = 1) go to the same buffer, at the cycle being issued.
@@ -684,14 +706,16 @@ module mn_pe_core #(
             reg          u_fpj, u_bfj;     // the running job: FP ALU, block float (else MAU)
             reg          u_fpd;            // the FP ALU job of cycle iss_c is done
             wire         step   = (ph == P_RUN);
-            wire         fp_cyc = alu_on & ~alu_int;          // the cycle has an FP ALU job
+            wire         fp_cyc = alu_on & ~alu_iu;           // the cycle has an ALU job on the unit
             wire         cyc_ok = (coll_c == iss_c);
-            wire         fp_go  = alu_iv & ~alu_int & cyc_ok & ~u_busy;
+            wire         fp_go  = alu_iv & ~alu_iu & cyc_ok & ~u_busy;
             assign fp_ir  = cyc_ok & ~u_busy;
             assign mau_ir = cyc_ok & ~u_busy & ~fp_go & (~fp_cyc | u_fpd);
             wire         mu_go  = mau_iv & mau_ir;
             wire         bf_go  = ~step & bx_start & ~u_busy;
-            wire [2:0]   u_kind = fp_go ? 3'd1 : bf_go ? 3'd2 : 3'd0;
+            // the ALU job: kind 1, or an imm (UX = 2): kind 3 / 4 (u) with the payload as its word
+            wire         is_imm = UXI & (alu_aluop == 5'b11111);
+            wire [2:0]   u_kind = fp_go ? (is_imm ? (alu_uns ? 3'd4 : 3'd3) : 3'd1) : bf_go ? 3'd2 : 3'd0;
             // dvfma / dvmul u / d: only PE 0, 1 (u) or 2, 3 (d) multiply (mn_mau_vec q_mul)
             wire         nomul  = (mau_dmode == 2'b00) & ~mau_passa & (mau_mdw_side != pos_p[1]);
             wire [31:0]  j_mau  = {17'd0, mau_extc, mau_extb, mau_exta, mau_signc, mau_signb, mau_signa, nomul,
@@ -711,7 +735,7 @@ module mn_pe_core #(
             end
             mn_ux u_ux (
                 .clk(clk), .rst(rst), .start(fp_go | mu_go | bf_go), .kind(u_kind),
-                .job((fp_go | bf_go) ? j_alu : j_mau), .busy(u_busy), .done(u_done),
+                .job((fp_go & is_imm) ? d_imm32 : (fp_go | bf_go) ? j_alu : j_mau), .busy(u_busy), .done(u_done),
                 .cw_en(step ? (g_on & g_toux) : bx_we), .cw_addr(step ? (gbase | {3'd0, gw}) : bx_addr),
                 .cw_data(step ? gword : bx_wdata),
                 .za(u_za), .zm(u_zm), .fa(u_fa), .fm(u_fm), .yield(u_yield), .yack(bx_yack));
@@ -742,7 +766,7 @@ module mn_pe_core #(
             assign bx_z     = u_za;
             /* verilator lint_off UNUSEDSIGNAL */
             // the units' own operand registers and the matrix ports have no reader with the shared unit
-            wire unused_ux = ^{pa, pb, pc, mt_got, alu_pop, mau_isela, mau_iselb, mau_iselc};
+            wire unused_ux = ^{pa, pb, pc, mt_got, mau_isela, mau_iselb, mau_iselc};
             /* verilator lint_on UNUSEDSIGNAL */
         end else begin : g_noux
             assign ux_busy  = 1'b0;
@@ -1114,7 +1138,7 @@ module mn_pe_core #(
 `ifndef SYNTHESIS
     initial begin
         if (UX != 0 && (FPALU != 1 || MAU == 0 || MAT != 0))
-            $display("mn_pe_core: ERROR UX = 1 needs FPALU = 1, MAU = 1 and MAT = 0");
+            $display("mn_pe_core: ERROR UX needs FPALU = 1, MAU = 1 and MAT = 0");
     end
     // simulation checks of the internal protocol
     always @(posedge clk) begin

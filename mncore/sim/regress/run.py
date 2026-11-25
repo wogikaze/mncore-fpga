@@ -583,6 +583,9 @@ def compile_tb(log, defines=()) -> Path:
     unit_defs = [d for d in unit_defs if d.split("=", 1)[0] not in mine]
     defines = cfg_defs + unit_defs + list(defines)
     vvp = BUILD / ("sim" + "".join(f"_{d.replace('=', '')}" for d in defines) + ".vvp")
+    if "TB_UX=1" in defines:
+        # WP39: the shared micro-coded unit (mn_core UX = 1) is not in the units' file lists
+        files = ["mncore/rtl/fpu/mn_ux_rom.v", "mncore/rtl/fpu/mn_ux.v"] + files
     cmd = ["iverilog", "-g2012", "-Wall", "-Wno-timescale", "-o", str(vvp)]
     cmd += [f"-D{d}" for d in defines]
     cmd += [f"-I{d}" for d in cfg["incdir"]] + ["-s", cfg["top"]] + files

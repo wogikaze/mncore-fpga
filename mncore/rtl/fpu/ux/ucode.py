@@ -24,6 +24,8 @@ from ux import Asm
 J_DM0, J_DM1, J_RND, J_PA, J_ZC, J_NOMUL = 3, 4, 5, 6, 7, 8
 J_SA, J_SB, J_SC, J_EA, J_EB, J_EC = 9, 10, 11, 12, 13, 14
 J_UNS = 10
+# kinds (entry addresses): 0 MAU slot, 1 ALU (FP and integer), 2 block float, 3 / 4 imm (J = the payload;
+# 4: with u)
 
 # ------------------------------------------------------------------------------------------ registers
 X0, Y0, A0, B0, C0 = 0, 4, 8, 12, 16
@@ -943,9 +945,15 @@ def gen_fpalu(g: Gen):
     tab = {0b01010: "FA_PASSA", 0b10000: "FA_RSQ", 0b10011: "FA_PACK", 0b10100: "FA_RELU",
            0b10101: "FA_RELU", 0b10110: "FA_RELU", 0b10111: "FA_RELU", 0b11000: "FA_LRELU",
            0b11001: "FA_LRELU", 0b11010: "FA_LRELU", 0b11011: "FA_MM", 0b11100: "FA_MM",
-           0b11110: "FA_FT"}
+           0b11110: "FA_FT",
+           # the integer instructions (mn_alu_int, WP11): lanes l / i / s = the widths of d / f / h
+           0b00000: "IA_ADD", 0b00001: "IA_SUB", 0b00010: "IA_INC", 0b00011: "IA_DEC",
+           0b00100: "IA_NOT", 0b00101: "IA_AND", 0b00110: "IA_OR", 0b00111: "IA_XOR",
+           0b01000: "IA_MM", 0b01001: "IA_MM", 0b01011: "IA_LSL", 0b01100: "IA_LSR",
+           0b01101: "IA_BSL", 0b01110: "IA_BSR", 0b01111: "IA_LNOT", 0b11101: "IA_ZERO"}
     for k in range(32):
         g.jmp(tab.get(k, "FA_BAD"))
+    gen_intalu(g, XH, XL, YH, YL, T, T2, T3, T4, T5, PF)
     # ---- insert the result element, its flag; next element
     g.L("FA_INS")
     g.jb(J_DM0, "FAF_INS")
@@ -1268,6 +1276,251 @@ def gen_fpalu(g: Gen):
     g.mov(XL, I(0))
     g.fsl(T2, T2, ZR, "K")
     g.or_(XH, XH, T2, cond="JMP", tgt="FA_INS")
+
+
+# ------------------------------------------------------------------------------------------ integer ALU
+J_LANE16, J_LANE32 = J_DM1, J_DM0           # lanes s (dmode 10), i (01); l (00)
+
+
+def gen_intalu(g: Gen, XH, XL, YH, YL, T, T2, T3, T4, T5, PF):
+    """The integer instructions of mn_alu_int (WP11) on the element loop of the ALU job (gen_fpalu).
+
+    A lane is MSB-aligned in XH:XL like an FP element, so the 64-bit operations give the lane's carry
+    (out of bit 63), sign (bit 63), and leave the bits below the lane 0. LANEMASK / UNIT (the lane's LSB)
+    come from I_LMASK / I_UNIT in T4:T5. passa, packbit: the FP ALU handlers (the same machine code).
+    Flags (mn_alu_int): add / sub / inc / dec: result >= 0, or with u no carry (add) / no borrow (sub);
+    max / min: x picked; not / and / or / xor / shifts / lnot / passa: result == 0.
+    """
+    def unit():
+        g.call("I_UNIT")
+
+    # ---- add sub inc dec
+    g.L("IA_ADD")
+    g.add(XL, XL, YL, fe=1)
+    g.adc(XH, XH, YH, fe=1, cond="JMP", tgt="IA_AF")
+    g.L("IA_SUB")
+    g.sub(XL, XL, YL, fe=1)
+    g.sbc(XH, XH, YH, fe=1, cond="JMP", tgt="IA_SF")
+    g.L("IA_INC")
+    unit()
+    g.add(XL, XL, T5, fe=1)
+    g.adc(XH, XH, T4, fe=1, cond="JMP", tgt="IA_AF")
+    g.L("IA_DEC")
+    unit()
+    g.sub(XL, XL, T5, fe=1)
+    g.sbc(XH, XH, T4, fe=1, cond="JMP", tgt="IA_SF")
+    g.L("IA_AF")                                  # add / inc: u: no carry; else result >= 0
+    g.jb(J_UNS, "IA_AFU")
+    g.L("IA_SGN")
+    g.shr(PF, XH, 31)
+    g.xor(PF, PF, I(1), cond="JMP", tgt="FA_INS")
+    g.L("IA_AFU")
+    g.adc(PF, ZR, I(0))
+    g.xor(PF, PF, I(1), cond="JMP", tgt="FA_INS")
+    g.L("IA_SF")                                  # sub / dec: u: no borrow (C); else result >= 0
+    g.jb(J_UNS, "IA_SFU")
+    g.jmp("IA_SGN")
+    g.L("IA_SFU")
+    g.adc(PF, ZR, I(0), cond="JMP", tgt="FA_INS")
+    # ---- not and or xor (flag: result == 0, the passa handler's)
+    g.L("IA_NOT")
+    g.call("I_LMASK")
+    g.xor(XH, XH, T4)
+    g.xor(XL, XL, T5, cond="JMP", tgt="FA_PASSA")
+    g.L("IA_AND")
+    g.and_(XH, XH, YH)
+    g.and_(XL, XL, YL, cond="JMP", tgt="FA_PASSA")
+    g.L("IA_OR")
+    g.or_(XH, XH, YH)
+    g.or_(XL, XL, YL, cond="JMP", tgt="FA_PASSA")
+    g.L("IA_XOR")
+    g.xor(XH, XH, YH)
+    g.xor(XL, XL, YL, cond="JMP", tgt="FA_PASSA")
+    # ---- max / min (signed, or unsigned with u): pick x when max ? x >= y : x <= y
+    g.L("IA_MM")
+    lu, lmin, lsel, leq = g.lab("im_u"), g.lab("im_min"), g.lab("im_sel"), g.lab("im_eq")
+    g.sub(T5, XL, YL, fe=1)
+    g.sbc(T4, XH, YH, fe=1)                       # C: x >= y unsigned
+    g.adc(T2, ZR, I(0))
+    g.mov(T, I(1))
+    g.or_(T3, T4, T5, fe=1, cond="Z", tgt=leq)   # T: x == y
+    g.mov(T, I(0))
+    g.L(leq)
+    g.jb(J_UNS, lu)
+    g.xor(T3, XH, YH, fe=1, cond="NN", tgt=lu)    # same signs: the unsigned order
+    g.shr(T2, XH, 31)
+    g.xor(T2, T2, I(1))                           # different signs: x >= y <=> x >= 0
+    g.L(lu)
+    g.jb(5, lmin)                                 # aluop[0]: 1 min
+    g.mov(PF, T2, cond="JMP", tgt=lsel)
+    g.L(lmin)
+    g.xor(T2, T2, I(1))
+    g.or_(PF, T2, T)                              # x <= y
+    g.L(lsel)
+    g.mov(PF, PF, fe=1, cond="NZ", tgt="FA_INS")
+    g.mov(XH, YH)
+    g.mov(XL, YL, cond="JMP", tgt="FA_INS")
+    # ---- shifts: s0 = the lane of y mod 2w; sw = s0 mod w; lsl / lsr: s0 >= w shifts everything out
+    # (lsr without u: the sign); bsl / bsr rotate by sw
+    def amount():
+        g.call("I_AMT")                           # T3 = sw, T = 1 when s0 >= w, T2 = w
+
+    g.L("IA_LSL")
+    amount()
+    g.mov(T, T, fe=1, cond="NZ", tgt="IA_ZERO2")
+    g.call("I_SL64")
+    g.jmp("FA_PASSA")
+    g.L("IA_LSR")
+    amount()
+    g.mov(T, T, fe=1, cond="NZ", tgt="IA_LSRB")
+    g.call("I_SR64A")
+    g.call("I_LMASK")
+    g.and_(XH, XH, T4)
+    g.and_(XL, XL, T5, cond="JMP", tgt="FA_PASSA")
+    g.L("IA_LSRB")                                # everything out: 0, or the sign everywhere
+    g.jb(J_UNS, "IA_ZERO2")
+    g.shr(T, XH, 31, fe=1, cond="Z", tgt="IA_ZERO2")
+    g.call("I_LMASK")
+    g.mov(XH, T4)
+    g.mov(XL, T5, cond="JMP", tgt="FA_PASSA")
+    g.L("IA_ZERO2")
+    g.mov(XH, I(0))
+    g.mov(XL, I(0), cond="JMP", tgt="FA_PASSA")
+    g.L("IA_BSL")                                 # (x << sw) | (x >> (w - sw))
+    amount()
+    g.jmp("IA_ROT")
+    g.L("IA_BSR")                                 # (x >> sw) | (x << (w - sw)) = rotate left by w - sw
+    amount()
+    g.sub(T3, T2, T3, fe=1)                       # w - sw (w when sw = 0)
+    g.sub(T, T2, I(1))
+    g.and_(T3, T3, T)                             # mod w
+    g.L("IA_ROT")
+    g.mov(T3, T3, fe=1, cond="Z", tgt="FA_PASSA")   # rotation by 0
+    g.mov(YH, XH)
+    g.mov(YL, XL)
+    g.sub(T2, T2, T3)                             # w - r
+    g.call("I_SL64")                              # x << r
+    g.mov(T4, XH)
+    g.mov(T5, XL)
+    g.mov(XH, YH)
+    g.mov(XL, YL)
+    g.mov(T3, T2)
+    g.mov(YH, T4)
+    g.mov(YL, T5)
+    g.call("I_SR64")                              # x >> (w - r)
+    g.or_(XH, XH, YH)
+    g.or_(XL, XL, YL)
+    g.call("I_LMASK")
+    g.and_(XH, XH, T4)
+    g.and_(XL, XL, T5, cond="JMP", tgt="FA_PASSA")
+    # ---- lnot: the lane's LSB set when x == 0; flag: result == 0
+    g.L("IA_LNOT")
+    lnz = g.lab("ln_nz")
+    g.or_(T, XH, XL, fe=1, cond="NZ", tgt=lnz)
+    unit()
+    g.mov(XH, T4)
+    g.mov(XL, T5)
+    g.mov(PF, I(0), cond="JMP", tgt="FA_INS")
+    g.L(lnz)
+    g.mov(XH, I(0))
+    g.mov(XL, I(0))
+    g.mov(PF, I(1), cond="JMP", tgt="FA_INS")
+    # ---- zero: the whole bus 0, flags 0
+    g.L("IA_ZERO")
+    for w in range(4):
+        g.wz(w, ZR, zm=False)
+    g.wf(ZR, fm=False)
+    g.done()
+    # ---- helpers
+    g.L("I_UNIT")                                 # T4:T5 = the lane's LSB
+    l32, l16 = g.lab("iu32"), g.lab("iu16")
+    g.mov(T4, I(0))
+    g.jb(J_LANE32, l32)
+    g.jb(J_LANE16, l16)
+    g.mov(T5, I(1), cond="RET")
+    g.L(l32)
+    g.mov(T4, I(1))
+    g.mov(T5, I(0), cond="RET")
+    g.L(l16)
+    g.mov(T4, IH(1))
+    g.mov(T5, I(0), cond="RET")
+    g.L("I_LMASK")                                # T4:T5 = the lane's bits
+    l32, l16 = g.lab("lm32"), g.lab("lm16")
+    g.mov(T4, IH(0xFFFF))
+    g.mov(T5, I(0))
+    g.jb(J_LANE16, l16)
+    g.or_(T4, T4, I(0xFFFF))
+    g.jb(J_LANE32, l16)
+    g.mov(T5, T4)
+    g.L(l16)
+    g.ret()
+    g.L("I_AMT")                                  # T3 = sw, T = (s0 >= w), T2 = w
+    l32, l16, lgo = g.lab("am32"), g.lab("am16"), g.lab("amgo")
+    g.jb(J_LANE32, l32)
+    g.jb(J_LANE16, l16)
+    g.and_(T3, YL, I(127))
+    g.mov(T2, I(64), cond="JMP", tgt=lgo)
+    g.L(l32)
+    g.and_(T3, YH, I(63))
+    g.mov(T2, I(32), cond="JMP", tgt=lgo)
+    g.L(l16)
+    g.shr(T3, YH, 16)
+    g.and_(T3, T3, I(31))
+    g.mov(T2, I(16))
+    g.L(lgo)
+    g.mov(T, I(1))
+    g.sub(T4, T3, T2, fe=1, cond="NN", tgt=g.lab("am_big"))
+    lbig = f"am_big.{g.k}"
+    g.mov(T, I(0))
+    g.L(lbig)
+    g.sub(T4, T2, I(1))
+    g.and_(T3, T3, T4, cond="RET")
+    g.L("I_SL64")                                 # XH:XL <<= T3 (0 .. 63)
+    lhi = g.lab("sl_hi")
+    g.sub(T4, T3, I(32), fe=1, cond="NN", tgt=lhi)
+    g.setk(T3)
+    g.fsl(XH, XH, XL, "K")
+    g.fsl(XL, XL, ZR, "K", cond="RET")
+    g.L(lhi)
+    g.setk(T4)
+    g.fsl(XH, XL, ZR, "K")
+    g.mov(XL, I(0), cond="RET")
+    g.L("I_SR64A")                                # XH:XL >>= T3 (0 .. 63): arithmetic, logical with u
+    g.mov(T5, I(0))
+    g.jb(J_UNS, "I_SR64F")
+    g.shr(T5, XH, 31)
+    g.rsb(T5, T5, I(0), cond="JMP", tgt="I_SR64F")   # the sign everywhere
+    g.L("I_SR64")                                 # logical
+    g.mov(T5, I(0))
+    g.L("I_SR64F")                                # fill T5
+    lhi = g.lab("sr_hi")
+    g.sub(T4, T3, I(32), fe=1, cond="NN", tgt=lhi)
+    g.setk(T3)
+    g.fsr(XL, XH, XL, "K")
+    g.fsr(XH, T5, XH, "K", cond="RET")
+    g.L(lhi)
+    g.setk(T4)
+    g.fsr(XL, T5, XH, "K")
+    g.mov(XH, T5, cond="RET")
+
+
+def gen_imm(g: Gen):
+    """imm (11111): the 32-bit payload J on every word, or (u) {imm, 0, imm, 0}; flags 0."""
+    T = 29
+    g.L("IMMS")
+    g.mov(T, "J")
+    for w in range(4):
+        g.wz(w, T, zm=False)
+    g.wf(ZR, fm=False)
+    g.done()
+    g.L("IMMU")
+    g.mov(T, "J")
+    g.wz(0, T, zm=False)
+    g.wz(1, ZR, zm=False)
+    g.wz(2, T, zm=False)
+    g.wz(3, ZR, zm=False)
+    g.wf(ZR, fm=False)
+    g.done()
 
 
 # ------------------------------------------------------------------------------------------ BFN
@@ -1624,13 +1877,14 @@ def gen_bfn(g: Gen):
 def build():
     g = Gen()
     # entry table: kind k at address k
-    for k, lab in enumerate(["MAU", "FPALU", "BFN", "BAD", "BAD", "BAD", "BAD", "BAD"]):
+    for k, lab in enumerate(["MAU", "FPALU", "BFN", "IMMS", "IMMU", "BAD", "BAD", "BAD"]):
         g.mov(ZR, I(0), cond="JMP", tgt=lab)
     g.L("BAD")
     g.done()
     gen_mau(g)
     g.gen_round()
     gen_fpalu(g)
+    gen_imm(g)
     gen_bfn(g)
     for lab in ("FPALU", "BFN"):
         if lab not in g.a.labels:
