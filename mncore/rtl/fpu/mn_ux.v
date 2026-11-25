@@ -75,6 +75,8 @@ module mn_ux #(
     wire [15:0] q_imm  = q[15:0];
     wire [5:0]  q_amt  = q[5:0];
 
+    /* verilator lint_off UNUSEDPARAM */
+    // (O_NOP, C_SEQ: the encodings of "nothing", for reference)
     localparam [4:0] O_NOP = 5'd0, O_MOV = 5'd1, O_ADD = 5'd2, O_ADC = 5'd3, O_SUB = 5'd4, O_SBC = 5'd5,
                      O_RSB = 5'd6, O_RSC = 5'd7, O_AND = 5'd8, O_OR = 5'd9, O_XOR = 5'd10, O_ANDN = 5'd11,
                      O_FSR = 5'd12, O_FSL = 5'd13, O_LZC = 5'd14, O_MUL = 5'd15, O_SETK = 5'd16,
@@ -83,6 +85,7 @@ module mn_ux #(
     localparam [4:0] C_SEQ = 5'd0, C_JMP = 5'd1, C_Z = 5'd2, C_NZ = 5'd3, C_C = 5'd4, C_NC = 5'd5,
                      C_N = 5'd6, C_NN = 5'd7, C_S = 5'd8, C_NS = 5'd9, C_JB = 5'd10, C_NJB = 5'd11,
                      C_CALL = 5'd12, C_RET = 5'd13, C_DISP = 5'd14, C_XZ = 5'd15, C_NXZ = 5'd16;
+    /* verilator lint_on UNUSEDPARAM */
 
     // ------------------------------------------------------------------ state
     reg  [ROM_AW-1:0] pc;          // address of q
@@ -112,7 +115,7 @@ module mn_ux #(
         .raddr({q_rb, ra_e}), .rdata({rf_b, rf_a}));
 
     wire [31:0] A = (q_am != 2'd2) ? rf_a : (X[0] ? {16'd0, rf_a[15:0]} : {16'd0, rf_a[31:16]});
-    wire [63:0] EV;
+    wire [63:0] evq;
     reg  [31:0] B;
     always @* begin
         case (q_bsel)
@@ -121,8 +124,8 @@ module mn_ux #(
             3'd2:    B = {q_imm, 16'd0};
             3'd3:    B = P;
             3'd4:    B = J;
-            3'd6:    B = EV[63:32];
-            3'd7:    B = EV[31:0];
+            3'd6:    B = evq[63:32];
+            3'd7:    B = evq[31:0];
             default: B = 32'd0;
         endcase
     end
@@ -136,11 +139,11 @@ module mn_ux #(
                 ev_q <= ev;
                 if (run & (q_opc == O_SETI)) xi_q <= B[3:0];
             end
-            assign xi = xi_q;
-            assign EV = ev_q;
+            assign xi  = xi_q;
+            assign evq = ev_q;
         end else begin : g_noext
-            assign xi = 4'd0;
-            assign EV = 64'd0;
+            assign xi  = 4'd0;
+            assign evq = 64'd0;
             /* verilator lint_off UNUSEDSIGNAL */
             wire unused_ev = ^ev;
             /* verilator lint_on UNUSEDSIGNAL */
@@ -168,12 +171,12 @@ module mn_ux #(
     wire [31:0] sv5   = n_sh[0] ? sv4[32:1] : sv4[31:0];
     wire [31:0] shres = n_sh[5] ? A : sv5;
 
-    // leading zeros of a word (32 for 0), as a tree
+    // leading zeros of a word (32 for 0), as a tree (the lowest bit of each level is not needed: v != 0)
+    /* verilator lint_off UNUSEDSIGNAL */
     function [5:0] lzc32(input [31:0] v);
         reg [15:0] h;
         reg [7:0]  b;
         reg [3:0]  c;
-        reg [1:0]  d;
         reg        z4, z3, z2, z1;
         begin
             z4 = (v[31:16] == 16'd0);
@@ -183,10 +186,10 @@ module mn_ux #(
             z2 = (b[7:4] == 4'd0);
             c  = z2 ? b[3:0] : b[7:4];
             z1 = (c[3:2] == 2'd0);
-            d  = z1 ? c[1:0] : c[3:2];
-            lzc32 = (v == 32'd0) ? 6'd32 : {1'b0, z4, z3, z2, z1, ~d[1]};
+            lzc32 = (v == 32'd0) ? 6'd32 : {1'b0, z4, z3, z2, z1, ~(z1 ? c[1] : c[3])};
         end
     endfunction
+    /* verilator lint_on UNUSEDSIGNAL */
 
     reg [4:0] rsq;
     always @* begin
