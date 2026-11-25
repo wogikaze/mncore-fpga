@@ -22,6 +22,7 @@ hv = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(hv)
 
 hv.DESIGN_ID = 0x07            # mn_top_m3 (proposed): the units on the shared unit, mn_core UX = 3
+hv.__doc__ = __doc__
 _vpe_tag = hv.rtl_tag
 
 
