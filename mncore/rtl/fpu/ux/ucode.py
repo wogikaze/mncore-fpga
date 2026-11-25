@@ -888,6 +888,739 @@ def gen_fh_slot(g: Gen, m: str):
         g.shl(G0, G0, 10, cond="RET")
 
 
+# ------------------------------------------------------------------------------------------ FP ALU
+def gen_fpalu(g: Gen):
+    """FP ALU instructions (SPEC.md WP13) on the MSB long word of x / y, one element at a time.
+
+    An element is held MSB-aligned in two words (XH:XL; f: XL = 0; h: the half in XH[31:16]), so the
+    operations are written once for d / f / h with the format in SE (31 - exponent bits), BIAS and MM
+    (mantissa bits). Elements run from the last to the first (X); the result is left in XH:XL, its flag
+    bit in PF[0]. R8..R19 (the MAU operands) are kept.
+    """
+    XH, XL, YH, YL, ZW, FLG, SE, BIAS, MM, T, T2 = 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30
+    T3, T4, T5, PF = 2, 3, 6, 7              # free once ZA2 / ZA3 hold the LSB long word of x
+    g.L("FPALU")
+    g.wz(2, 2, zm=False)
+    g.wz(3, 3, zm=False)
+    g.mov(FLG, I(0))
+    g.mov(ZW, I(0))
+    g.jb(J_DM0, "FAF")                           # f, and g (dmode 11) as f
+    g.jb(J_DM1, "FAH")
+    g.mov(SE, I(20))
+    g.mov(BIAS, I(1023))
+    g.mov(MM, I(52))
+    g.mov(XH, 0)
+    g.mov(XL, 1)
+    g.mov(YH, 4)
+    g.mov(YL, 5, cond="JMP", tgt="FA_OP")
+    g.L("FAF")
+    g.mov(SE, I(23))
+    g.mov(BIAS, I(127))
+    g.mov(MM, I(23))
+    g.setx(I(1))
+    g.L("FAF_EL")
+    g.or_(XH, X0, ZR, am=1)
+    g.mov(XL, I(0))
+    g.or_(YH, Y0, ZR, am=1)
+    g.mov(YL, I(0), cond="JMP", tgt="FA_OP")
+    g.L("FAH")
+    g.mov(SE, I(25))
+    g.mov(BIAS, I(31))
+    g.mov(MM, I(9))
+    g.setx(I(3))
+    g.L("FAH_EL")
+    g.or_(T, X0, ZR, am=2)
+    g.shl(XH, T, 16)
+    g.mov(XL, I(0))
+    g.or_(T, Y0, ZR, am=2)
+    g.shl(YH, T, 16)
+    g.mov(YL, I(0))
+    g.L("FA_OP")
+    g.mov(T, "J")
+    g.shr(T, T, 5)
+    g.and_(T, T, I(31), cond="DISP", tgt="FA_TAB")
+    g.L("FA_TAB")
+    tab = {0b01010: "FA_PASSA", 0b10000: "FA_RSQ", 0b10011: "FA_PACK", 0b10100: "FA_RELU",
+           0b10101: "FA_RELU", 0b10110: "FA_RELU", 0b10111: "FA_RELU", 0b11000: "FA_LRELU",
+           0b11001: "FA_LRELU", 0b11010: "FA_LRELU", 0b11011: "FA_MM", 0b11100: "FA_MM",
+           0b11110: "FA_FT"}
+    for k in range(32):
+        g.jmp(tab.get(k, "FA_BAD"))
+    # ---- insert the result element, its flag; next element
+    g.L("FA_INS")
+    g.jb(J_DM0, "FAF_INS")
+    g.jb(J_DM1, "FAH_INS")
+    g.wz(0, XH, zm=False)
+    g.wz(1, XL, zm=False)
+    g.mov(T, I(0))
+    l = g.lab("fa_d")
+    g.and_(PF, PF, I(1), fe=1, cond="Z", tgt=l)
+    g.mov(T, I(15))
+    g.L(l)
+    g.wf(T, fm=False)
+    g.done()
+    g.L("FAF_INS")
+    g.wz(0, XH, zm=False, xd=1)
+    g.fsr(FLG, PF, FLG, 1)
+    g.fsr(FLG, PF, FLG, 1)
+    g.setx(I(31), xd=1, cond="NXZ", tgt="FAF_EL")
+    g.jmp("FA_FIN")
+    g.L("FAH_INS")
+    g.shr(T, XH, 16)
+    g.fsr(ZW, T, ZW, 16)
+    g.wz(0, ZW, zm=False, xd=1, half_x=True)
+    g.fsr(FLG, PF, FLG, 1)
+    g.setx(I(31), xd=1, cond="NXZ", tgt="FAH_EL")
+    g.L("FA_FIN")
+    g.shr(FLG, FLG, 28)
+    g.wf(FLG, fm=False)
+    g.done()
+    # ---- unknown aluop: 0
+    g.L("FA_BAD")
+    g.mov(PF, I(0))
+    g.mov(XH, I(0))
+    g.mov(XL, I(0), cond="JMP", tgt="FA_INS")
+    # ---- passa: x, flag x == 0
+    g.L("FA_PASSA")
+    g.mov(PF, I(0))
+    g.or_(T, XH, XL, fe=1, cond="NZ", tgt="FA_INS")
+    g.mov(PF, I(1), cond="JMP", tgt="FA_INS")
+    # ---- packbit: x << 1 with the MSB of y at the element's LSB; flag: that MSB is 0
+    g.L("FA_PACK")
+    g.fsl(XH, XH, XL, 1)
+    g.shl(XL, XL, 1)
+    g.shr(T, YH, 31)
+    g.xor(PF, T, I(1))
+    l1, l2 = g.lab("pk_h"), g.lab("pk_f")
+    g.jb(J_DM0, l2)
+    g.jb(J_DM1, l1)
+    g.or_(XL, XL, T, cond="JMP", tgt="FA_INS")
+    g.L(l2)
+    g.or_(XH, XH, T, cond="JMP", tgt="FA_INS")
+    g.L(l1)
+    g.shl(T, T, 16)
+    g.or_(XH, XH, T, cond="JMP", tgt="FA_INS")
+    # ---- relu0..3: bit (W - 1 - k) of x set: -0, else y; flag: that bit is 0
+    g.L("FA_RELU")
+    g.mov(T, "J")
+    g.shr(T, T, 5)
+    g.and_(T, T, I(3))
+    g.setk(T)
+    g.mov(PF, I(1))
+    l = g.lab("rl_m0")
+    g.fsl(T, XH, ZR, "K", fe=1, cond="N", tgt=l)
+    g.mov(XH, YH)
+    g.mov(XL, YL, cond="JMP", tgt="FA_INS")
+    g.L(l)
+    g.mov(PF, I(0))
+    g.mov(XH, IH(0x8000))
+    g.mov(XL, I(0), cond="JMP", tgt="FA_INS")
+    # ---- lrelud / lreluo / ilrelud: x >= 0: y; else y with exponent -1 / -3 / +1 (infinity kept,
+    # an underflow to exponent <= 1 / <= 3 gives -0); flag: x >= 0
+    g.L("FA_LRELU")
+    ly, lm0 = g.lab("lr_y"), g.lab("lr_m0")
+    g.shr(PF, XH, 31)
+    g.xor(PF, PF, I(1), fe=1, cond="NZ", tgt=ly)
+    g.add(T, SE, I(1))
+    g.setk(T)
+    g.fsl(T, YH, ZR, 1)
+    g.fsr(T, ZR, T, "K")                         # exponent of y
+    g.add(T2, BIAS, BIAS)
+    g.sub(T2, T, T2, fe=1)                       # e - (2 bias + 1) + 1 == 0 <=> e = emax
+    g.sub(T2, T2, I(1), fe=1, cond="Z", tgt=ly)
+    g.setk(SE)
+    g.mov(T2, I(1))
+    g.fsl(T2, T2, ZR, "K")                       # the exponent's unit 1 << SE
+    g.mov(T3, "J")
+    g.shr(T3, T3, 5)
+    g.and_(T3, T3, I(3), cond="DISP", tgt=g.lab("lr_t"))
+    lt = f"lr_t.{g.k}"
+    g.L(lt)
+    ld, lo, li = g.lab("lr_d"), g.lab("lr_o"), g.lab("lr_i")
+    g.jmp(ld)
+    g.jmp(lo)
+    g.jmp(li)
+    g.jmp(ly)
+    g.L(ld)
+    g.sub(T4, T, I(2), fe=1, cond="N", tgt=lm0)
+    g.sub(YH, YH, T2, cond="JMP", tgt=ly)
+    g.L(lo)
+    g.sub(T4, T, I(4), fe=1, cond="N", tgt=lm0)
+    g.sub(YH, YH, T2)
+    g.sub(YH, YH, T2)
+    g.sub(YH, YH, T2, cond="JMP", tgt=ly)
+    g.L(li)
+    g.add(YH, YH, T2, cond="JMP", tgt=ly)
+    g.L(lm0)
+    g.mov(XH, IH(0x8000))
+    g.mov(XL, I(0), cond="JMP", tgt="FA_INS")
+    g.L(ly)
+    g.mov(XH, YH)
+    g.mov(XL, YL, cond="JMP", tgt="FA_INS")
+    # ---- max / min: sign-magnitude keys (0 for exponent 0); ties pick x; flag: x picked
+    g.L("FA_MM")
+    m1, m2, m2z, m3, mdiff, mle, mpick = (g.lab(s) for s in ("mm1", "mm2", "mm2z", "mm3", "mmd", "mml", "mmp"))
+    g.add(T, SE, I(1))
+    g.setk(T)
+    g.mov(T3, I(0))
+    g.mov(T4, I(0))
+    g.mov(T5, I(0))
+    g.fsl(T, XH, ZR, 1)
+    g.fsr(T, ZR, T, "K", fe=1, cond="Z", tgt=m1)
+    g.andn(T3, XH, IH(0x8000))                   # |x|
+    g.mov(T4, XL)
+    g.shr(T5, XH, 31)                            # x < 0
+    g.L(m1)
+    g.fsl(PF, YH, ZR, 1)
+    g.fsr(PF, ZR, PF, "K", fe=1, cond="Z", tgt=m2z)
+    g.andn(T, YH, IH(0x8000))                    # |y|
+    g.mov(T2, YL)
+    g.shr(PF, YH, 31, cond="JMP", tgt=m2)        # y < 0
+    g.L(m2z)
+    g.mov(T, I(0))
+    g.mov(T2, I(0))
+    g.mov(PF, I(0))
+    g.L(m2)
+    g.sub(T4, T4, T2, fe=1)
+    g.sbc(T3, T3, T, fe=1)                       # C: |x| >= |y|
+    g.adc(T2, ZR, I(0))                          # ge
+    g.or_(T3, T3, T4, fe=1)                      # Z: |x| == |y|
+    g.mov(T, I(1), cond="Z", tgt=m3)             # le = 1 when equal
+    g.xor(T, T2, I(1))                           # else le = ~ge
+    g.L(m3)
+    g.mov(T3, "J")
+    g.shr(T3, T3, 5)
+    g.and_(T3, T3, I(1))                         # max
+    g.xor(T3, T3, T5)                            # q = max ^ (x < 0)
+    g.xor(T4, T5, PF, fe=1, cond="NZ", tgt=mpick)   # signs differ: pick = q
+    g.mov(T4, T3, fe=1, cond="Z", tgt=mle)
+    g.mov(T3, T2, cond="JMP", tgt=mpick)         # q: ge
+    g.L(mle)
+    g.mov(T3, T)                                 # ~q: le
+    g.L(mpick)
+    g.mov(PF, T3, fe=1, cond="NZ", tgt="FA_INS")
+    g.mov(XH, YH)
+    g.mov(XL, YL, cond="JMP", tgt="FA_INS")
+    # ---- floor (iselb 110) / ftoi (111)
+    g.L("FA_FT")
+    g.mov(PF, I(0))
+    g.jb(11, "FA_FTOI")
+    fsmall, fzero, flo, fm, ftr = (g.lab(s) for s in ("fl_s", "fl_z", "fl_lo", "fl_m", "fl_t"))
+    g.add(T, SE, I(1))
+    g.setk(T)
+    g.fsl(T, XH, ZR, 1)
+    g.fsr(T, ZR, T, "K", fe=1, cond="Z", tgt="FA_INS")   # zero: kept
+    g.add(T2, BIAS, BIAS)
+    g.sub(T2, T, T2, fe=1)
+    g.sub(T2, T2, I(1), fe=1, cond="Z", tgt="FA_INS")    # infinity: kept
+    g.sub(T, T, BIAS, fe=1, cond="N", tgt=fsmall)        # E < 0
+    g.sub(T2, T, MM, fe=1, cond="NN", tgt="FA_INS")      # E >= M: an integer
+    g.sub(T2, T, SE)
+    g.add(T2, T2, I(32))                                 # kept bits 1 + EB + E
+    g.mov(T4, IH(0xFFFF))
+    g.or_(T4, T4, I(0xFFFF))                             # all ones
+    g.sub(T5, T2, I(32), fe=1, cond="NN", tgt=flo)
+    g.setk(T2)
+    g.fsr(T3, ZR, T4, "K", cond="JMP", tgt=fm)           # fraction mask: high word ones >> kept, low all
+    g.L(flo)
+    g.setk(T5)
+    g.mov(T3, I(0))
+    g.fsr(T4, ZR, T4, "K")                               # low word ones >> (kept - 32)
+    g.L(fm)
+    g.and_(T, XH, T3)
+    g.and_(T2, XL, T4)
+    g.or_(T, T, T2, fe=1, cond="Z", tgt="FA_INS")        # no fraction: kept
+    g.shr(T, XH, 31, fe=1, cond="Z", tgt=ftr)            # positive: truncate
+    g.or_(XL, XL, T4)
+    g.or_(XH, XH, T3)
+    g.add(XL, XL, I(1), fe=1)
+    g.adc(XH, XH, I(0), cond="JMP", tgt="FA_INS")        # negative: (x | m) + 1
+    g.L(ftr)
+    g.andn(XH, XH, T3)
+    g.andn(XL, XL, T4, cond="JMP", tgt="FA_INS")
+    g.L(fsmall)                                          # 0 < |x| < 1: +0, or -1.0
+    g.shr(T, XH, 31, fe=1, cond="Z", tgt=fzero)
+    g.setk(SE)
+    g.mov(XL, I(0))
+    g.fsl(T2, BIAS, ZR, "K")
+    g.or_(XH, T2, IH(0x8000), cond="JMP", tgt="FA_INS")
+    g.L(fzero)
+    g.mov(XH, I(0))
+    g.mov(XL, I(0), cond="JMP", tgt="FA_INS")
+    # ftoi: the integer part of |x| in W bits, signed (saturating) or unsigned (the sign is ignored)
+    g.L("FA_FTOI")
+    fz, fsat, fones, fmag, fs32, fneg, fal, fh_, ff_, fmin, fu = (
+        g.lab(s) for s in ("ft_z", "ft_sat", "ft_ones", "ft_mag", "ft_s32", "ft_neg", "ft_al", "ft_h",
+                           "ft_f", "ft_min", "ft_u"))
+    g.add(T, SE, I(1))
+    g.setk(T)
+    g.fsl(T, XH, ZR, 1)
+    g.fsr(T, ZR, T, "K")
+    g.sub(T, T, BIAS, fe=1, cond="N", tgt=fz)            # E < 0: 0
+    g.add(T2, MM, I(32))
+    g.sub(T2, T2, SE)                                    # W
+    g.jb(J_UNS, fu)
+    g.sub(T3, T2, I(1))
+    g.sub(T3, T, T3, fe=1, cond="NN", tgt=fsat)          # E >= W - 1: saturate
+    g.jmp(fmag)
+    g.L(fu)
+    g.sub(T3, T, T2, fe=1, cond="NN", tgt=fones)         # E >= W: all ones
+    g.L(fmag)
+    g.rsb(T3, SE, I(31))
+    g.setk(T3)                                           # EB: x << EB puts the mantissa below bit 63
+    g.rsb(T2, T, I(63))                                  # s = 63 - E
+    g.fsl(T4, XH, XL, "K")
+    g.fsl(T5, XL, ZR, "K")
+    g.or_(T4, T4, IH(0x8000))                            # significand at the top of T4:T5
+    g.sub(T3, T2, I(32), fe=1, cond="NN", tgt=fs32)
+    g.setk(T2)
+    g.fsr(T5, T4, T5, "K")
+    g.fsr(T4, ZR, T4, "K", cond="JMP", tgt=fneg)
+    g.L(fs32)
+    g.setk(T3)
+    g.fsr(T5, ZR, T4, "K")
+    g.mov(T4, I(0))
+    g.L(fneg)
+    g.jb(J_UNS, fal)
+    g.shr(T, XH, 31, fe=1, cond="Z", tgt=fal)
+    g.rsb(T5, T5, I(0), fe=1)
+    g.rsc(T4, T4, I(0))
+    g.L(fal)                                             # the W-bit integer T4:T5 to the top
+    g.jb(J_DM0, ff_)
+    g.jb(J_DM1, fh_)
+    g.mov(XH, T4)
+    g.mov(XL, T5, cond="JMP", tgt="FA_INS")
+    g.L(ff_)
+    g.mov(XH, T5)
+    g.mov(XL, I(0), cond="JMP", tgt="FA_INS")
+    g.L(fh_)
+    g.shl(XH, T5, 16)
+    g.mov(XL, I(0), cond="JMP", tgt="FA_INS")
+    g.L(fz)
+    g.mov(XH, I(0))
+    g.mov(XL, I(0), cond="JMP", tgt="FA_INS")
+    g.L(fsat)
+    g.shr(T, XH, 31, fe=1, cond="NZ", tgt=fmin)
+    g.mov(T4, IH(0x7FFF))
+    g.or_(T4, T4, I(0xFFFF))
+    g.mov(T5, IH(0xFFFF))
+    g.or_(T5, T5, I(0xFFFF))
+    g.jb(J_DM0, g.lab("fts_f"))
+    lsf = f"fts_f.{g.k}"
+    g.jb(J_DM1, g.lab("fts_h"))
+    lsh = f"fts_h.{g.k}"
+    g.mov(XH, T4)
+    g.mov(XL, T5, cond="JMP", tgt="FA_INS")
+    g.L(lsf)
+    g.mov(XH, T4)
+    g.mov(XL, I(0), cond="JMP", tgt="FA_INS")
+    g.L(lsh)
+    g.mov(XH, IH(0x7FFF))
+    g.mov(XL, I(0), cond="JMP", tgt="FA_INS")
+    g.L(fmin)
+    g.mov(XH, IH(0x8000))
+    g.mov(XL, I(0), cond="JMP", tgt="FA_INS")
+    g.L(fones)
+    g.mov(T5, IH(0xFFFF))
+    g.or_(T5, T5, I(0xFFFF))
+    g.jb(J_DM0, g.lab("fto_f"))
+    lof = f"fto_f.{g.k}"
+    g.jb(J_DM1, g.lab("fto_h"))
+    loh = f"fto_h.{g.k}"
+    g.mov(XH, T5)
+    g.mov(XL, T5, cond="JMP", tgt="FA_INS")
+    g.L(lof)
+    g.mov(XH, T5)
+    g.mov(XL, I(0), cond="JMP", tgt="FA_INS")
+    g.L(loh)
+    g.mov(XH, IH(0xFFFF))
+    g.mov(XL, I(0), cond="JMP", tgt="FA_INS")
+    # ---- rsqrt: exponent RS_C - ceil(e / 2) (mod 2^EB), mantissa table[e & 1][top 4 bits] << (M - 5)
+    g.L("FA_RSQ")
+    g.shr(PF, XH, 31)
+    g.xor(PF, PF, I(1))
+    g.add(T, SE, I(1))
+    g.setk(T)
+    g.fsl(T, XH, ZR, 1)
+    g.fsr(T, ZR, T, "K")                         # e
+    g.sub(T2, SE, I(4))
+    g.setk(T2)
+    g.and_(T3, T, I(1))
+    g.fsr(T2, ZR, XH, "K")
+    g.and_(T2, T2, I(15))
+    g.shl(T3, T3, 4)
+    g.or_(T2, T2, T3)
+    g.op("RSQ", T2, T2)                          # 5-bit mantissa
+    g.add(T3, BIAS, I(1))
+    g.shr(T3, T3, 1)
+    g.add(T3, T3, BIAS)
+    g.sub(T3, T3, I(1))                          # RS_C = bias + (bias + 1) / 2 - 1
+    g.add(T4, T, I(1))
+    g.shr(T4, T4, 1)
+    g.sub(T3, T3, T4)
+    g.add(T4, BIAS, BIAS)
+    g.add(T4, T4, I(1))
+    g.and_(T3, T3, T4)                           # mod 2^EB
+    g.setk(SE)
+    g.sub(T4, SE, I(5))
+    g.fsl(XH, T3, ZR, "K")
+    g.setk(T4)
+    g.mov(XL, I(0))
+    g.fsl(T2, T2, ZR, "K")
+    g.or_(XH, XH, T2, cond="JMP", tgt="FA_INS")
+
+
+# ------------------------------------------------------------------------------------------ BFN
+def gen_bfn(g: Gen):
+    """Block-float conversion of one cycle of a MAB (SPEC.md WP13), x of PE p in R[4p .. 4p+3].
+
+    Per block: the largest exponent MX and the "top bits all ones" flag TP of its elements (pass 1),
+    the common exponent COMM = MX + TP (+ dr for h), then every element is converted in place (pass 2).
+    d: one block of the 4 MSB long words; f: element 0 / 1 of the MSB long words (2 blocks); g: one
+    block of the 8 singles; h: the 16 halves of the MSB long words, and of the LSB long words. For d /
+    f / g the LSB long words become 0. Then the 4 results go out through ZA, one YIELD each.
+    """
+    EV, MX, TP, COMM, CM, TOPM, BS, LC, WV, EL, RS, T, T2, T3, T4 = range(16, 31)
+    g.L("BFN")
+    g.jb(J_DM0, "BF_FG")                         # f, g
+    g.jb(J_DM1, "BF_H")
+    # ======== d: one block of 4 doubles (hi R[X], lo R[X + 1], X = 0, 4, 8, 12)
+    g.mov(MX, I(0))
+    g.mov(TP, I(0))
+    g.setx(I(0))
+    g.mov(LC, I(4))
+    g.L("BFD_M")
+    g.or_(EV, 0, ZR, am=1)
+    g.or_(EL, 1, ZR, am=1)
+    g.shr(T, EV, 20)
+    g.and_(T, T, I(0x7FF))                       # e
+    g.mov(T3, I(0))
+    l = g.lab("bfd_t")
+    g.andn(T2, EV, IH(0xFFF0))
+    g.sub(T2, T2, IH(0x000F))
+    g.sub(T2, T2, I(0xFFFF), fe=1, cond="NZ", tgt=l)   # high mantissa bits all ones?
+    g.add(T2, EL, I(1), fe=1, cond="NZ", tgt=l)        # low all ones?
+    g.mov(T3, I(1))
+    g.L(l)
+    g.call("BF_MXU")
+    g.setx(I(4), xd=1)
+    g.sub(LC, LC, I(1), fe=1, cond="NZ", tgt="BFD_M")
+    g.add(COMM, MX, TP)
+    g.mov(T, I(2047))
+    g.call("BF_BS")
+    g.shl(CM, COMM, 20)
+    g.setx(I(0))
+    g.mov(LC, I(4))
+    g.L("BFD_C")
+    g.or_(EV, 0, ZR, am=1)
+    g.or_(EL, 1, ZR, am=1)
+    g.call("BF_CV64")
+    g.or_(0, EV, ZR, xd=1)
+    g.or_(1, EL, ZR, xd=1)
+    g.setx(I(4), xd=1)
+    g.sub(LC, LC, I(1), fe=1, cond="NZ", tgt="BFD_C")
+    g.jmp("BF_LSB0")
+    # ======== f (2 blocks of 4: words b, b + 4, b + 8, b + 12) and g (1 block of 8: words X, X + 1)
+    g.L("BF_FG")
+    g.jb(J_DM1, "BF_G")
+    g.mov(TOPM, IH(0x007F))
+    g.or_(TOPM, TOPM, I(0xFFFF))                 # f: all 23 mantissa bits
+    g.setx(I(0))
+    g.mov(WV, I(2))                              # blocks to do
+    g.L("BFF_BLK")
+    g.mov(MX, I(0))
+    g.mov(TP, I(0))
+    g.mov(LC, I(4))
+    g.L("BFF_M")
+    g.or_(EV, 0, ZR, am=1)
+    g.call("BF_MXS")
+    g.setx(I(4), xd=1)
+    g.sub(LC, LC, I(1), fe=1, cond="NZ", tgt="BFF_M")
+    g.setx(I(16), xd=1)                          # back to the block's first word (X - 16)
+    g.call("BF_PREPS")
+    g.mov(LC, I(4))
+    g.L("BFF_C")
+    g.or_(EV, 0, ZR, am=1)
+    g.call("BF_CV32")
+    g.or_(0, EV, ZR, xd=1)
+    g.setx(I(4), xd=1)
+    g.sub(LC, LC, I(1), fe=1, cond="NZ", tgt="BFF_C")
+    g.sub(WV, WV, I(1), fe=1, cond="Z", tgt="BF_LSB0")
+    g.setx(I(17), xd=1, cond="JMP", tgt="BFF_BLK")   # X - 16 + 1: the next block
+    g.L("BF_G")
+    g.mov(TOPM, IH(0x007F))
+    g.or_(TOPM, TOPM, I(0xFFE0))                 # g: the top 18 mantissa bits
+    g.mov(MX, I(0))
+    g.mov(TP, I(0))
+    g.setx(I(0))
+    g.mov(LC, I(4))
+    g.L("BFG_M")
+    g.or_(EV, 0, ZR, am=1)
+    g.call("BF_MXS")
+    g.or_(EV, 1, ZR, am=1)
+    g.call("BF_MXS")
+    g.setx(I(4), xd=1)
+    g.sub(LC, LC, I(1), fe=1, cond="NZ", tgt="BFG_M")
+    g.setx(I(0))
+    g.call("BF_PREPS")
+    g.mov(LC, I(4))
+    g.L("BFG_C")
+    g.or_(EV, 0, ZR, am=1)
+    g.call("BF_CV32")
+    g.or_(0, EV, ZR, xd=1)
+    g.or_(EV, 1, ZR, am=1)
+    g.call("BF_CV32")
+    g.or_(1, EV, ZR, xd=1)
+    g.setx(I(4), xd=1)
+    g.sub(LC, LC, I(1), fe=1, cond="NZ", tgt="BFG_C")
+    g.jmp("BF_LSB0")
+    # ======== h: 2 blocks of 16 halves (words X, X + 1, X = 2b, 2b + 4, ...)
+    g.L("BF_H")
+    g.mov(T, "J")
+    g.shr(T, T, 11)
+    g.and_(T, T, I(3))                           # dr = iselb[1:0]
+    g.mov(TOPM, I(0x1FF))
+    g.setk(T)
+    g.shr(TOPM, TOPM, "K")
+    g.shl(TOPM, TOPM, "K")                       # the top 9 - dr mantissa bits
+    g.setx(I(0))
+    g.mov(EL, I(2))                              # blocks to do
+    g.L("BFH_BLK")
+    g.mov(MX, I(0))
+    g.mov(TP, I(0))
+    g.mov(LC, I(4))
+    g.L("BFH_M")
+    for w in (0, 1):
+        g.or_(WV, w, ZR, am=1)
+        g.shr(EV, WV, 16)
+        g.call("BF_MXH")
+        g.and_(EV, WV, I(0xFFFF))
+        g.call("BF_MXH")
+    g.setx(I(4), xd=1)
+    g.sub(LC, LC, I(1), fe=1, cond="NZ", tgt="BFH_M")
+    g.setx(I(16), xd=1)
+    g.mov(T, "J")
+    g.shr(T, T, 11)
+    g.and_(T, T, I(3))
+    g.add(COMM, MX, TP)
+    g.add(COMM, COMM, T)                         # + dr
+    g.mov(T, I(63))
+    g.call("BF_BS")
+    g.shl(CM, COMM, 9)
+    g.mov(LC, I(4))
+    g.L("BFH_C")
+    for w in (0, 1):
+        g.or_(WV, w, ZR, am=1)
+        g.shr(EV, WV, 16)
+        g.call("BF_CV16")
+        g.shl(EV, EV, 16)
+        g.and_(WV, WV, I(0xFFFF))
+        g.or_(WV, WV, EV)                        # {converted upper half, lower half}
+        g.and_(EV, WV, I(0xFFFF))
+        g.call("BF_CV16")
+        g.andn(WV, WV, I(0xFFFF))
+        g.or_(w, WV, EV, xd=1)
+    g.setx(I(4), xd=1)
+    g.sub(LC, LC, I(1), fe=1, cond="NZ", tgt="BFH_C")
+    g.sub(EL, EL, I(1), fe=1, cond="Z", tgt="BF_OUT")
+    g.setx(I(18), xd=1, cond="JMP", tgt="BFH_BLK")   # X - 16 + 2: block 1
+    # ======== the LSB long words of d / f / g results are 0; then the 4 results
+    g.L("BF_LSB0")
+    for p in range(4):
+        g.mov(4 * p + 2, I(0))
+        g.mov(4 * p + 3, I(0))
+    g.L("BF_OUT")
+    for p in range(4):
+        for w in range(4):
+            g.wz(w, 4 * p + w, zm=False)
+        g.op("YIELD")
+    g.mov(T, I(0))
+    g.wf(T, fm=False)
+    g.done()
+    # ---- block state: BS = 2 (COMM >= emax T), 1 (MX = 0), 0
+    g.L("BF_BS")
+    g.mov(BS, I(2))
+    g.sub(T, COMM, T, fe=1, cond="NN", tgt="BF_BSR")
+    g.mov(BS, I(1))
+    g.mov(T, MX, fe=1, cond="Z", tgt="BF_BSR")
+    g.mov(BS, I(0))
+    g.L("BF_BSR")
+    g.ret()
+    # ---- f / g block prep
+    g.L("BF_PREPS")
+    g.add(COMM, MX, TP)
+    g.mov(T, I(255))
+    g.call("BF_BS")
+    g.shl(CM, COMM, 23, cond="RET")
+    # ---- max update with e in T and top in T3
+    g.L("BF_MXU")
+    g.sub(T2, T, MX, fe=1, cond="N", tgt="BF_MXR")
+    g.op("NOP", cond="Z", tgt="BF_MXE")
+    g.mov(MX, T)
+    g.mov(TP, T3, cond="RET")
+    g.L("BF_MXE")
+    g.or_(TP, TP, T3)
+    g.L("BF_MXR")
+    g.ret()
+    # single element EV: e, top (mantissa & TOPM == TOPM)
+    g.L("BF_MXS")
+    g.shr(T, EV, 23)
+    g.and_(T, T, I(0xFF))
+    g.mov(T3, I(0))
+    g.and_(T2, EV, TOPM)
+    g.sub(T2, T2, TOPM, fe=1, cond="NZ", tgt="BF_MXU")
+    g.mov(T3, I(1), cond="JMP", tgt="BF_MXU")
+    # half element EV
+    g.L("BF_MXH")
+    g.shr(T, EV, 9)
+    g.and_(T, T, I(0x3F))
+    g.mov(T3, I(0))
+    g.and_(T2, EV, TOPM)
+    g.sub(T2, T2, TOPM, fe=1, cond="NZ", tgt="BF_MXU")
+    g.mov(T3, I(1), cond="JMP", tgt="BF_MXU")
+    # ---- RNE(T2 >> sh) for a one-word significand T2, sh in K: the result in T3
+    g.L("BF_RNE")
+    g.fsr(T3, ZR, T2, "K")                       # kept
+    g.fsr(T2, T2, ZR, "K")                       # the bits shifted out, at the top
+    g.and_(T, T3, I(1))
+    g.add(T, T, IH(0x7FFF))
+    g.add(T, T, I(0xFFFF))
+    g.add(T, T, T2, fe=1)
+    g.adc(T3, T3, I(0), fe=1, cond="RET")        # Z: r == 0
+    # ---- convert a single (f / g) in EV
+    g.L("BF_CV32")
+    sp, e0, r0 = g.lab("c32_sp"), g.lab("c32_e0"), g.lab("c32_r0")
+    g.and_(RS, EV, IH(0x8000))
+    g.mov(T, BS, fe=1, cond="NZ", tgt=sp)
+    g.shr(T, EV, 23)
+    g.and_(T, T, I(0xFF), fe=1, cond="Z", tgt=e0)
+    g.sub(T, COMM, T)
+    g.add(T, T, I(1))                            # sh = d + 1 (+ 5 for g)
+    l = g.lab("c32_g")
+    g.njb(J_DM1, l)
+    g.add(T, T, I(5))
+    g.L(l)
+    g.sub(T2, T, I(25), fe=1, cond="NN", tgt=e0)   # sh >= 25: r = 0
+    g.setk(T)
+    g.andn(T2, EV, IH(0xFF80))
+    g.or_(T2, T2, IH(0x0080))
+    g.call("BF_RNE")
+    g.op("NOP", cond="Z", tgt=e0)
+    l = g.lab("c32_g2")
+    g.njb(J_DM1, l)
+    g.shl(T3, T3, 5)
+    g.L(l)
+    g.or_(EV, RS, CM)
+    g.or_(EV, EV, T3, cond="RET")
+    g.L(e0)
+    g.or_(EV, RS, CM, cond="RET")                # f / g have no bfe
+    g.L(sp)
+    g.sub(T, T, I(1), fe=1, cond="NZ", tgt=g.lab("c32_inf"))
+    linf = f"c32_inf.{g.k}"
+    g.mov(EV, RS, cond="RET")                    # block of zeros: the sign
+    g.L(linf)
+    g.or_(EV, RS, IH(0x7F80), cond="RET")
+    # ---- convert a half in EV (h: bfe flag, dr)
+    g.L("BF_CV16")
+    sp, e0, nf, sh_ok = g.lab("c16_sp"), g.lab("c16_e0"), g.lab("c16_nf"), g.lab("c16_sh")
+    g.and_(RS, EV, I(0x8000))
+    g.mov(T, BS, fe=1, cond="NZ", tgt=sp)
+    g.shr(T, EV, 9)
+    g.and_(T, T, I(0x3F), fe=1, cond="Z", tgt=e0)
+    g.sub(T, COMM, T)                            # d
+    g.mov(T4, I(0))                              # flag
+    g.njb(5, nf)                                 # bfe: flag = d > lim | (d == lim & !top)
+    g.mov(T2, "J")
+    g.shr(T2, T2, 11)
+    g.and_(T2, T2, I(3))
+    g.add(T2, T2, I(6))                          # lim = 6 + dr
+    g.sub(T2, T, T2, fe=1, cond="N", tgt=nf)     # d < lim: no flag
+    g.mov(T4, I(1), cond="NZ", tgt=nf)           # d > lim: flag
+    g.and_(T2, EV, TOPM)
+    g.sub(T2, T2, TOPM, fe=1, cond="Z", tgt=g.lab("c16_top"))
+    ltop = f"c16_top.{g.k}"
+    g.jmp(nf)                                    # d == lim, not top: flag (T4 = 1)
+    g.L(ltop)
+    g.mov(T4, I(0))
+    g.L(nf)
+    g.mov(T4, T4, fe=1, cond="NZ", tgt=g.lab("c16_f"))
+    lf = f"c16_f.{g.k}"
+    g.add(T, T, I(1), cond="JMP", tgt=sh_ok)     # sh = d + 1
+    g.L(lf)
+    g.sub(T, T, I(5))                            # sh = d - 5
+    g.L(sh_ok)
+    g.sub(T2, T, I(11), fe=1, cond="NN", tgt=e0)   # sh >= 11: r = 0
+    g.setk(T)
+    g.and_(T2, EV, I(0x1FF))
+    g.or_(T2, T2, I(0x200))
+    g.call("BF_RNE")
+    g.op("NOP", cond="Z", tgt=e0)
+    g.or_(EV, RS, T3)
+    g.mov(T4, T4, fe=1, cond="NZ", tgt=g.lab("c16_ret"))
+    lret = f"c16_ret.{g.k}"
+    g.or_(EV, EV, CM)
+    g.L(lret)
+    g.ret()
+    g.L(e0)                                      # zero element or r == 0: bfe ? s : s | common
+    g.mov(EV, RS)
+    g.njb(5, g.lab("c16_z"))
+    lz = f"c16_z.{g.k}"
+    g.ret()
+    g.L(lz)
+    g.or_(EV, EV, CM, cond="RET")
+    g.L(sp)
+    g.sub(T, T, I(1), fe=1, cond="NZ", tgt=g.lab("c16_inf"))
+    linf = f"c16_inf.{g.k}"
+    g.mov(EV, RS, cond="RET")
+    g.L(linf)
+    g.or_(EV, RS, I(0x7E00), cond="RET")
+    # ---- convert a double in EV (hi) : EL (lo)
+    g.L("BF_CV64")
+    sp, e0, s32, rn = g.lab("c64_sp"), g.lab("c64_e0"), g.lab("c64_32"), g.lab("c64_rn")
+    g.and_(RS, EV, IH(0x8000))
+    g.mov(T, BS, fe=1, cond="NZ", tgt=sp)
+    g.shr(T, EV, 20)
+    g.and_(T, T, I(0x7FF), fe=1, cond="Z", tgt=e0)
+    g.sub(T, COMM, T)
+    g.add(T, T, I(1))                            # sh = d + 1
+    g.sub(T2, T, I(54), fe=1, cond="NN", tgt=e0)   # r = 0
+    g.andn(T4, EV, IH(0xFFF0))
+    g.or_(T4, T4, IH(0x0010))                    # significand: T4 (21 bits) : EL
+    g.sub(T2, T, I(32), fe=1, cond="NN", tgt=s32)
+    g.setk(T)
+    g.fsr(T3, T4, EL, "K")                       # kept lo
+    g.fsr(T4, ZR, T4, "K")                       # kept hi
+    g.fsr(T2, EL, ZR, "K", cond="JMP", tgt=rn)   # shifted-out bits at the top
+    g.L(s32)
+    g.setk(T2)                                   # sh - 32
+    g.fsr(T3, ZR, T4, "K")                       # kept (one word)
+    g.fsr(T2, T4, EL, "K")                       # the top of the bits shifted out
+    g.fsr(T, EL, ZR, "K", fe=1)                  # the rest: sticky into bit 0
+    g.mov(T4, I(0), cond="Z", tgt=rn)
+    g.or_(T2, T2, I(1))
+    g.L(rn)
+    g.and_(T, T3, I(1))
+    g.add(T, T, IH(0x7FFF))
+    g.add(T, T, I(0xFFFF))
+    g.add(T, T, T2, fe=1)
+    g.adc(T3, T3, I(0), fe=1)
+    g.adc(T4, T4, I(0))
+    g.or_(T, T3, T4, fe=1, cond="Z", tgt=e0)     # r == 0
+    g.or_(EV, RS, CM)
+    g.or_(EV, EV, T4)
+    g.mov(EL, T3, cond="RET")
+    g.L(e0)
+    g.or_(EV, RS, CM)                            # d has no bfe
+    g.mov(EL, I(0), cond="RET")
+    g.L(sp)
+    g.mov(EL, I(0))
+    g.sub(T, T, I(1), fe=1, cond="NZ", tgt=g.lab("c64_inf"))
+    linf = f"c64_inf.{g.k}"
+    g.mov(EV, RS, cond="RET")
+    g.L(linf)
+    g.or_(EV, RS, IH(0x7FF0), cond="RET")
+
+
 def build():
     g = Gen()
     # entry table: kind k at address k
@@ -897,6 +1630,8 @@ def build():
     g.done()
     gen_mau(g)
     g.gen_round()
+    gen_fpalu(g)
+    gen_bfn(g)
     for lab in ("FPALU", "BFN"):
         if lab not in g.a.labels:
             g.L(lab)

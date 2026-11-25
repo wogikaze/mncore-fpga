@@ -44,7 +44,8 @@ module mn_vpe #(
     parameter [19:0] GRF_BASE = 20'hA0000,   // the VPE region of the SDRAM (aligned bases)
     parameter [19:0] CTX_BASE = 20'hA8000,
     parameter [19:0] LM_BASE  = 20'hC0000,
-    parameter CXALL  = 0           // 1: load / save T, BAR, $aluf, $mauf around every MAB pass (a check)
+    parameter CXALL  = 0,          // 1: load / save T, BAR, $aluf, $mauf around every MAB pass (a check)
+    parameter UX     = 0           // 1: the FP ALU, the MAU and bfn / bfe on the shared unit mn_ux (WP39)
 ) (
     input  wire         clk,
     input  wire         rst,
@@ -143,7 +144,7 @@ module mn_vpe #(
     wire [7:0]  vs_wmask;
     // with more than one MAB the L1BM unit keeps $lbf in BSRAM (mn_core: mn_l1bm BS = 1)
     mn_mab #(.LM_AW(LM_AW), .GRF_AW(GRF_AW), .FPALU(FPALU), .MAU(MAU), .N_PE(4), .BFN(BFN), .MAT(MAT),
-             .BM(BM), .VPE(1), .LBS((N_MAB > 1) ? 1 : 0), .LM_BASE(LM_BASE), .GRF_BASE(GRF_BASE),
+             .BM(BM), .VPE(1), .LBS((N_MAB > 1) ? 1 : 0), .UX(UX), .LM_BASE(LM_BASE), .GRF_BASE(GRF_BASE),
              .POS_N(POS_N), .POS_C(POS_C), .POS_B(POS_B), .POS_M(POS_M), .POS_P(0)) u_mab (
         .clk(clk), .rst(rst),
         .start((v == V_GO) & m_ready), .ready(m_ready), .jw(jw), .vm(vm), .chk_only(gpass),

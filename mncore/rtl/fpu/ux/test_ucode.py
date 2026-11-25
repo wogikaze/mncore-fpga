@@ -36,11 +36,17 @@ def mau_job(dmode, rnd, pa, zc, nomul, sa, sb, sc, ea, eb, ec):
 
 
 class Engine:
-    def __init__(self):
+    def __init__(self, stim=None):
         g = ucode.build()
         self.rom = g.a.resolve()
         self.g = g
         self.sim = Sim(self.rom)
+        self.stim = stim            # file: one line per job for the RTL testbench (tb_ux)
+
+    def record(self, kind, job, regs, outs, flags):
+        if self.stim is not None:
+            self.stim.write(f"{kind} {job:08x} " + " ".join(f"{r:08x}" for r in regs) +
+                            f" {len(outs)} " + " ".join(f"{o:032x}" for o in outs) + f" {flags:x}" + "\n")
 
     def mau(self, job, a, b, c):
         s = self.sim
@@ -50,11 +56,147 @@ class Engine:
             s.R[12 + i] = w
         for i, w in enumerate(words(c)):
             s.R[16 + i] = w
+        regs = list(s.R[0:20])
         n = s.run(job, KIND_MAU)
         z = 0
         for w in s.ZM:
             z = (z << 32) | w
+        self.record(KIND_MAU, job, regs, [z], s.FM)
         return z, s.FM, n
+
+    def bfn(self, job, xs):
+        s = self.sim
+        for p, x in enumerate(xs):
+            for i, w in enumerate(words(x)):
+                s.R[4 * p + i] = w
+        out = []
+
+        def take(sim):
+            z = 0
+            for w in sim.ZA:
+                z = (z << 32) | w
+            out.append(z)
+        regs = list(s.R[0:20])
+        n = s.run(job, KIND_BFN, on_yield=take)
+        self.record(KIND_BFN, job, regs, out, s.FA)
+        return out, n
+
+    def fpalu(self, job, x, y):
+        s = self.sim
+        for i, w in enumerate(words(x)):
+            s.R[0 + i] = w
+        for i, w in enumerate(words(y)):
+            s.R[4 + i] = w
+        keep = list(s.R[8:20])
+        regs = list(s.R[0:20])
+        n = s.run(job, KIND_FPALU)
+        assert s.R[8:20] == keep, "FP ALU job changed R8..R19"
+        z = 0
+        for w in s.ZA:
+            z = (z << 32) | w
+        self.record(KIND_FPALU, job, regs, [z], s.FA)
+        return z, s.FA, n
+
+
+def f2h(x):
+    """the ALU `r` option on one single (official r_round; mn_alu_rnd)"""
+    s = (x >> 31) & 1
+    e = (x >> 23) & 0xFF
+    m = x & 0x7FFFFF
+    k = m >> 14
+    rem = m & 0x3FFF
+    if rem > 0x2000 or (rem == 0x2000 and k & 1):
+        k += 1
+    carry = k >> 9
+    eh = min(max(e - 96 + carry, 0), 63)
+    return (s << 15) | (eh << 9) | (k & 0x1FF)
+
+
+def rnd_bus(v128):
+    """mn_alu_rnd: four singles -> four halves in the MSB long word, LSB long word 0"""
+    h = 0
+    for w in words(v128):
+        h = (h << 16) | f2h(w)
+    return h << 64
+
+
+def fpalu_job(dmode, aluop, uns, iselb):
+    return KIND_FPALU | dmode << 3 | aluop << 5 | uns << 10 | iselb << 11
+
+
+def test_fpalu(eng, d, maxrows, only):
+    bad = tot = 0
+    for p in sorted(d.glob("*.vec")):
+        if (only and only not in p.name) or "bf" in p.name:
+            continue
+        f = VecFile(p)
+        dm = int(f.get("dmode"), 2)
+        aluop = int(f.get("aluop"), 2)
+        uns = int(f.get("is_unsigned", "0"))
+        iselb = int(f.get("iselb", "000"), 2)
+        job = fpalu_job(dm, aluop, uns, iselb)
+        nb = 0
+        clk = []
+        rows = f.rows[:maxrows] if maxrows else f.rows
+        for i, (inp, outp) in enumerate(rows):
+            ra, rb, xhi, xlo, yhi, ylo = inp
+            zhi, zlo, fl = outp
+            x = (xhi << 64) | xlo
+            y = (yhi << 64) | ylo
+            if ra:
+                x = rnd_bus(x)
+            if rb:
+                y = rnd_bus(y)
+            z, fa, n = eng.fpalu(job, x, y)
+            clk.append(n)
+            tot += 1
+            if z != ((zhi << 64) | zlo) or fa != fl:
+                bad += 1
+                nb += 1
+                if nb <= 3:
+                    print(f"  MISMATCH {p.name} row {i + 2}: {' '.join(f'{v:x}' for v in inp)} | got {z:032x} "
+                          f"{fa:x} want {zhi:016x}{zlo:016x} {fl:x}")
+        print(f"{p.name:16s} rows {len(rows):6d} bad {nb:5d}  clocks avg {sum(clk) / max(1, len(clk)):.1f} "
+              f"max {max(clk, default=0)}")
+    return tot, bad
+
+
+def bfn_job(dmode, aluop, iselb):
+    return KIND_BFN | dmode << 3 | aluop << 5 | iselb << 11
+
+
+def test_bfn(eng, d, maxrows, only):
+    bad = tot = 0
+    for p in sorted(d.glob("*.vec")):
+        if "bf" not in p.name or (only and only not in p.name):
+            continue
+        f = VecFile(p)
+        dm = int(f.get("dmode"), 2)
+        aluop = int(f.get("aluop"), 2)
+        iselb = int(f.get("iselb", "000"), 2)
+        job = bfn_job(dm, aluop, iselb)
+        nb = 0
+        clk = []
+        rows = f.rows[:maxrows] if maxrows else f.rows
+        for i, (inp, outp) in enumerate(rows):
+            ra = inp[0]
+            xs = [(inp[1 + 2 * k] << 64) | inp[2 + 2 * k] for k in range(4)]
+            if ra:
+                xs = [rnd_bus(x) for x in xs]
+            want = [(outp[2 * k] << 64) | outp[2 * k + 1] for k in range(4)]
+            got, n = eng.bfn(job, xs)
+            clk.append(n)
+            tot += 1
+            if got != want or any(outp[8:]):
+                bad += 1
+                nb += 1
+                if nb <= 3:
+                    print(f"  MISMATCH {p.name} row {i + 2}: in {' '.join(f'{v:032x}' for v in xs)}")
+                    print(f"     got  {' '.join(f'{v:032x}' for v in got)}")
+                    print(f"     want {' '.join(f'{v:032x}' for v in want)}")
+        print(f"{p.name:16s} rows {len(rows):6d} bad {nb:5d}  clocks avg {sum(clk) / max(1, len(clk)):.1f} "
+              f"max {max(clk, default=0)}")
+    return tot, bad
 
 
 def vec_dir(unit, fixed):
@@ -135,12 +277,22 @@ def main(argv=None):
     ap.add_argument("--max", type=int, default=0, help="rows per file (0: all)")
     ap.add_argument("--fixed", action="store_true", help="vectors_fixed only")
     ap.add_argument("--only")
+    ap.add_argument("--stim", help="also write the jobs and their results for the RTL testbench (tb_ux)")
     a = ap.parse_args(argv)
-    eng = Engine()
+    stim = open(a.stim, "w", encoding="ascii", newline="\n") if a.stim else None
+    eng = Engine(stim)
     print(f"microcode: {len(eng.rom)} words")
     tot = bad = 0
     if "mau" in a.what:
         t, b = test_mau(eng, vec_dir("mau", a.fixed), a.max, a.only)
+        tot += t
+        bad += b
+    if "fpalu" in a.what:
+        t, b = test_fpalu(eng, vec_dir("fpalu", a.fixed), a.max, a.only)
+        tot += t
+        bad += b
+    if "bfn" in a.what:
+        t, b = test_bfn(eng, vec_dir("fpalu", a.fixed), a.max, a.only)
         tot += t
         bad += b
     if "fp" in a.what:
@@ -148,6 +300,8 @@ def main(argv=None):
                        a.max, a.only)
         tot += t
         bad += b
+    if stim is not None:
+        stim.close()
     print(f"{'PASS' if bad == 0 else 'FAIL'}: {tot} rows, {bad} mismatches")
     return 0 if bad == 0 else 1
 

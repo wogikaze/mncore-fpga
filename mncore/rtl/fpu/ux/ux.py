@@ -41,13 +41,13 @@ CONDS = ["SEQ", "JMP", "Z", "NZ", "C", "NC", "N", "NN", "S", "NS", "JB", "NJB", 
          "XZ", "NXZ"]
 COND = {n: i for i, n in enumerate(CONDS)}
 
-# instruction fields: name -> (lsb, width); 68 of the 72 bits. am: A address mode, 0 ra, 1 ra + X,
+# instruction fields: name -> (lsb, width); 69 of the 72 bits. am: A address mode, 0 ra, 1 ra + X,
 # 2 ra + (X >> 1) with the half X[0] (0: bits 31:16, 1: bits 15:0) zero-extended. xd: rd + X; SETX:
 # X + B; WZ: the word imm[1:0] + X (+ (X >> 1) with imm[3]). JB / NJB test J[amt[4:0]].
 FIELDS = {
-    "imm": (0, 16), "tgt": (16, 10), "cond": (26, 5), "amt": (31, 6), "ka": (37, 1),
-    "so": (38, 2), "fe": (40, 1), "we": (41, 1), "bsel": (42, 3), "am": (45, 2), "xd": (47, 1),
-    "rb": (48, 5), "ra": (53, 5), "rd": (58, 5), "opc": (63, 5),
+    "imm": (0, 16), "tgt": (16, 11), "cond": (27, 5), "amt": (32, 6), "ka": (38, 1),
+    "so": (39, 2), "fe": (41, 1), "we": (42, 1), "bsel": (43, 3), "am": (46, 2), "xd": (48, 1),
+    "rb": (49, 5), "ra": (54, 5), "rd": (59, 5), "opc": (64, 5),
 }
 WIDTH = 72
 M32 = 0xFFFFFFFF
@@ -293,7 +293,7 @@ class Sim:
                 nxt = self.stack[0]
                 self.stack = [self.stack[1], self.stack[1]]
             elif c == 14:      # DISP (index: the instruction's result)
-                nxt = (tgt + (res & 31)) & 1023
+                nxt = (tgt + (res & 31)) & 2047
             else:
                 if c == 0:
                     t = False
