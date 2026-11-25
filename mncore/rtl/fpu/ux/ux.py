@@ -12,8 +12,11 @@ Datapath (32 bits)
   P         product of the last MUL (16 x 16 bits, a DSP with registers before and after it):
             readable as operand B two clocks after the MUL, stable until two clocks after the next
   J         the job word (from the client at start)
+  XI, EV    the external index (4 bits, an output; SETI) and the external value (64 bits, an input latched
+            every clock: the value of XI of the clock before, so the value of an index set by SETI is
+            readable two clocks later as operand B: EH / EL)
   ZA[0..3] ZM[0..3] FA FM: the result registers (outputs), written by WZ / WF
-Micro-instruction (72 bits; see FIELDS):
+Micro-instruction (63 bits = 7 BSRAMs of 2048 x 9; see FIELDS):
   res = f(opc, A, B); A by am (R[ra], R[ra + X], a half of R[ra + (X >> 1)]); B by bsel: R[rb], imm,
   imm << 16, P, J, 0
   we: R[rd (+X if xd)] = res; fe: Z = res == 0, N = res[31], C = carry (ADD .. RSC; else kept)
@@ -29,31 +32,46 @@ from dataclasses import dataclass
 
 # ---------------------------------------------------------------------------------------- opcodes
 OPS = ["NOP", "MOV", "ADD", "ADC", "SUB", "SBC", "RSB", "RSC", "AND", "OR", "XOR", "ANDN",
-       "FSR", "FSL", "LZC", "MUL", "SETK", "SETX", "WZ", "WF", "RSQ", "DONE", "YIELD"]
+       "FSR", "FSL", "LZC", "MUL", "SETK", "SETX", "WZ", "WF", "RSQ", "DONE", "YIELD", "SETI"]
 OPC = {n: i for i, n in enumerate(OPS)}
 WRITES = {"MOV", "ADD", "ADC", "SUB", "SBC", "RSB", "RSC", "AND", "OR", "XOR", "ANDN", "FSR", "FSL",
           "LZC", "RSQ"}
 
-# B operand
-BSEL = {"R": 0, "I": 1, "IH": 2, "P": 3, "J": 4, "Z": 5}
+# B operand (EH / EL: the external value EV, high / low word)
+BSEL = {"R": 0, "I": 1, "IH": 2, "P": 3, "J": 4, "Z": 5, "EH": 6, "EL": 7}
 # branch conditions (evaluated with the flags after the instruction)
 CONDS = ["SEQ", "JMP", "Z", "NZ", "C", "NC", "N", "NN", "S", "NS", "JB", "NJB", "CALL", "RET", "DISP",
          "XZ", "NXZ"]
 COND = {n: i for i, n in enumerate(CONDS)}
 
-# instruction fields: name -> (lsb, width); 69 of the 72 bits. am: A address mode, 0 ra, 1 ra + X,
-# 2 ra + (X >> 1) with the half X[0] (0: bits 31:16, 1: bits 15:0) zero-extended. xd: rd + X; SETX:
-# X + B; WZ: the word imm[1:0] + X (+ (X >> 1) with imm[3]). JB / NJB test J[amt[4:0]].
+# instruction fields: name -> (lsb, width). am: A address mode, 0 ra, 1 ra + X, 2 ra + (X >> 1) with the
+# half X[0] (0: bits 31:16, 1: bits 15:0) zero-extended. xd: rd + X; SETX: X + B; WZ: the word imm[1:0] + X
+# (+ (X >> 1) with imm[3]). JB / NJB test J[amt[4:0]]. amt shares the bits of imm[5:0]: an instruction
+# uses at most one of them (amt: FSR / FSL without ka, MUL, JB / NJB; imm: B = I / IH, WZ, WF; checked by
+# the assembler).
 FIELDS = {
-    "imm": (0, 16), "tgt": (16, 11), "cond": (27, 5), "amt": (32, 6), "ka": (38, 1),
-    "so": (39, 2), "fe": (41, 1), "we": (42, 1), "bsel": (43, 3), "am": (46, 2), "xd": (48, 1),
-    "rb": (49, 5), "ra": (54, 5), "rd": (59, 5), "opc": (64, 5),
+    "imm": (0, 16), "amt": (0, 6), "tgt": (16, 11), "cond": (27, 5), "ka": (32, 1),
+    "so": (33, 2), "fe": (35, 1), "we": (36, 1), "bsel": (37, 3), "am": (40, 2), "xd": (42, 1),
+    "rb": (43, 5), "ra": (48, 5), "rd": (53, 5), "opc": (58, 5),
 }
-WIDTH = 72
+WIDTH = 63
 M32 = 0xFFFFFFFF
 
 
+def uses_amt(d: dict) -> bool:
+    return ((d["opc"] in (OPC["FSR"], OPC["FSL"]) and d["ka"] == 0) or d["opc"] == OPC["MUL"] or
+            d["cond"] in (COND["JB"], COND["NJB"]))
+
+
+def uses_imm(d: dict) -> bool:
+    return d["bsel"] in (BSEL["I"], BSEL["IH"]) or d["opc"] in (OPC["WZ"], OPC["WF"])
+
+
 def enc(d: dict) -> int:
+    if uses_amt(d) and uses_imm(d):
+        raise ValueError(f"amt and imm share bits: {d}")
+    if not uses_amt(d):
+        assert d.get("amt", 0) == 0, d
     w = 0
     for k, v in d.items():
         lsb, n = FIELDS[k]
@@ -113,6 +131,8 @@ class Asm:
             f["bsel"] = BSEL["P"]
         elif b == "J":
             f["bsel"] = BSEL["J"]
+        elif b in ("EH", "EL"):
+            f["bsel"] = BSEL[b]
         elif isinstance(b, tuple) and b[0] in ("I", "IH"):
             assert 0 <= b[1] < 65536, b
             f["bsel"], f["imm"] = BSEL[b[0]], b[1]
@@ -166,6 +186,9 @@ class Sim:
         self.stack = [0, 0]
         self.cycles = 0
         self.trace = None
+        self.XI = 0
+        self.EV = 0
+        self.ext = None            # the external value of an index: a function (the L1BM's inputs)
 
     def run(self, job: int, entry: int, max_cycles: int = 200_000, on_yield=None) -> int:
         """Run one job from entry until DONE; returns the clocks taken (DONE included)."""
@@ -199,6 +222,10 @@ class Sim:
                 B = self.P
             elif bsel == 4:
                 B = self.J
+            elif bsel == 6:
+                B = self.EV >> 32
+            elif bsel == 7:
+                B = self.EV & M32
             else:
                 B = 0
             carry = None
@@ -249,7 +276,7 @@ class Sim:
                 res = 0
             elif opc == 20:   # RSQ
                 res = RSQ_TAB[A & 31]
-            elif opc in (0, 21, 22):
+            elif opc in (0, 21, 22, 23):
                 res = 0
             else:
                 raise ValueError(f"bad opcode {opc} at {pc}")
@@ -268,6 +295,9 @@ class Sim:
                 self.S = 0
             # registers effective the next clock
             self.P = self.mi[0] * self.mi[1]
+            self.EV = self.ext(self.XI) if self.ext is not None else 0
+            if opc == 23:
+                self.XI = B & 15
             if newmi is not None:
                 self.mi = newmi
             if opc == 16:
@@ -357,7 +387,7 @@ def rom_verilog(rom: list[int], depth: int, name: str = "mn_ux_rom", src: str = 
         f"        for (i = 0; i < {depth}; i = i + 1) rom[i] = {WIDTH}'d0;",
     ]
     for i, w in enumerate(rom):
-        lines.append(f"        rom[{i}] = {WIDTH}'h{w:018x};")
+        lines.append(f"        rom[{i}] = {WIDTH}'h{w:016x};")
     lines += [
         "    end",
         "    always @(posedge clk) q <= rom[addr];",

@@ -93,7 +93,8 @@
 `define TB_L2MV 1
 `endif
 // -DTB_UX=1 (WP39): the FP ALU, the MAU and bfn / bfe on the shared unit mn_ux (with TB_FPALU=1, TB_MAU=1,
-// TB_BFN=1, TB_MAT=0; the file list then needs mncore/rtl/fpu/mn_ux.v and mn_ux_rom.v)
+// TB_BFN=1, TB_MAT=0; the file list then needs mncore/rtl/fpu/mn_ux.v and mn_ux_rom.v); 2: also the integer
+// ALU; 3: also the L1BM reductions of the virtual PEs (N_MAB > 1)
 `ifndef TB_UX
 `define TB_UX 0
 `endif

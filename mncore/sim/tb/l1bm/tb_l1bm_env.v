@@ -25,6 +25,8 @@ module tb_l1bm_env #(
     parameter PARG  = "m1=%s",     // plusarg that replaces TESTS
     parameter TAG   = "m1",
     parameter BS    = 0        // WP34: mn_l1bm BS (the buffers in BSRAM: $lbf is read a clock later)
+                               // WP39: RRN = 3 runs the reductions on mn_ux (the unit ux_l1bm, whose file
+                               // list has mncore/rtl/fpu/mn_ux.v and mn_ux_rom.v)
 ) (
     input  wire clk,
     input  wire go,
@@ -83,6 +85,10 @@ module tb_l1bm_env #(
     wire         b_req_ready, b_req_err, b_rsp_valid;
     wire [63:0]  b_rsp_rdata;
 
+    wire         rx_start, rx_busy, rx_done;
+    wire [14:0]  rx_job;
+    wire [63:0]  rx_val, rx_res;
+    wire [3:0]   rx_idx;
     mn_l1bm #(.N_MAB(N_MAB), .AW(10), .RRN(RRN), .CLEAR(1), .BS(BS)) dut (
         .clk(clk), .rst(rst),
         .ll(ll), .l1bm_bmode(bmode), .l1bm_lwrite(lwrite), .l1bm_rmode(rmode), .l1bm_me(me),
@@ -99,7 +105,30 @@ module tb_l1bm_env #(
         .lbf_wdata(lbf_wdata),
         .b_req_valid(b_req_valid), .b_req_ready(b_req_ready), .b_req_we(b_req_we),
         .b_req_addr(b_req_addr), .b_req_wdata(b_req_wdata), .b_req_wmask(8'hff), .b_req_err(b_req_err),
-        .b_rsp_valid(b_rsp_valid), .b_rsp_rdata(b_rsp_rdata));
+        .b_rsp_valid(b_rsp_valid), .b_rsp_rdata(b_rsp_rdata),
+        .rx_start(rx_start), .rx_job(rx_job), .rx_busy(rx_busy), .rx_done(rx_done), .rx_res(rx_res),
+        .rx_idx(rx_idx), .rx_val(rx_val));
+    generate
+        if (RRN == 3) begin : g_ux
+            // the shared unit, used by the L1BM alone (in mn_core it is the PE core's, free while the L1BM
+            // commits)
+            wire         u_busy, u_done, u_yield;
+            wire [127:0] u_za, u_zm;
+            wire [3:0]   u_fa, u_fm;
+            mn_ux #(.EXT(1)) u_ux (
+                .clk(clk), .rst(rst), .start(rx_start), .kind(3'd5), .job({17'd0, rx_job}), .busy(u_busy),
+                .done(u_done), .cw_en(1'b0), .cw_addr(5'd0), .cw_data(32'd0), .za(u_za), .zm(u_zm), .fa(u_fa),
+                .fm(u_fm), .yield(u_yield), .yack(1'b0), .xi(rx_idx), .ev(rx_val));
+            assign rx_busy = u_busy;
+            assign rx_done = u_done;
+            assign rx_res  = u_za[63:0];
+        end else begin : g_nux
+            assign rx_busy = 1'b0;
+            assign rx_done = 1'b0;
+            assign rx_res  = 64'd0;
+            assign rx_idx  = 4'd0;
+        end
+    endgenerate
 
     // ------------------------------------------------------------------ PE stub state
     reg [31:0] grf0 [0:NPE*GRW-1];

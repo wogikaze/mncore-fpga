@@ -133,6 +133,14 @@ module mn_mab #(
     output wire [63:0]  vs_req_wdata,
     output wire [7:0]   vs_req_wmask,
     input  wire         vs_rsp_valid,
+    // ---- UX = 3 (WP39): the L1BM reductions on the unit (mn_pe_core rx_*; the result is the unit's za[63:0])
+    input  wire         rx_start,
+    input  wire [14:0]  rx_job,
+    output wire         rx_busy,
+    output wire         rx_done,
+    output wire [63:0]  rx_res,
+    output wire [3:0]   rx_idx,
+    input  wire [63:0]  rx_val,
     input  wire [63:0]  vs_rsp_rdata
 );
     wire         c_start, c_ready, c_done;
@@ -158,6 +166,11 @@ module mn_mab #(
     wire [4:0]   bx_addr;
     wire [31:0]  bx_wdata;
     wire [127:0] bx_z;
+    assign rx_res = bx_z[63:0];
+    /* verilator lint_off UNUSEDSIGNAL */
+    // the unit's answers are read only with UX (block float: bx_*; UX = 3: rx_res)
+    wire         unused_bx = ^{bx_busy, bx_done, bx_yield, bx_z};
+    /* verilator lint_on UNUSEDSIGNAL */
 
     mn_pe_core #(.LM_AW(LM_AW), .GRF_AW(GRF_AW), .FPALU(FPALU), .MAU(MAU), .N_PE(N_PE), .BFN(BFN),
                  .MAT(MAT), .BM(BM), .VPE(VPE), .LBS(LBS), .UX(UX), .LM_BASE(LM_BASE), .GRF_BASE(GRF_BASE),
@@ -182,6 +195,8 @@ module mn_mab #(
         .lb_rcycle(lb_rcycle), .lb_rdata(lb_rdata), .lb_we(lb_we), .lb_wcycle(lb_wcycle), .lb_wdata(lb_wdata),
         .bx_we(bx_we), .bx_addr(bx_addr), .bx_wdata(bx_wdata), .bx_start(bx_start), .bx_busy(bx_busy),
         .bx_done(bx_done), .bx_yield(bx_yield), .bx_z(bx_z), .bx_yack(bx_yack),
+        .rx_start(rx_start), .rx_job(rx_job), .rx_busy(rx_busy), .rx_done(rx_done), .rx_idx(rx_idx),
+        .rx_val(rx_val),
         .hp_req_valid(hp_req_valid), .hp_req_ready(hp_req_ready), .hp_req_we(hp_req_we), .hp_pe(hp_pe),
         .hp_req_space(hp_req_space), .hp_req_addr(hp_req_addr), .hp_req_wdata(hp_req_wdata),
         .hp_req_wmask(hp_req_wmask), .hp_req_err(hp_req_err),

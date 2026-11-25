@@ -1,8 +1,9 @@
 // mn_top_m3: M3 on the Tang Nano 20K (WP39): every function in one bitstream. The 64 virtual PEs of one L1B
 // (N_MAB 16 MABs of 4 PEs on the one time-multiplexed MAB datapath, their state in the embedded SDRAM:
 // rtl/vpe, WP34) with the chip's LM (2048 long words), the L1BM (16 MABs, with the reductions), the L2BM and
-// the MV units (WP37), the integer ALU, and the FP ALU (every instruction), the MAU and bfn / bfe on one
-// shared micro-coded unit (mn_ux, rtl/fpu/mn_ux.v; mn_core UX = 1). The board part is mn_top_vpe's (WP34).
+// the MV units (WP37); every ALU instruction (integer and FP), the MAU, bfn / bfe and the L1BM reductions run
+// on one shared micro-coded unit (mn_ux, rtl/fpu/mn_ux.v; mn_core UX = 3). The board part is mn_top_vpe's
+// (WP34).
 //
 // brd_host_if (UART host protocol, rtl/board/PROTOCOL.md) + mn_core (N_PE = 4, VPE = 1: instruction memory,
 // sequencer, mn_vpe (mn_mab and the context / host engines), and with M2 = 1 the L1BM of the N_MAB MABs,
@@ -19,7 +20,8 @@
 // registers 0x12 $aluf / 0x13 $mauf (8 long words, 2c + k) are served at every PE location.
 //
 // The parameters are those of mn_top_vpe, with M3's defaults; UX = 0 gives back the separate units of
-// mn_top_vpe (FPALU / MAU / BFN), which do not fit with M2 = 1.
+// mn_top_vpe (FPALU / MAU / BFN), which do not fit with M2 = 1 (UX = 1: FP ALU / MAU / bfn on mn_ux, 2: also
+// the integer ALU, 3: also the L1BM reductions).
 //
 // LED: only LED 0, steadily on at the lowest brightness (contract 06 section 7). Button S1 (pin 88) resets
 // the whole design, including the baud rate.
@@ -36,7 +38,8 @@ module mn_top_m3 #(
     parameter FPALU         = 1,
     parameter MAU           = 1,
     parameter BFN           = 1,
-    parameter UX            = 1,          // 1: the FP ALU, the MAU and bfn / bfe on the shared unit mn_ux
+    parameter UX            = 3,          // the shared unit mn_ux: 1 FP ALU / MAU / bfn, 2 + integer ALU,
+                                          // 3 + the L1BM reductions
     parameter M2            = 1,          // 1: the L1BM (N_MAB MABs), L2BM and MV units
     parameter L2MV          = 1,          // M2: 0 the L1BM unit only (no L2BM / MV)
     parameter REPLICA       = 0,

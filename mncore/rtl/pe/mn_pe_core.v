@@ -136,7 +136,9 @@
 //     their results (za / fa, zm / fm) are read by the collect.
 //   Between steps mn_mab drives the unit for the block-float conversion of a cycle (bx_*): it writes the x
 //   of PE 0..3 into R0..R15, starts, and takes the 4 results at the unit's yields.
-// UX = 0: as before (the bx_* inputs are not used).
+// UX = 3: as UX = 2, and the L1BM of mn_core runs the lanes of its reductions on the unit (rx_*, mn_l1bm
+//   RRN = 3; the result is bx_z[63:0]) while it commits, when the PEs are done.
+// UX = 0: as before (the bx_* / rx_* inputs are not used).
 `default_nettype none
 module mn_pe_core #(
     parameter LM_AW  = 9,   // LM0/LM1 depth = 2**LM_AW long words per PE (contract LM_DEPTH; chip 11)
@@ -247,6 +249,13 @@ module mn_pe_core #(
     output wire         bx_yield,    // the result of the next PE (0, 1, 2, 3) is on bx_z until bx_yack
     output wire [127:0] bx_z,
     input  wire         bx_yack,
+    // ---- UX = 3 (WP39): mn_core's L1BM runs its reductions on the unit (mn_l1bm RRN = 3), while it commits
+    input  wire         rx_start,
+    input  wire [14:0]  rx_job,
+    output wire         rx_busy,
+    output wire         rx_done,
+    output wire [3:0]   rx_idx,
+    input  wire [63:0]  rx_val,
     // ---- host port (between steps)
     input  wire         hp_req_valid,
     output wire         hp_req_ready,
@@ -274,6 +283,7 @@ module mn_pe_core #(
     localparam MP   = (N_PE > 1);                  // more than one PE
     localparam UXE  = (UX != 0);                   // the shared unit mn_ux (WP39)
     localparam UXI  = (UX >= 2);                   // ... also for the integer instructions
+    localparam UXR  = (UX >= 3);                   // ... and for the L1BM reductions (rx_*)
     localparam GRND = (FPALU != 0) || MP;          // `r` applied at the gather (else in mn_alu_int)
     localparam MX   = (MAT != 0) && MP;            // the matrix unit of the MAB (WP36)
     // the matrix unit without the vector MAU: it also keeps the MAU result of the cycle and $mauf
@@ -573,7 +583,9 @@ module mn_pe_core #(
         if (GRND) begin : g_grnd
             wire [127:0] gbus_r;
             mn_alu_rnd u_rnd (.d(gbus), .q(gbus_r));
-            wire use_r = glow[0] ? alu_rounda : alu_roundb;
+            // x / y with their `r` (other ports: the bus as it is, so that the shared unit's gather takes
+            // gbus_xy for every port, WP39)
+            wire use_r = (glow[0] & alu_rounda) | (glow[1] & alu_roundb);
             assign gbus_xy = use_r ? gbus_r : gbus;
             assign gbus_rr = gbus_r;
         end else begin : g_nogrnd
@@ -713,9 +725,13 @@ module mn_pe_core #(
             assign mau_ir = cyc_ok & ~u_busy & ~fp_go & (~fp_cyc | u_fpd);
             wire         mu_go  = mau_iv & mau_ir;
             wire         bf_go  = ~step & bx_start & ~u_busy;
+            // UX = 3: a reduction lane of the L1BM (kind 5), taken when the unit is idle
+            reg          rx_pend, u_rxj;
+            wire         rx_go  = UXR & (rx_start | rx_pend) & ~u_busy & ~fp_go & ~mu_go & ~bf_go;
             // the ALU job: kind 1, or an imm (UX = 2): kind 3 / 4 (u) with the payload as its word
             wire         is_imm = UXI & (alu_aluop == 5'b11111);
-            wire [2:0]   u_kind = fp_go ? (is_imm ? (alu_uns ? 3'd4 : 3'd3) : 3'd1) : bf_go ? 3'd2 : 3'd0;
+            wire [2:0]   u_kind = fp_go ? (is_imm ? (alu_uns ? 3'd4 : 3'd3) : 3'd1) : bf_go ? 3'd2 :
+                                  rx_go ? 3'd5 : 3'd0;
             // dvfma / dvmul u / d: only PE 0, 1 (u) or 2, 3 (d) multiply (mn_mau_vec q_mul)
             wire         nomul  = (mau_dmode == 2'b00) & ~mau_passa & (mau_mdw_side != pos_p[1]);
             wire [31:0]  j_mau  = {17'd0, mau_extc, mau_extb, mau_exta, mau_signc, mau_signb, mau_signa, nomul,
@@ -723,7 +739,7 @@ module mn_pe_core #(
             wire [31:0]  j_alu  = {18'd0, alu_iselb, alu_uns, alu_aluop, alu_dmode, u_kind};
             // the gathered word gw of port glow
             wire [4:0]   gbase  = glow[0] ? 5'd0 : glow[1] ? 5'd4 : glow[2] ? 5'd8 : glow[3] ? 5'd12 : 5'd16;
-            wire [127:0] gsrc   = (glow[0] | glow[1]) ? gbus_xy : gbus;
+            wire [127:0] gsrc   = gbus_xy;    // = gbus for a / b / c (use_r)
             reg  [31:0]  gword;
             always @* begin
                 case (gw)
@@ -733,22 +749,28 @@ module mn_pe_core #(
                     default: gword = gsrc[31:0];
                 endcase
             end
-            mn_ux u_ux (
-                .clk(clk), .rst(rst), .start(fp_go | mu_go | bf_go), .kind(u_kind),
-                .job((fp_go & is_imm) ? d_imm32 : (fp_go | bf_go) ? j_alu : j_mau), .busy(u_busy), .done(u_done),
+            mn_ux #(.EXT(UXR ? 1 : 0)) u_ux (
+                .clk(clk), .rst(rst), .start(fp_go | mu_go | bf_go | rx_go), .kind(u_kind),
+                .job((fp_go & is_imm) ? d_imm32 : (fp_go | bf_go) ? j_alu : rx_go ? {17'd0, rx_job} : j_mau),
+                .busy(u_busy), .done(u_done),
                 .cw_en(step ? (g_on & g_toux) : bx_we), .cw_addr(step ? (gbase | {3'd0, gw}) : bx_addr),
                 .cw_data(step ? gword : bx_wdata),
-                .za(u_za), .zm(u_zm), .fa(u_fa), .fm(u_fm), .yield(u_yield), .yack(bx_yack));
+                .za(u_za), .zm(u_zm), .fa(u_fa), .fm(u_fm), .yield(u_yield), .yack(bx_yack),
+                .xi(rx_idx), .ev(rx_val));
             always @(posedge clk) begin
                 if (rst) begin
-                    u_fpj <= 1'b0;
-                    u_bfj <= 1'b0;
-                    u_fpd <= 1'b0;
+                    u_fpj   <= 1'b0;
+                    u_bfj   <= 1'b0;
+                    u_fpd   <= 1'b0;
+                    u_rxj   <= 1'b0;
+                    rx_pend <= 1'b0;
                 end else begin
-                    if (fp_go | mu_go | bf_go) begin
+                    if (fp_go | mu_go | bf_go | rx_go) begin
                         u_fpj <= fp_go;
                         u_bfj <= bf_go;
+                        u_rxj <= rx_go;
                     end
+                    rx_pend <= UXR & (rx_start | rx_pend) & ~rx_go;
                     if (fp_go) u_fpd <= 1'b0;
                     else if (u_done & u_fpj) u_fpd <= 1'b1;
                 end
@@ -758,7 +780,9 @@ module mn_pe_core #(
             assign fp_z    = u_za;
             assign fp_f    = u_fa;
             assign fp_err  = 1'b0;
-            assign mau_got = u_done & ~u_fpj & ~u_bfj;
+            assign mau_got = u_done & ~u_fpj & ~u_bfj & ~u_rxj;
+            assign rx_busy = UXR & (rx_pend | (u_busy & u_rxj));
+            assign rx_done = UXR & u_done & u_rxj;
             assign maub_rd = {u_fm, u_zm};
             assign bx_busy  = u_busy;
             assign bx_done  = u_done & u_bfj;
@@ -774,9 +798,12 @@ module mn_pe_core #(
             assign bx_done  = 1'b0;
             assign bx_yield = 1'b0;
             assign bx_z     = 128'd0;
+            assign rx_busy  = 1'b0;
+            assign rx_done  = 1'b0;
+            assign rx_idx   = 4'd0;
             /* verilator lint_off UNUSEDSIGNAL */
-            // UX = 0: the shared unit's port from mn_mab is not used
-            wire unused_bx = ^{bx_we, bx_addr, bx_wdata, bx_start, bx_yack};
+            // UX = 0: the shared unit's ports from mn_mab / mn_core are not used
+            wire unused_bx = ^{bx_we, bx_addr, bx_wdata, bx_start, bx_yack, rx_start, rx_job, rx_val};
             /* verilator lint_on UNUSEDSIGNAL */
         end
     endgenerate

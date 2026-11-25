@@ -23,7 +23,7 @@ import ucode  # noqa: E402
 from ux import Sim, M32  # noqa: E402
 from vecio import VecFile  # noqa: E402
 
-KIND_MAU, KIND_FPALU, KIND_BFN, KIND_IMMS, KIND_IMMU = 0, 1, 2, 3, 4
+KIND_MAU, KIND_FPALU, KIND_BFN, KIND_IMMS, KIND_IMMU, KIND_RRN = 0, 1, 2, 3, 4, 5
 
 
 def words(v128):
@@ -80,6 +80,18 @@ class Engine:
         n = s.run(job, KIND_BFN, on_yield=take)
         self.record(KIND_BFN, job, regs, out, s.FA)
         return out, n
+
+    def rrn(self, job, xs):
+        """an L1BM reduction: xs = the 16 inputs (lane values in the low bits), result za[63:0]"""
+        s = self.sim
+        xs = list(xs) + [0] * (16 - len(xs))
+        s.ext = lambda i: xs[i]
+        n = s.run(job, KIND_RRN)
+        s.ext = None
+        res = (s.ZA[2] << 32) | s.ZA[3]
+        if self.stim is not None:
+            self.stim.write(f"{KIND_RRN} {job:08x} " + " ".join(f"{x:016x}" for x in xs) + f" 1 {res:032x} 0\n")
+        return res, n
 
     def imm(self, kind, payload):
         s = self.sim
@@ -224,6 +236,75 @@ def test_bfn(eng, d, maxrows, only):
     return tot, bad
 
 
+RRN_OPS = {"fadd": 0, "max": 1, "min": 2, "iadd": 3, "band": 4, "and": 5, "bor": 6, "or": 7}
+RRN_FMT = {"d": 0, "l": 0, "f": 1, "i": 1, "h": 2, "s": 2}
+
+
+def h2s(h):
+    """the L1BM's extension of a half to single for hfadd (tb_l1bm_rrnchk h2s)"""
+    e = (h >> 9) & 63
+    if e == 0:
+        return 0
+    if e == 63:
+        return ((h >> 15) & 1) << 31 | 0xFF << 23
+    return ((h >> 15) & 1) << 31 | (e + 96) << 23 | (h & 0x1FF) << 14
+
+
+def rrn_job(op, fmt, oh, two, nin_m1, zgrp=0):
+    return op | fmt << 3 | oh << 5 | two << 6 | nin_m1 << 7 | zgrp << 11
+
+
+def test_rrn(eng, d, maxrows, only):
+    """the rrn vectors (configuration as mncore/sim/tb/l1bm/gen_rrn_manifest.py); the two-stage files also
+    with zgrp: a random set of groups skipped (their inputs garbage) must equal those inputs zero"""
+    import random
+    rng = random.Random(39)
+    bad = tot = 0
+    for p in sorted(d.glob("*.vec")):
+        if only and only not in p.name:
+            continue
+        f = VecFile(p)
+        name = p.stem
+        rrn = f.get("rrn")
+        prec, opn = rrn[0], rrn[1:]
+        nin = int(f.get("inputs"))
+        fmt, oh, ext = RRN_FMT[prec], 0, 0
+        l1 = name.startswith("l1bmr")
+        if prec == "h" and opn == "fadd" and l1:
+            fmt, oh, ext = 1, 1, 1
+        two = 1 if (l1 and not name.startswith("l1bmr4")) else 0
+        job = rrn_job(RRN_OPS[opn], fmt, oh, two, 3 if two else nin - 1)
+        nb = 0
+        clk = []
+        rows = f.rows[:maxrows] if maxrows else f.rows
+        for i, (inp, outp) in enumerate(rows):
+            xs = [h2s(x & 0xFFFF) if ext else x for x in inp[:nin]]
+            got, n = eng.rrn(job, xs)
+            clk.append(n)
+            tot += 1
+            ok = got == outp[0]
+            if ok and two:
+                m = rng.randrange(1, 16)
+                xz = [0 if (m >> (k // 4)) & 1 else x for k, x in enumerate(xs)]
+                xg = [rng.getrandbits(64 if fmt == 0 else 32 if fmt == 1 else 16) if (m >> (k // 4)) & 1 else x
+                      for k, x in enumerate(xs)]
+                r0, _ = eng.rrn(job, xz)
+                r1, _ = eng.rrn(job | m << 11, xg)
+                tot += 1
+                if r0 != r1:
+                    ok = False
+                    print(f"  ZGRP {p.name} row {i + 2} m {m:x}: {r1:016x} vs {r0:016x}")
+            if not ok:
+                bad += 1
+                nb += 1
+                if nb <= 3:
+                    print(f"  MISMATCH {p.name} row {i + 2}: in {' '.join(f'{v:x}' for v in xs)} got {got:016x} "
+                          f"want {outp[0]:016x}")
+        print(f"{p.name:22s} rows {len(rows):6d} bad {nb:5d}  clocks avg {sum(clk) / max(1, len(clk)):.1f} "
+              f"max {max(clk, default=0)}")
+    return tot, bad
+
+
 def vec_dir(unit, fixed):
     full = ROOT / "mncore" / "sim" / "vectors" / unit
     if not fixed and full.is_dir() and any(full.glob("*.vec")):
@@ -318,6 +399,10 @@ def main(argv=None):
         bad += b
     if "alu" in a.what:
         t, b = test_fpalu(eng, vec_dir("alu", a.fixed), a.max, a.only)
+        tot += t
+        bad += b
+    if "rrn" in a.what:
+        t, b = test_rrn(eng, vec_dir("rrn", a.fixed), a.max, a.only)
         tot += t
         bad += b
     if "bfn" in a.what:

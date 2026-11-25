@@ -1,20 +1,23 @@
 // mn_ux: the micro-coded shared execution unit of M3 (WP39).
 //
 // One small 32-bit datapath runs, as microcode, the MAU vector slots (mn_mau_vec), the FP ALU
-// instructions (mn_fp_alu) and the block-float conversion of a MAB (mn_fp_alu_bfn), with the same
-// results bit for bit (rtl/fpu/SPEC.md). The microcode and the definition of every micro-instruction are
+// instructions (mn_fp_alu), the block-float conversion of a MAB (mn_fp_alu_bfn), the integer ALU
+// instructions (mn_alu_int) and, with EXT = 1, the L1BM reductions (mn_l1bm_rrn), with the same results bit
+// for bit (rtl/fpu/SPEC.md and the units' vectors). The microcode and the definition of every micro-instruction are
 // in mncore/rtl/fpu/ux/ (ux.py: ISA, assembler, reference simulator; ucode.py: the programs); the ROM
 // module mn_ux_rom is generated from them (gen_rom.py).
 //
 // Datapath (one micro-instruction per clock):
 //   R[0..31]  32-bit registers, LUT RAM with two asynchronous read ports (A, B)
 //   A         R[ra], R[ra + X], or the half X[0] (0: bits 31:16, 1: bits 15:0) of R[ra + (X >> 1)]
-//   B         R[rb], imm, imm << 16, P, J, 0
+//   B         R[rb], imm, imm << 16, P, J, 0, EV[63:32], EV[31:0]
 //   ALU       MOV ADD ADC SUB SBC RSB RSC AND OR XOR ANDN; FSR / FSL ({A, B} >> n / << n, n = amt or K,
 //             0..32); LZC; RSQ (the rsqrt mantissa table)
 //   MUL       P = A half * B half (16 x 16, one DSP with registers before and after: P is the product of
 //             the MUL two clocks earlier)
 //   flags     Z N C (fe), S (sticky, so); K (6 bits), X (5 bits) from SETK / SETX
+//   external  EXT = 1: xi (4 bits, SETI) is an output, ev the value of input xi, latched every clock (EV):
+//             the value of an index set by SETI is operand B two clocks later
 //   results   ZA / ZM (4 words each), FA / FM (4 bits each) from WZ / WF
 //   sequencer next = pc + 1, tgt (branch on the flags after the instruction, or on J[amt]), tgt +
 //             res[4:0] (DISP), CALL / RET (two-entry stack)
@@ -27,10 +30,12 @@
 //   cw_*: while idle, write R[cw_addr] (the operands of the next job).
 //   za / zm / fa / fm: the results (held until the next job writes them).
 //   yield: the engine waits at a YIELD (za holds an output of the job) until yack.
-// ROM_AW: the ROM address width (the microcode length, gen_rom.py).
+// ROM_AW: the ROM address width (the microcode length, gen_rom.py). EXT: 1 the external value port (the
+// reductions, kind 5), 0 none (EV = 0, xi = 0).
 `default_nettype none
 module mn_ux #(
-    parameter ROM_AW = 11
+    parameter ROM_AW = 11,
+    parameter EXT    = 0
 ) (
     input  wire         clk,
     input  wire         rst,
@@ -47,35 +52,34 @@ module mn_ux #(
     output reg  [3:0]   fa,
     output reg  [3:0]   fm,
     output wire         yield,
-    input  wire         yack
+    input  wire         yack,
+    output wire [3:0]   xi,
+    input  wire [63:0]  ev
 );
     // ------------------------------------------------------------------ micro-instruction fields
-    // (ux.py FIELDS)
-    wire [71:0] q;
-    wire [4:0]  q_opc  = q[68:64];
-    wire [4:0]  q_rd   = q[63:59];
-    wire [4:0]  q_ra   = q[58:54];
-    wire [4:0]  q_rb   = q[53:49];
-    wire        q_xd   = q[48];
-    wire [1:0]  q_am   = q[47:46];
-    wire [2:0]  q_bsel = q[45:43];
-    wire        q_we   = q[42];
-    wire        q_fe   = q[41];
-    wire [1:0]  q_so   = q[40:39];
-    wire        q_ka   = q[38];
-    wire [5:0]  q_amt  = q[37:32];
+    // (ux.py FIELDS; amt shares the bits of imm[5:0])
+    wire [62:0] q;
+    wire [4:0]  q_opc  = q[62:58];
+    wire [4:0]  q_rd   = q[57:53];
+    wire [4:0]  q_ra   = q[52:48];
+    wire [4:0]  q_rb   = q[47:43];
+    wire        q_xd   = q[42];
+    wire [1:0]  q_am   = q[41:40];
+    wire [2:0]  q_bsel = q[39:37];
+    wire        q_we   = q[36];
+    wire        q_fe   = q[35];
+    wire [1:0]  q_so   = q[34:33];
+    wire        q_ka   = q[32];
     wire [4:0]  q_cond = q[31:27];
     wire [10:0] q_tgt  = q[26:16];
     wire [15:0] q_imm  = q[15:0];
-    /* verilator lint_off UNUSEDSIGNAL */
-    wire [2:0]  q_rsv  = q[71:69];
-    /* verilator lint_on UNUSEDSIGNAL */
+    wire [5:0]  q_amt  = q[5:0];
 
     localparam [4:0] O_NOP = 5'd0, O_MOV = 5'd1, O_ADD = 5'd2, O_ADC = 5'd3, O_SUB = 5'd4, O_SBC = 5'd5,
                      O_RSB = 5'd6, O_RSC = 5'd7, O_AND = 5'd8, O_OR = 5'd9, O_XOR = 5'd10, O_ANDN = 5'd11,
                      O_FSR = 5'd12, O_FSL = 5'd13, O_LZC = 5'd14, O_MUL = 5'd15, O_SETK = 5'd16,
                      O_SETX = 5'd17, O_WZ = 5'd18, O_WF = 5'd19, O_RSQ = 5'd20, O_DONE = 5'd21,
-                     O_YIELD = 5'd22;
+                     O_YIELD = 5'd22, O_SETI = 5'd23;
     localparam [4:0] C_SEQ = 5'd0, C_JMP = 5'd1, C_Z = 5'd2, C_NZ = 5'd3, C_C = 5'd4, C_NC = 5'd5,
                      C_N = 5'd6, C_NN = 5'd7, C_S = 5'd8, C_NS = 5'd9, C_JB = 5'd10, C_NJB = 5'd11,
                      C_CALL = 5'd12, C_RET = 5'd13, C_DISP = 5'd14, C_XZ = 5'd15, C_NXZ = 5'd16;
@@ -108,6 +112,7 @@ module mn_ux #(
         .raddr({q_rb, ra_e}), .rdata({rf_b, rf_a}));
 
     wire [31:0] A = (q_am != 2'd2) ? rf_a : (X[0] ? {16'd0, rf_a[15:0]} : {16'd0, rf_a[31:16]});
+    wire [63:0] EV;
     reg  [31:0] B;
     always @* begin
         case (q_bsel)
@@ -116,9 +121,31 @@ module mn_ux #(
             3'd2:    B = {q_imm, 16'd0};
             3'd3:    B = P;
             3'd4:    B = J;
+            3'd6:    B = EV[63:32];
+            3'd7:    B = EV[31:0];
             default: B = 32'd0;
         endcase
     end
+
+    // ------------------------------------------------------------------ external value (EXT)
+    generate
+        if (EXT != 0) begin : g_ext
+            reg [3:0]  xi_q;
+            reg [63:0] ev_q;
+            always @(posedge clk) begin
+                ev_q <= ev;
+                if (run & (q_opc == O_SETI)) xi_q <= B[3:0];
+            end
+            assign xi = xi_q;
+            assign EV = ev_q;
+        end else begin : g_noext
+            assign xi = 4'd0;
+            assign EV = 64'd0;
+            /* verilator lint_off UNUSEDSIGNAL */
+            wire unused_ev = ^ev;
+            /* verilator lint_on UNUSEDSIGNAL */
+        end
+    endgenerate
 
     // ------------------------------------------------------------------ ALU
     // adder: ADD / ADC A + B, SUB / SBC A + ~B, RSB / RSC ~A + B; carry-in 1 (SUB, RSB), C (ADC, SBC,
@@ -130,19 +157,34 @@ module mn_ux #(
                         (fC & ((q_opc == O_ADC) | (q_opc == O_SBC) | (q_opc == O_RSC)));
     wire [32:0] sum   = {1'b0, A ^ {32{inv_a}}} + {1'b0, B ^ {32{inv_b}}} + {32'd0, cin};
 
-    // funnel shifter: ({A, B} >> n)[31:0], n = 0..32 (FSL: 32 - n)
+    // funnel shifter: ({A, B} >> n)[31:0], n = 0..32 (FSL: 32 - n). The large steps first, each as wide as
+    // the later ones need; n = 32 gives A.
     wire [5:0]  n_in  = q_ka ? K : q_amt;
     wire [5:0]  n_sh  = (q_opc == O_FSL) ? (6'd32 - n_in) : n_in;
-    /* verilator lint_off UNUSEDSIGNAL */
-    wire [63:0] shv   = {A, B} >> n_sh;
-    /* verilator lint_on UNUSEDSIGNAL */
+    wire [46:0] sv1   = n_sh[4] ? {A[30:0], B[31:16]} : {A[14:0], B};
+    wire [38:0] sv2   = n_sh[3] ? sv1[46:8] : sv1[38:0];
+    wire [34:0] sv3   = n_sh[2] ? sv2[38:4] : sv2[34:0];
+    wire [32:0] sv4   = n_sh[1] ? sv3[34:2] : sv3[32:0];
+    wire [31:0] sv5   = n_sh[0] ? sv4[32:1] : sv4[31:0];
+    wire [31:0] shres = n_sh[5] ? A : sv5;
 
+    // leading zeros of a word (32 for 0), as a tree
     function [5:0] lzc32(input [31:0] v);
-        integer i;
+        reg [15:0] h;
+        reg [7:0]  b;
+        reg [3:0]  c;
+        reg [1:0]  d;
+        reg        z4, z3, z2, z1;
         begin
-            lzc32 = 6'd32;
-            for (i = 0; i < 32; i = i + 1)
-                if (v[i]) lzc32 = 6'd31 - i[5:0];
+            z4 = (v[31:16] == 16'd0);
+            h  = z4 ? v[15:0] : v[31:16];
+            z3 = (h[15:8] == 8'd0);
+            b  = z3 ? h[7:0] : h[15:8];
+            z2 = (b[7:4] == 4'd0);
+            c  = z2 ? b[3:0] : b[7:4];
+            z1 = (c[3:2] == 2'd0);
+            d  = z1 ? c[1:0] : c[3:2];
+            lzc32 = (v == 32'd0) ? 6'd32 : {1'b0, z4, z3, z2, z1, ~d[1]};
         end
     endfunction
 
@@ -169,7 +211,7 @@ module mn_ux #(
             O_OR:                           res = A | B;
             O_XOR:                          res = A ^ B;
             O_ANDN:                         res = A & ~B;
-            O_FSR, O_FSL:                   res = shv[31:0];
+            O_FSR, O_FSL:                   res = shres;
             O_LZC:                          res = {26'd0, lzc32(A)};
             O_RSQ:                          res = {27'd0, rsq};
             default:                        res = 32'd0;
@@ -265,7 +307,7 @@ module mn_ux #(
     always @(posedge clk) begin
         if (run && (q_opc == O_FSR || q_opc == O_FSL) && n_in > 6'd32)
             $display("mn_ux: ERROR shift amount %0d at %0d", n_in, pc);
-        if (run && q_opc > O_YIELD)
+        if (run && q_opc > O_SETI)
             $display("mn_ux: ERROR bad opcode %0d at %0d", q_opc, pc);
     end
 `endif

@@ -61,10 +61,11 @@ module mn_l1bm #(
     parameter N_MAB = 1,    // MABs of the L1B (1..16), MAB 0 .. N_MAB-1 exist (contract N_MAB)
     parameter AW    = 10,   // L1BM depth = 2**AW long words (contract L1BM_DEPTH; chip 13)
     parameter RRN   = 1,    // 1: reduction network mn_l1bm_rrn (any N_MAB); 2: N_MAB = 1 only, one
-                            // value and zeros per lane (small); 0: none, l1bmr / l1bmr4 E_UNSUPPORTED
+                            // value and zeros per lane (small); 0: none, l1bmr / l1bmr4 E_UNSUPPORTED;
+                            // 3: the network's arithmetic on the shared unit mn_ux (WP39, port rx_*)
     parameter CLEAR = 1,    // 1: after reset, clear the L1BM and $lbi (2**AW clocks, idle = 0)
     parameter REPLICA = 0,  // 1: absent MABs are copies of the implemented ones (WP37, see above)
-    parameter BS    = 0     // 1: the source buffer, $lbf and $lbi in BSRAM (WP34, see above; RRN 0 / 1)
+    parameter BS    = 0     // 1: the source buffer, $lbf and $lbi in BSRAM (WP34, see above; RRN 0 / 1 / 3)
 ) (
     input  wire         clk,
     input  wire         rst,
@@ -127,7 +128,17 @@ module mn_l1bm #(
     input  wire [7:0]   b_req_wmask, // a 32-bit half is written when its 4 bits are all 1
     output wire         b_req_err,   // with the accept: address at or beyond 2**AW (dropped)
     output reg          b_rsp_valid,
-    output wire [63:0]  b_rsp_rdata
+    output wire [63:0]  b_rsp_rdata,
+    // ---- RRN = 3 (WP39): one lane's reduction on mn_ux (kind 5; mncore/rtl/fpu/ux/ucode.py gen_rrn), the
+    //      protocol of mn_l1bm_rrn: rx_job = {zgrp, nin_m1, two_stage, out_half, fmt, op}; the unit reads
+    //      input rx_idx through rx_val; rx_done with rx_res. Unused (0) with the other RRN values.
+    output wire         rx_start,
+    output wire [14:0]  rx_job,
+    input  wire         rx_busy,
+    input  wire         rx_done,
+    input  wire [63:0]  rx_res,
+    input  wire [3:0]   rx_idx,
+    output wire [63:0]  rx_val
 );
 `include "mn_jfields.vh"
 
@@ -571,11 +582,31 @@ module mn_l1bm #(
             assign rr_idx  = 4'd0;
             assign rr_res  = 64'd0;
             wire unused_rr = ^{rr_zg, rr_val, rr_start, rop};
+        end else if (RRN == 3) begin : g_rrnux
+            // the reduction on the shared unit (mn_ux through mn_core / mn_vpe / mn_mab / mn_pe_core)
+            assign rx_start = rr_start;
+            assign rx_job   = {rr_zg, 4'd3, ~k_m4, r_rn & r_fadd, r_fmt, rop};
+            assign rx_val   = rr_val;
+            assign rr_idx   = rx_idx;
+            assign rr_busy  = rx_busy;
+            assign rr_done  = rx_done;
+            assign rr_res   = rx_res;
         end else begin : g_rrn
             mn_l1bm_rrn u_rrn (
                 .clk(clk), .rst(rst), .start(rr_start), .op(rop), .fmt(r_fmt), .out_half(r_rn & r_fadd),
                 .two_stage(~k_m4), .nin_m1(4'd3), .zgrp(rr_zg), .in_idx(rr_idx), .in_val(rr_val),
                 .busy(rr_busy), .done(rr_done), .res(rr_res));
+        end
+    endgenerate
+
+    generate
+        if (RRN != 3) begin : g_norx
+            assign rx_start = 1'b0;
+            assign rx_job   = 15'd0;
+            assign rx_val   = 64'd0;
+            /* verilator lint_off UNUSEDSIGNAL */
+            wire unused_rx = ^{rx_busy, rx_done, rx_res, rx_idx};
+            /* verilator lint_on UNUSEDSIGNAL */
         end
     endgenerate
 
