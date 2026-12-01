@@ -234,7 +234,7 @@ FPGA 側の誤り計数が 0 のままでも、ブリッジ側でデータが落
 - PC が読んでいないのに FPGA が送り続けると、BL616 の FPGA→PC 中継が止まり、`bridge reboot` まで戻らない。FPGA は要求への応答以外を一方的に送り続けない。
 - `bridge reboot` は FPGA を Flash の内容で読み直す。SRAM に書いたデザインは書き直すこと。
 
-- 設計固有の空間 ID: 0x10 OMR、0x11 BAR（`` / ``）（WP14）。
+- 設計固有の空間 ID: 0x10 OMR、0x11 BAR（0 `$mb` / 1 `$nb`）（WP14）。
 
 - デザイン ID 0x03: `mn_top_mab`（1 MAB、4 PE の時分割）。INFO のフラグは bit 3..2 = FPALU、bit 4 = MAU、bit 5 = BFN（WP30）。
 
@@ -244,4 +244,5 @@ FPGA 側の誤り計数が 0 のままでも、ブリッジ側でデータが落
 
 - デザイン ID 0x05: `mn_top_multi`（WP38）。PDM / DRAM は RESET コマンドでだけ消す。
 
-- デザイン ID 0x06: `mn_top_vpe`（仮想 PE。WP34）。空間 ID 0x12 = ``、0x13 = ``。
+- デザイン ID 0x06: `mn_top_vpe`（仮想 PE。WP34）。空間 ID 0x12 = `$aluf`、0x13 = `$mauf`。
+- デザイン ID 0x07: `mn_top_m3`（M3。WP39）。64 PE、LM 2048、L1BM / L2BM / MV、共有の演算器 `mn_ux`（MAU、FP ALU の全命令、bfn、縮約）。行列なし。INFO のフラグは FPALU 1、MAU 1、BFN 1。

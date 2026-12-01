@@ -156,7 +156,7 @@ L1BM n0c0b0 0x0010 0000000000000000
 
 ### 回帰の回し方（WP43 以降）
 
-- RTL を変えたら `python mncore/sim/regress/all.py --quick` を回す（7 構成の代表 113 本、約 1 分）。WP を終える前に `all.py` で全件を回す（7 構成 2,194 本、約 8 分）。
+- RTL を変えたら `python mncore/sim/regress/all.py --quick` を回す（8 構成の代表 154 本、約 1.5 分）。WP を終える前に `all.py` で全件を回す（8 構成 3,005 本、約 15 分。`--config` で関係する構成だけにしてよい）。
 - 既定のシミュレータは Verilator（`--sim auto`）。WSL の `~/opt` に置いた OSS CAD Suite Linux 版を使う（`docs/tools.md`）。Ubuntu の 5.020 は使えない。
 - iverilog の経路（`--sim iverilog`）は公開版の標準として残す。テストベンチの Verilator 用の部分は `TB_VERILATOR` で分け、iverilog での動作を変えない。
 - 両方の結果（`result`、`steps`、`clocks`、`compared`、`detail`、`cls`）は全本で同じでなければならない。違ったら RTL の X の扱いかテストベンチの問題として報告する。
@@ -214,7 +214,8 @@ rsp_valid, rsp_rdata[63:0]   // 読み出しの応答はリクエストの順に
   - **WP35 の後**: 1 PE の全部入り（FPALU=1、MAU=1）は LUT4 71%、44〜47 MHz で、実機で 259/260 が一致。
   - nextpnr の LUT4 は、桁上げ鎖 1 本ごとに約 1.8 サイト多く数える。定数との比較や短い計数器は論理式で書く。
   - 動作は当面 27 MHz なので、Fmax を上げるためだけの桁上げ選択などは入れない。
-  - **LUT4 は 75% を上限とする。** これを超えると nextpnr が配置できない（77% と 83% で失敗）。
+  - **LUT4 は 75% を目標とする。** 77% と 83% で nextpnr が配置できなかった例がある。
+    - 75% を超える版は、配置配線が通って 27 MHz を満たし、実機で動作を確かめたものに限って使ってよい（WP39 の 11-26 の M3 は 79.6% で配置でき、実機で動いた）。最終の構成は 75% 以下を目指す。
   - RAM16SDP4 は CFU を 1 つ使う（LUT 8 個と DFF 6 個の場所）。浅いメモリは深さ 16 にまとめる。
   - **実測（WP20）**: 全部入りのコアだけで LUT 換算 80% になり、配置できない。`FPALU=0` ならコアだけで LUT4 66%、55.8 MHz。削減案 A〜H は `mncore/status/WP-20.md` にある。
   - **単純に足すと LUT が全体の約 100% になる。** WP20 / WP21 は面積の削減を前提にする（共有化、`RND` の省略、加数の位置合わせ窓の縮小、host_if の縮小など）。
@@ -285,6 +286,7 @@ rsp_valid, rsp_rdata[63:0]   // 読み出しの応答はリクエストの順に
 - デザイン ID: 0x02 は `mn_top_1pe`、0x03 は `mn_top_mab`（1 MAB）。
   - 0x04 は `mn_top_m2`（1 MAB + L1BM + L2BM + MV）。RESET で DRAM / PDM も 0 にする。
   - 0x05 は `mn_top_multi`（WP38 のビットストリームの組。`fpga/multi/set.json`）。PDM / DRAM は RESET コマンドでだけ消し、構成（ビットストリームの読み込み）では消さない。
+  - 0x07 は `mn_top_m3`（WP39 の M3: 64 PE、LM 2048、L1BM / L2BM / MV、共有の演算器 `mn_ux` で MAU・FP ALU 全命令・bfn・縮約。行列なし）。
   - 0x06 は `mn_top_vpe`（WP34 の仮想 PE）。WP34 が提案した 0x05 は WP38 と重なるため、lead が 0x06 に変えた。WP34 の時点のビットストリームは 0x05 なので、作り直してから使う。
   - 空間 ID 0x12 は `$aluf`、0x13 は `$mauf`（WP34）。
 - 複数のビットストリームを要するプログラムの実機実行は `mncore/tools/host/mnrun.py` で行う（区間に分け、状態を引き継ぐ）。実機の回帰は `mnrun.py regress --all`。
