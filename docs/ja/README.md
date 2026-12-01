@@ -203,7 +203,7 @@ python mncore/sim/regress/conformance.py --check # docs/conformance.md が表と
 | `mncore/rtl/` | Verilog-2005 の RTL。`board`（UART、ホストのプロトコル）、`dec`（生成したデコーダ）、`alu`、`fpu`（共有の演算器 `mn_ux` と、そのマイクロコードの `fpu/ux/` を含む）、`pe`、`mab`、`vpe`（仮想 PE）、`core`、`l1bm`、`l2bm`、`mv`、`sdram`、`top` |
 | `mncore/fpga/` | ボードのデザイン（`top_1pe`、`top_mab`、`top_m2`、`multi`、`top_vpe`、`top_m3`）、試験用のデザイン、RAM / DSP のレシピ、配置配線と実機のログ |
 | `mncore/sim/` | テストベンチ（`tb/<unit>/`）、固定のテストベクタ、コーパスの回帰（`regress/`。`all.py`、`conformance.py`）、Verilator のバックエンド（`verilator/`） |
-| `mncore/tools/` | `simrun.py`（シミュレーション、lint、合成）、`sitepaths.py`（マシンごとの設定）、`mnisa`（Python のデコーダ）、`golden`（正解の実行とダンプの比較）、`host/`（ホストツール `mnhost.py`、切り替えの `mnrun.py` / `mnplan.py`） |
+| `mncore/tools/` | `simrun.py`（シミュレーション、lint、合成）、`sitepaths.py`（マシンごとの設定）、`scrub_paths.py`（ログからマシンのパスを除く）、`mnisa`（Python のデコーダ）、`golden`（正解の実行とダンプの比較）、`host/`（ホストツール `mnhost.py`、切り替えの `mnrun.py` / `mnplan.py`） |
 | `mncore/demo/` | hello_world と FizzBuzz のデモ |
 | `mncore/vecgen/`、`mncore/golden_rs/` | Rust。テストベクタの生成器と正解の出力器（submodule の Rust Sim を使う） |
 | `mncore/status/` | 各作業パッケージの報告書。上の数字の出典 |

@@ -242,7 +242,7 @@ Notes:
 | `mncore/rtl/` | Verilog-2005 RTL: `board` (UART, host protocol), `dec` (generated decoder), `alu`, `fpu` (with the shared unit `mn_ux` and its microcode in `fpu/ux/`), `pe`, `mab`, `vpe` (virtual PEs), `core`, `l1bm`, `l2bm`, `mv`, `sdram`, `top` |
 | `mncore/fpga/` | Board designs (`top_1pe`, `top_mab`, `top_m2`, `multi`, `top_vpe`, `top_m3`), test designs, RAM / DSP recipes, place-and-route and hardware logs |
 | `mncore/sim/` | Testbenches (`tb/<unit>/`), fixed test vectors, the corpus regression (`regress/`, with `all.py` and `conformance.py`), the Verilator backend (`verilator/`) |
-| `mncore/tools/` | `simrun.py` (simulation, lint, synthesis), `sitepaths.py` (machine settings), `mnisa` (Python decoder), `golden` (reference runs and dump comparison), `host/` (`mnhost.py` host tool, `mnrun.py` / `mnplan.py` bitstream switching) |
+| `mncore/tools/` | `simrun.py` (simulation, lint, synthesis), `sitepaths.py` (machine settings), `scrub_paths.py` (machine paths out of logs), `mnisa` (Python decoder), `golden` (reference runs and dump comparison), `host/` (`mnhost.py` host tool, `mnrun.py` / `mnplan.py` bitstream switching) |
 | `mncore/demo/` | The hello_world and FizzBuzz demos |
 | `mncore/vecgen/`, `mncore/golden_rs/` | Rust: test vector generator and reference dumper (use the Rust simulator in the submodule) |
 | `mncore/status/` | Reports of each work package (Japanese). The numbers above come from these |

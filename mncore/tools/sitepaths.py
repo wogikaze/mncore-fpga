@@ -86,7 +86,7 @@ def wsl_mount() -> str:
     if r.returncode != 0 or not out.startswith("/"):
         raise RuntimeError(f"wslpath in WSL ({wsl_distro()}) failed ({r.returncode}): {out!r}; "
                            f"set NANO20K_WSL_MOUNT (docs/tools.md)")
-    root = posixpath.dirname(out.rstrip("/"))           # /mnt/c/ -> /mnt
+    root = posixpath.dirname(out.rstrip("/"))           # "<root>/c/" -> "<root>"
     root = root if root.endswith("/") else root + "/"
     os.environ["NANO20K_WSL_MOUNT"] = root
     return root

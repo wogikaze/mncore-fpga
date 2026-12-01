@@ -21,7 +21,7 @@ Windows x64 版の [OSS CAD Suite（2026-11-23 版）](https://github.com/YosysH
 - `OPENFPGALOADER_SOJ_DIR` はインストール先の `share\openFPGALoader` を指す。
 - ボードの JTAG の USB ドライバーは Zadig 2.9 で設定した。
 - `.vscode/settings.json` は、`${env:LOCALAPPDATA}\Programs\oss-cad-suite\environment.bat` を実行する端末のプロファイルを足す。
-- コミット済みの配置配線のログ（`mncore/fpga/*/logs/nextpnr_*.log`）では、インストール先を `<oss-cad-suite>` と書いている。
+- コミット済みの配置配線のログ（`mncore/fpga/*/logs/nextpnr_*.log`）では、インストール先を `<oss-cad-suite>` と書いている。新しいログをコミットする前に `python mncore/tools/scrub_paths.py <ログ>` を実行する。このマシンのパスの先頭（OSS CAD Suite のインストール先、リポジトリ、ユーザーのフォルダ）を `<oss-cad-suite>`、`<repo>`、`<home>` に置き換え、ほかは変えない。`--check` は報告だけ。
 
 ## Verilator（WSL の中で。WP43）
 
