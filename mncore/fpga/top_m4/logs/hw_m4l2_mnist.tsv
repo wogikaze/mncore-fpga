@@ -1,0 +1,2 @@
+path	groups	words	steps	compared	result	cls	vs_rtl	seconds	detail
+viz/core/benchmarks/mnist_train_step.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	1395	129	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.35	?mwrite at word 129
