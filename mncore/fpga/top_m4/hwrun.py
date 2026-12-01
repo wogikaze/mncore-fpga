@@ -3,14 +3,16 @@
 
 usage: python mncore/fpga/top_m4/hwrun.py [--list FILE | PROGRAM ...] [--only TEXT] [--quick] [--baud 2000000]
            [--port COMx] [-o results.tsv] [--log FILE] [--no-lock-check] [--window N] [--full-read] [-j N]
-           [--rtl-tag TAG] [--build DIR]
+           [--rtl-tag TAG] [--build DIR] [--defines TB_L2SD=1,TB_L1AW=11] [--times]
 
 mncore/fpga/top_vpe/hwrun.py (WP34, WP44) for M4: the configuration comes from INFO (topology 1/1/1/N_MAB/4, the
 LM depth, the units), the programs are the runs of the regression configuration of M4 (`python
 mncore/sim/regress/run.py --vpe 16 --define TB_UX=3 ...`: the official run with the 64-PE probe and the zero-rule
 Rust run in build/<configuration>/), and "as rtl" compares with that RTL table. --rtl-tag sets the table's tag
 (default `_TB_UX3`, the M3 configuration that M4 is before WP45 / WP46) and --build the build directory of the
-configuration (default the one configure_vpe() makes from INFO). The board must be locked first (contract 06
+configuration (default the one configure_vpe() makes from INFO). --defines gives the configuration's memory defines
+(WP45: TB_L1AW / TB_L2SD / TB_L2AW, run.py configure_unit_depths: the L1BM / L2BM probe and the cache directory,
+e.g. build/vpe16_lm11_l1aw11_l2aw15). The board must be locked first (contract 06
 section 9): mncore/.board.lock of the main checkout (or $NANO20K_BOARD_LOCK).
 
 The time of each program is split (WP47) into: reset (RESET and its wait), imem (WR_IMEM batches: the
@@ -49,10 +51,13 @@ def rtl_tag(units: int, fpalu: int, mau: int, bfn: int, replica: int) -> str:
 
 hv.rtl_tag = rtl_tag
 _configure_vpe = regress.configure_vpe
+MEM_DEFINES: list = []          # --defines: the regression's TB_L1AW / TB_L2SD / TB_L2AW of the configuration (WP45)
 
 
 def configure_vpe(*args, **kw):
     _configure_vpe(*args, **kw)
+    if MEM_DEFINES and hasattr(regress, "configure_unit_depths"):
+        regress.configure_unit_depths(MEM_DEFINES)      # WP45: the L1BM / L2BM probe and the cache directory
     if BUILD[0]:
         regress.BUILD = Path(BUILD[0]).resolve()
 
@@ -130,6 +135,10 @@ def main(argv=None) -> int:
             i = argv.index(opt)
             ref[0] = argv[i + 1]
             del argv[i:i + 2]
+    if "--defines" in argv:
+        i = argv.index("--defines")
+        MEM_DEFINES[:] = [d for d in argv[i + 1].split(",") if d]
+        del argv[i:i + 2]
     if "--times" in argv:
         argv.remove("--times")
         SHOW[0] = True
