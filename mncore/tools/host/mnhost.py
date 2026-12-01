@@ -200,6 +200,7 @@ class Link:
         self.ser = ser
         self.verbose = verbose
         self.stats = {"tx_bytes": 0, "rx_bytes": 0, "retries": 0}
+        self.max_len = 0            # > 0: a response longer than this is a broken frame (Device sets pbuf + 1)
 
     @classmethod
     def open(cls, port: str | None, baud: int, timeout: float = 1.0, verbose: bool = False):
@@ -253,6 +254,10 @@ class Link:
             skipped += 1
         hdr = self._read_exact(3, deadline)
         n = hdr[1] | (hdr[2] << 8)
+        if self.max_len and n > self.max_len:
+            # bytes were lost on the way (WP44: the BL616 bridge, rarely, under traffic in both directions):
+            # report it now instead of waiting for the timeout
+            raise ProtocolError(f"bad response length {n} (cmd 0x{hdr[0]:02x})")
         rest = self._read_exact(n + 1, deadline)
         self.stats["rx_bytes"] += 4 + n + 1 + skipped
         if crc8(hdr + rest[:n]) != rest[n]:
@@ -360,6 +365,7 @@ class Device:
                               rxfifo=u16(84), txfifo=u16(86), caps=u32(88) if len(b) >= 92 else 0)
             if self._info.proto != PROTO_VERSION:
                 raise ProtocolError(f"protocol version {self._info.proto}, tool speaks {PROTO_VERSION}")
+            self.link.max_len = max(self._info.pbuf, 128) + 1
         return self._info
 
     def status(self) -> Status:
@@ -491,7 +497,9 @@ class Device:
             if isinstance(e, DeviceError) and e.status != 1:
                 raise
             self.link.stats["retries"] += 1
-            self.link.stats["last_error"] = f"batch: {e}"
+            head = f"0x{inflight[0][0]:02x}" if inflight else "-"
+            self.link.stats["last_error"] = (f"batch: {e} (request {len(bodies) + 1} of {len(reqs)}, cmd {head}, "
+                                             f"{len(inflight)} in flight)")
             if self.link.verbose:
                 print(f"  batch fallback: {e}", file=sys.stderr)
             self.link.flush_input(0.3)        # the requests still queued in the device answer meanwhile

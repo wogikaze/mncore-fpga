@@ -71,12 +71,16 @@ def rtl_tag(units: int, fpalu: int, mau: int, bfn: int, replica: int) -> str:
 
 
 def rtl_expectation(tag: str) -> dict:
-    path = regress.BUILD / f"results{tag}.tsv"
+    """The RTL table of the configuration: the local run's (build/.../results<tag>.tsv), and for the programs
+    that it does not have (e.g. after `all.py --quick`, which writes only its own programs there) the committed
+    table of the same configuration (simexec.COMMITTED, WP44)."""
     out = {}
-    if path.exists():
-        with open(path, encoding="utf-8") as f:
-            for r in csv.DictReader(f, delimiter="\t"):
-                out[r["path"]] = r
+    committed = simexec.committed_table(regress.BUILD, tag)
+    for path in ([committed] if committed is not None else []) + [regress.BUILD / f"results{tag}.tsv"]:
+        if path.exists():
+            with open(path, encoding="utf-8") as f:
+                for r in csv.DictReader(f, delimiter="\t"):
+                    out[r["path"]] = r
     return out
 
 
@@ -203,7 +207,8 @@ def main(argv=None) -> int:
         f"{inf.baud:.0f} baud, imem {inf.imem_depth}, topo {inf.topo}, LM {lm_lw}, "
         f"units {['none', 'L1BM / L2BM / MV', 'L1BM'][units]}, "
         f"FPALU={fpalu} MAU={mau} BFN={bfn} REPLICA={replica}, rtl table {regress.BUILD.name}/results{tag}.tsv "
-        f"({len(exp)} rows), {len(paths)} programs{' (--quick)' if a.quick else ''}; {mode}; window {a.window}, "
+        f"and {getattr(simexec.committed_table(regress.BUILD, tag), 'name', '-')} ({len(exp)} rows), {len(paths)} "
+        f"programs{' (--quick)' if a.quick else ''}; {mode}; window {a.window}, "
         f"{a.jobs} workers")
 
     pool = cf.ProcessPoolExecutor(max_workers=a.jobs)
@@ -298,9 +303,10 @@ def main(argv=None) -> int:
     t_board = time.monotonic() - t0
     flush_log(block=True)
     pool.shutdown()
+    last = dev.link.stats.get("last_error")
     log(f"# {len(paths)} programs in {time.monotonic() - t0:.0f} s (the board loop {t_board:.0f} s, the board "
         f"{totals['board']:.0f} s); link: crc_err {st.crc_err} frame_err {st.frame_err} overrun {st.overrun} "
-        f"timeout {st.timeout}, host retries {dev.link.stats['retries']}"
+        f"timeout {st.timeout}, host retries {dev.link.stats['retries']}" + (f" (last: {last})" if last else "")
         + (f"; hashes: {totals['cmds']} HASH_MEM of {totals['words']} long words, {totals['miss']} not matched, "
            f"{totals['read_words']} long words read, {totals['cached']} plans cached" if use_hash else ""))
     npass = sum(1 for r in results if r["cls"].startswith("pass"))
