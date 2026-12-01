@@ -600,6 +600,10 @@ module mn_pe_core #(
         end
     endgenerate
     wire mw_rnd = mw_act & mau_extb & (mau_dmode == 2'b10);   // hmwrite ...r
+    // the h matrix MAU's x with exta (`hmfma $lx $llr[..]r ...`, WP46) is rounded the same way; a word has one of
+    // them (?mwrite and the matrix MAU exclude each other), so one bus serves port b (?mwrite) and the x of port a
+    wire mx_rnd = mw_rnd | (mat_act & mau_exta & (mau_dmode == 2'b10));
+    wire [127:0] gbus_m = mx_rnd ? gbus_rr : gbus;
 
     reg [127:0] px, py, pa, pb, pc;   // port registers
     wire run_x = (ph == P_RUN) & lsu_opr_valid & ~unsup_q;   // executing the step
@@ -628,7 +632,7 @@ module mn_pe_core #(
         if (g_on & glow[0]) px <= gbus_xy;
         if (g_on & glow[1]) py <= gbus_xy;
         if (g_on & glow[2]) pa <= gbus;
-        if (g_on & glow[3]) pb <= mw_rnd ? gbus_rr : gbus;
+        if (g_on & glow[3]) pb <= gbus_m;
         if (g_on & glow[4]) pc <= gbus;
     end
     // check-only pass of an xpe word: x of cycle iss_c, straight from the bus
@@ -640,7 +644,7 @@ module mn_pe_core #(
     // in problems/challenge/18.inversion-small, which the 1-MAB matrix set did not have)
     assign mg_valid = MX & g_on & glow[2] & rdo_q;
     assign mg_cycle = iss_c;
-    assign mg_x     = (mau_exta & (mau_dmode == 2'b10)) ? gbus_rr[127:64] : gbus[127:64];
+    assign mg_x     = gbus_m[127:64];
     assign fr_req   = g_req & fr_g & ~fr_rdy;
     assign fr_sel   = (gcode == 4'd11);
     assign fr_cycle = iss_c;
@@ -806,13 +810,17 @@ module mn_pe_core #(
             assign mau_got = (u_done & ~u_fpj & ~u_bfj & ~u_rxj & ~u_mrj) | mt_got;
             assign rx_busy = UXR & (rx_pend | (u_busy & u_rxj));
             assign rx_done = UXR & u_done & u_rxj;
-            assign maub_rd = (MX & mat_act) ? {mt_flags, mt_z} : {u_fm, u_zm};
+            // MX: the matrix unit's rounding jobs put the matrix MAU's result into ZM (mn_mab_mat RUX); its flags are
+            // the inverted signs of the elements: f / g 2 singles {p0, p0, p1, p1}, h 4 singles, h with round_out 4
+            // halves in the MSB long word
+            wire [3:0]   m_fl   = (mau_dmode != 2'b10) ? ~{u_zm[127], u_zm[127], u_zm[95], u_zm[95]} :
+                                  mau_round_out ? ~{u_zm[127], u_zm[111], u_zm[95], u_zm[79]} :
+                                                  ~{u_zm[127], u_zm[95], u_zm[63], u_zm[31]};
+            assign maub_rd = {(MX & mat_act) ? m_fl : u_fm, u_zm};
             assign bx_busy  = u_busy;
             assign bx_done  = u_done & (u_bfj | u_mrj);
             assign bx_yield = u_yield;
-            // (the rounding job's result is its ZM word 0, read by mn_mab_mat from bx_z[127:96]: ZA holds the
-            // cycle's ALU result until the collect)
-            assign bx_z     = {u_mrj ? u_zm[127:96] : u_za[127:96], u_za[95:0]};
+            assign bx_z     = u_za;
             /* verilator lint_off UNUSEDSIGNAL */
             // the units' own operand registers and the matrix ports have no reader with the shared unit
             wire unused_ux = ^{pa, pb, pc, mt_got, mau_isela, mau_iselb, mau_iselc};
