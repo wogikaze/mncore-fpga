@@ -80,6 +80,12 @@ def linux_cmd(argv: list) -> list:
     return list(argv) if native() else ["wsl", "-d", DISTRO, "--"] + list(argv)
 
 
+def wsl_text(b: bytes) -> str:
+    """Output of wsl.exe or the Linux side as printable ASCII (wsl.exe writes its own errors in UTF-16)."""
+    s = b.decode("utf-16-le", "replace") if b.count(0) > len(b) // 4 else b.decode("utf-8", "replace")
+    return " ".join(s.encode("ascii", "replace").decode("ascii").split())
+
+
 def bash(script: str, timeout=None) -> subprocess.CompletedProcess:
     """Runs a bash script on the Linux side (fed on stdin: `wsl ... bash -lc '...'` mangles $ variables)."""
     return subprocess.run(linux_cmd(["bash", "-s"]), input=script.encode("utf-8"), capture_output=True,
@@ -133,7 +139,7 @@ def info() -> dict:
                 d[k.lower()] = v.strip()
             if "verilator" in d or "none" in d:
                 break
-            _info = {"error": f"no answer from the Linux side: {(out + r.stderr.decode('utf-8', 'replace'))[-300:]}"}
+            _info = {"error": f"no answer from the Linux side: {wsl_text(r.stdout + r.stderr)[-300:]}"}
         else:
             return _info
         if "verilator" not in d:
@@ -291,7 +297,7 @@ class Runner:
         except ValueError:
             # e.g. wsl.exe could not start the process (Wsl/Service/0x8007274c when many start at once)
             rest = line + self.p.stdout.read()
-            raise StartError("no answer from the vlpool process: " + rest[:300].decode("utf-16-le", "replace"))
+            raise StartError("no answer from the vlpool process: " + wsl_text(rest[:600]))
         n, chunks = hdr["n"], []
         while n > 0:
             c = self.p.stdout.read(min(n, 1 << 20))
