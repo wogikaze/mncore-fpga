@@ -62,7 +62,7 @@ def main(argv=None) -> int:
     ap.add_argument("--fill-regions", default=prefix.MNIST_INPUTS)
     ap.add_argument("--port", default="auto")
     ap.add_argument("--baud", type=int, default=2000000)
-    ap.add_argument("--rtl-tag", default="_TB_UX3_TB_L2SD1_TB_L1AW11")
+    ap.add_argument("--rtl-tag", help="the tag of prefix.py's RTL file (default from INFO: the m4l2 / m4 configuration)")
     ap.add_argument("--window", type=int, default=4096)
     a = ap.parse_args(argv)
     lock = sitepaths.board_lock()
@@ -81,6 +81,11 @@ def main(argv=None) -> int:
     if mem:
         regress.configure_unit_depths(mem)
     job = regress.BUILD / regress.prog_name(a.path)
+    if a.rtl_tag is None:
+        # all.py's m4l2 / m4 configurations (the order of their defines): TB_UX, TB_L2SD, TB_L1AW, (TB_VMAT)
+        order = {"TB_L2SD": 0, "TB_L1AW": 1, "TB_L2AW": 2}
+        a.rtl_tag = "_TB_UX3" + "".join(f"_{d.replace('=', '')}" for d in sorted(mem, key=lambda d: order.get(
+            d.split("=", 1)[0], 9))) + ("_TB_VMAT1" if (inf.flags >> 6) & 1 else "")
     sfx = f"_w{a.stop}" + (f"_fill{a.fill}" if a.fill is not None else "")
     refs = {"rust": job / f"rust{sfx}.ndmp", "rtl": job / f"rtl{a.rtl_tag}{sfx}.ndmp"}
     for k, f in refs.items():
