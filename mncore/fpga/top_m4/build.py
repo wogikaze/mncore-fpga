@@ -162,6 +162,8 @@ def main(argv=None) -> int:
             start(todo.pop(0))
         time.sleep(5)
         for seed in list(procs):
+            if seed not in procs:          # stopped above (another seed met timing)
+                continue
             pr, log, t0 = procs[seed]
             if pr.poll() is None:
                 continue
