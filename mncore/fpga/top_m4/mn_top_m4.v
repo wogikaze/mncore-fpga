@@ -59,6 +59,7 @@ module mn_top_m4 #(
     parameter L1_AW         = 11,         // WP45: the L1BM of 2,048 long words
     parameter L2_AW         = 15,         // WP45: with L2SD the chip's 32,768 long words (it wraps there, no E_RANGE)
     parameter L2SD          = 1,          // WP45: 1 the L2BM in the SDRAM at 0xB0000 (VPE = 1 and SDCLR = 1 clear it)
+    parameter L1BS          = 0,          // WP45: 1 the L1BM buffers in BSRAM also with N_MAB = 1 (the fallback)
     parameter PDM_AW        = 17,
     parameter DRAM_AW       = 19,
     parameter [19:0] PDM_BASE  = 20'h80000,
@@ -211,7 +212,7 @@ module mn_top_m4 #(
         .FPALU(FPALU), .MAU(MAU), .N_PE(4), .BFN(BFN), .MAT(MAT), .M2(M2),
         .L1_RRN(L1_RRN), .L2_RRN(L2_RRN), .L2_DAR(L2_DAR), .REPLICA(REPLICA), .L1_AW(L1_AW), .L2_AW(L2_AW),
         .PDM_AW(PDM_AW), .DRAM_AW(DRAM_AW), .PDM_BASE(PDM_BASE), .DRAM_BASE(DRAM_BASE), .SDCLR(SDCLR),
-        .VPE(1), .N_MAB(N_MAB), .L2MV(L2MV), .UX(UX), .L2SD(L2SD), .VMAT(VMAT), .PE_LOC(16'h0000)
+        .VPE(1), .N_MAB(N_MAB), .L2MV(L2MV), .UX(UX), .L2SD(L2SD), .VMAT(VMAT), .L1BS(L1BS), .PE_LOC(16'h0000)
     ) u_core (
         .clk(cclk), .rst(rst | core_rst),
         .mw_valid(mw_valid), .mw_ready(mw_ready), .mw_err(mw_err), .mw_space(mw_space),
