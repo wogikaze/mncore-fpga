@@ -1,0 +1,2 @@
+path	groups	words	steps	compared	result	cls	vs_rtl	seconds	detail
+viz/core/benchmarks/mnist_train_step.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	1395	1395	141568	mismatch(LM0)	pass c	as rtl	1.94	4096 differ, 0 only official, 0 only board rust ok off_rust differ(LM0) vs_rust pass

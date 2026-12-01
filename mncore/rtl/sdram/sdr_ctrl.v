@@ -11,6 +11,8 @@
 // Scheduling: open-page policy. Column commands are issued strictly in order. While the head
 // request waits, ACTIVATE / PRECHARGE for the next request (if it targets another bank) can be
 // issued early. Auto refresh every T_REFI_NS (precharge-all + refresh).
+// WIN = 1 (WP47): a window of the head request only (no next request: no early ACTIVATE / PRECHARGE,
+// a request every 3 cycles at best instead of 2), about 150 LUTs fewer. WIN = 2 is the design of before.
 // For timing, the row-hit state of the two queued requests and all timing constraints are kept in
 // registers; after any change of the queue or of the bank state the scheduler waits one cycle.
 //
@@ -35,7 +37,8 @@ module sdr_ctrl #(
     parameter integer T_RFC_NS  = 66,
     parameter integer T_REFI_NS = 7800,   // 8192 refreshes / 64 ms (2x the 4096 the part needs)
     parameter integer T_INIT_US = 200,
-    parameter integer INIT_CYC  = 0       // > 0: power-up wait in cycles (simulation shortcut)
+    parameter integer INIT_CYC  = 0,      // > 0: power-up wait in cycles (simulation shortcut)
+    parameter integer WIN       = 2       // request window: 2 head + next, 1 head only (WP47)
 ) (
     input  wire        clk,
     input  wire        rst,
@@ -115,6 +118,9 @@ module sdr_ctrl #(
     localparam [15:0] L_RP16  = IRP[15:0];
     localparam [15:0] L_RFC16 = IRFC[15:0];
     localparam [15:0] L_MRD16 = IMRD[15:0];
+    // WP47: the largest value each timer is loaded with (sdr_tmr MAXV: the counters have only these bits)
+    localparam integer M_ACT  = (IRFC > IRP) ? IRFC : IRP;
+    localparam integer M_W    = (IR2W > 1) ? IR2W : 1;
 
     // mode register: burst write, CL, sequential, BL = 2
     localparam [2:0]  CL3B = CL[2:0];
@@ -202,29 +208,31 @@ module sdr_ctrl #(
     generate
         for (g = 0; g < 4; g = g + 1) begin : g_bank
             // ACT allowed: tRP after PRE / PREA, tRFC after REF
-            sdr_tmr u_act (.clk(clk), .rst(rst),
+            sdr_tmr #(.MAXV(M_ACT)) u_act (.clk(clk), .rst(rst),
                 .load((is_pre && (db == g)) || is_prea || is_ref),
                 .val(is_ref ? L_RFC : L_RP), .ok(act_ok[g]));
             // READ / WRITE allowed: tRCD after ACT
-            sdr_tmr u_rcd (.clk(clk), .rst(rst), .load(is_act && (db == g)),
+            sdr_tmr #(.MAXV(IRCD)) u_rcd (.clk(clk), .rst(rst), .load(is_act && (db == g)),
                 .val(L_RCD), .ok(rcd_ok[g]));
             // PRE allowed: tRAS after ACT, tWR after WRITE, end of burst after READ
-            sdr_tmr u_ras (.clk(clk), .rst(rst), .load(is_act && (db == g)),
+            sdr_tmr #(.MAXV(IRAS)) u_ras (.clk(clk), .rst(rst), .load(is_act && (db == g)),
                 .val(L_RAS), .ok(ras_ok[g]));
-            sdr_tmr u_wr (.clk(clk), .rst(rst), .load(is_wr && (hb == g)),
+            sdr_tmr #(.MAXV(NWR)) u_wr (.clk(clk), .rst(rst), .load(is_wr && (hb == g)),
                 .val(L_WR), .ok(wr_ok[g]));
             sdr_tmr #(.W(1)) u_rdp (.clk(clk), .rst(rst), .load(is_rd && (hb == g)),
                 .val(1'b1), .ok(rdp_ok[g]));
         end
     endgenerate
 
-    sdr_tmr u_rrd (.clk(clk), .rst(rst), .load(is_act), .val(L_RRD), .ok(rrd_ok));
-    sdr_tmr u_rd  (.clk(clk), .rst(rst), .load(pop), .val(L_ONE), .ok(rd_ok));
-    sdr_tmr u_w   (.clk(clk), .rst(rst), .load(pop), .val(is_rd ? L_R2W : L_ONE), .ok(w_ok));
+    sdr_tmr #(.MAXV(IRRD)) u_rrd (.clk(clk), .rst(rst), .load(is_act), .val(L_RRD), .ok(rrd_ok));
+    sdr_tmr #(.MAXV(1)) u_rd  (.clk(clk), .rst(rst), .load(pop), .val(L_ONE), .ok(rd_ok));
+    sdr_tmr #(.MAXV(M_W)) u_w   (.clk(clk), .rst(rst), .load(pop), .val(is_rd ? L_R2W : L_ONE), .ok(w_ok));
 
     // ------------------------------------------------------------------ request window
-    assign cmd_ready = !n_v;
-    wire acc = cmd_valid && !n_v;
+    // WIN = 1: a request is taken only while the head is empty, so the next entry is never loaded (n_v is
+    // held at 0 below and its logic goes away)
+    assign cmd_ready = (WIN == 1) ? !h_v : !n_v;
+    wire acc = cmd_valid && cmd_ready;
 
     always @(posedge clk) begin
         if (rst) begin
@@ -246,6 +254,7 @@ module sdr_ctrl #(
                 n_v <= 1'b1; n_we <= cmd_we; n_addr <= cmd_addr; n_wd <= cmd_wdata; n_wm <= cmd_wmask;
             end
         end
+        if (WIN == 1) n_v <= 1'b0;
     end
 
     // Row-hit flags of the queued requests. By default they are recomputed from the current

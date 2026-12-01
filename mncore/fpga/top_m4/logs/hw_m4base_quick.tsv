@@ -1,0 +1,16 @@
+path	groups	words	steps	compared	result	cls	vs_rtl	seconds	detail
+docs/mnist-golf/submissions/30.dram-dl-256.vsm	alu_int,fp,mau,l1bm,l2bm,mv	10	10	109824	pass	pass b	as rtl	2.14	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/31.dram-ul-256.vsm	alu_int,l1bm,l2bm,mv	7	7	109824	pass	pass b	as rtl	3.33	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/11.square-sum/kernel.vsm	alu_int,mau,l1bm,l2bm	21	21	109824	mismatch(L1BM,L2BM,LM1)	pass c	as rtl	3.14	72 differ, 0 only official, 0 only board rust ok off_rust differ(L1BM,L2BM,LM1) vs_rust pass
+mncompile/benchmarks/results/23.dram-dl-256-1024/kernel.vsm	l1bm,l2bm,mv	74	0	0	E_RANGE	E_RANGE as rust	as rtl	4.73	word 0 at word 0
+mncompile/benchmarks/results/25.dram-ul-16/kernel.vsm	l1bm,l2bm,mv	5	5	109824	mismatch(DRAM,L2BM)	pass c	as rtl	1.84	280 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+problems/8.sumcol/main.vsm	mau,l1bm,l2bm,mv	11	11	109824	mismatch(DRAM,L2BM)	pass c	as rtl	2.69	32 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+problems/challenge/16.count-up/answer.vsm	alu_int,mau,l1bm,l2bm,mv	21	1	0	E_RANGE	E_RANGE as rust	as rtl	0.09	word 1 at word 1
+problems/challenge/17.transpose-mab/answer.vsm	alu_int,mau,l1bm	15	7	0	E_RANGE	E_RANGE as rust	as rtl	0.47	word 7 at word 7
+problems/challenge/20.fizzbuzz/lpha100.vsm	alu_int,fp,mau,l1bm,l2bm,mv	100	98	0	E_RANGE	E_RANGE	as rtl	0.3	word 98 at word 98
+problems/challenge/7.mul2/answer.vsm	fp,mau,l1bm	9	9	109824	pass	pass b	as rtl	3.39	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/lbf-encoded/01-disabled-discard/template.vsm	alu_int,l1bm	4	4	109824	pass	pass b	as rtl	2.33	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/lbf-encoded/09-noforward-producer-new/driver.vsm	l1bm	1	1	109824	pass	pass b	as rtl	2.28	 rust ok off_rust same vs_rust pass
+research/experiments/isa-analyst/progs/b_base.vsm	mv	1	1	109824	pass	pass b	as rtl	2.53	 rust ok off_rust same vs_rust pass
+research/experiments/isa-analyst/progs/e2_multiwrite.vsm	alu_int,l1bm,l2bm	5	5	109824	pass	pass b	as rtl	2.47	 rust ok off_rust same vs_rust pass
+research/experiments/resched/13.exp-low-prec/c8.vsm	alu_int,fp,mau,l1bm	8	8	109824	pass	pass b	as rtl	2.7	 rust ok off_rust same vs_rust pass

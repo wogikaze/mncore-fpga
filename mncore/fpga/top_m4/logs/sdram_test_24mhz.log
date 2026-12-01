@@ -1,0 +1,153 @@
+=== mncore\fpga\sdram_test\build\f24_cl2_dyn_iobnone\sdram_test.fs
+[  0.15s] SDRAM f=016e3600 cl=2 aw=14
+[  0.16s] S p=0 k=0 e=00030c
+[  0.16s] S p=0 k=1 e=008000
+[  0.16s] S p=0 k=2 e=007ffe
+[  0.16s] S p=0 k=3 e=008000
+[  0.16s] S p=1 k=0 e=000182
+[  0.16s] S p=1 k=1 e=008000
+[  0.16s] S p=1 k=2 e=007ffa
+[  0.16s] S p=1 k=3 e=008000
+[  0.16s] S p=2 k=0 e=000000
+[  0.16s] S p=2 k=1 e=008000
+[  0.16s] S p=2 k=2 e=007ffa
+[  0.16s] S p=2 k=3 e=008000
+[  0.16s] S p=3 k=0 e=000000
+[  0.16s] S p=3 k=1 e=008000
+[  0.16s] S p=3 k=2 e=007ffa
+[  0.16s] S p=3 k=3 e=008000
+[  0.16s] S p=4 k=0 e=000000
+[  0.16s] S p=4 k=1 e=008000
+[  0.16s] S p=4 k=2 e=007ffa
+[  0.16s] S p=4 k=3 e=008000
+[  0.16s] S p=5 k=0 e=000000
+[  0.16s] S p=5 k=1 e=008000
+[  0.16s] S p=5 k=2 e=007ffa
+[  0.16s] S p=5 k=3 e=008000
+[  0.16s] S p=6 k=0 e=000000
+[  0.16s] S p=6 k=1 e=008000
+[  0.22s] S p=6 k=2 e=007ffa
+[  0.22s] S p=6 k=3 e=008000
+[  0.22s] S p=7 k=0 e=000000
+[  0.22s] S p=7 k=1 e=008000
+[  0.22s] S p=7 k=2 e=007ffa
+[  0.22s] S p=7 k=3 e=008000
+[  0.22s] S p=8 k=0 e=000000
+[  0.22s] S p=8 k=1 e=008000
+[  0.22s] S p=8 k=2 e=007ffa
+[  0.22s] S p=8 k=3 e=008000
+[  0.22s] S p=9 k=0 e=000000
+[  0.28s] S p=9 k=1 e=008000
+[  0.28s] S p=9 k=2 e=007ffa
+[  0.28s] S p=9 k=3 e=008000
+[  0.28s] S p=a k=0 e=000000
+[  0.28s] S p=a k=1 e=008000
+[  0.28s] S p=a k=2 e=007ffa
+[  0.28s] S p=a k=3 e=008000
+[  0.28s] S p=b k=0 e=000000
+[  0.28s] S p=b k=1 e=008000
+[  0.28s] S p=b k=2 e=007ffa
+[  0.37s] S p=b k=3 e=008000
+[  0.37s] S p=c k=0 e=008000
+[  0.37s] S p=c k=1 e=007f27
+[  0.37s] S p=c k=2 e=008000
+[  0.37s] S p=c k=3 e=008000
+[  0.37s] S p=d k=0 e=008000
+[  0.37s] S p=d k=1 e=000000
+[  0.37s] S p=d k=2 e=008000
+[  0.37s] S p=d k=3 e=007ffa
+[  0.37s] S p=e k=0 e=008000
+[  0.37s] S p=e k=1 e=000000
+[  0.37s] S p=e k=2 e=008000
+[  0.37s] S p=e k=3 e=007ffa
+[  0.37s] S p=f k=0 e=008000
+[  0.37s] S p=f k=1 e=000000
+[  0.37s] S p=f k=2 e=008000
+[  0.37s] S p=f k=3 e=007ffa
+[  0.37s] C p=6 k=0 n=0a eye=00000000e0000ffc
+      phase 0123456789abcdef
+      rdx=0  ..##########....
+      rdx=1  .............###
+      rdx=2  ................
+      rdx=3  ................
+[  1.06s] SDRAM f=016e3600 cl=2 aw=14
+[  1.06s] C p=6 k=0 n=0a eye=00000000e0000ffc
+[  1.06s] R i=0000 p=6 k=0 e=000000 m=000000 sw=0020ffee sr=0020d29b rr=003496af rw=0038ba9b fa=00000 fd=0000000000000000
+      seq write    93.1 MB/s (2.062 cyc/LW) | seq read    93.6 MB/s (2.051 cyc/LW) | rand read    58.4 MB/s (3.287 cyc/LW) | rand write    54.2 MB/s (3.546 cyc/LW)
+[  1.71s] SDRAM f=016e3600 cl=2 aw=14
+[  1.71s] C p=6 k=0 n=0a eye=00000000e0000ffc
+[  1.71s] R i=0001 p=6 k=0 e=000000 m=000000 sw=0020fff2 sr=0020d29c rr=003496d6 rw=0038ba9b fa=00000 fd=0000000000000000
+      seq write    93.1 MB/s (2.062 cyc/LW) | seq read    93.6 MB/s (2.051 cyc/LW) | rand read    58.4 MB/s (3.287 cyc/LW) | rand write    54.2 MB/s (3.546 cyc/LW)
+[  2.58s] SDRAM f=016e3600 cl=2 aw=14
+[  2.58s] C p=6 k=0 n=0a eye=00000000e0000ffc
+[  2.58s] R i=0002 p=6 k=0 e=000000 m=000000 sw=0020fff2 sr=0020d29c rr=003496d6 rw=0038ba9b fa=00000 fd=0000000000000000
+      seq write    93.1 MB/s (2.062 cyc/LW) | seq read    93.6 MB/s (2.051 cyc/LW) | rand read    58.4 MB/s (3.287 cyc/LW) | rand write    54.2 MB/s (3.546 cyc/LW)
+[  3.03s] SDRAM f=016e3600 cl=2 aw=14
+[  3.03s] C p=6 k=0 n=0a eye=00000000e0000ffc
+[  3.03s] R i=0003 p=6 k=0 e=000000 m=000000 sw=0020fff2 sr=0020d29c rr=003496d6 rw=0038ba9b fa=00000 fd=0000000000000000
+      seq write    93.1 MB/s (2.062 cyc/LW) | seq read    93.6 MB/s (2.051 cyc/LW) | rand read    58.4 MB/s (3.287 cyc/LW) | rand write    54.2 MB/s (3.546 cyc/LW)
+[  3.69s] SDRAM f=016e3600 cl=2 aw=14
+[  3.69s] C p=6 k=0 n=0a eye=00000000e0000ffc
+[  3.69s] R i=0004 p=6 k=0 e=000000 m=000000 sw=0020fff2 sr=0020d29c rr=003496d6 rw=0038ba9b fa=00000 fd=0000000000000000
+      seq write    93.1 MB/s (2.062 cyc/LW) | seq read    93.6 MB/s (2.051 cyc/LW) | rand read    58.4 MB/s (3.287 cyc/LW) | rand write    54.2 MB/s (3.546 cyc/LW)
+[  4.32s] SDRAM f=016e3600 cl=2 aw=14
+[  4.32s] C p=6 k=0 n=0a eye=00000000e0000ffc
+[  4.32s] R i=0005 p=6 k=0 e=000000 m=000000 sw=0020fff2 sr=0020d29c rr=003496d6 rw=0038ba9b fa=00000 fd=0000000000000000
+      seq write    93.1 MB/s (2.062 cyc/LW) | seq read    93.6 MB/s (2.051 cyc/LW) | rand read    58.4 MB/s (3.287 cyc/LW) | rand write    54.2 MB/s (3.546 cyc/LW)
+[  5.04s] SDRAM f=016e3600 cl=2 aw=14
+[  5.04s] C p=6 k=0 n=0a eye=00000000e0000ffc
+[  5.04s] R i=0006 p=6 k=0 e=000000 m=000000 sw=0020fff2 sr=0020d29c rr=003496d6 rw=0038ba9b fa=00000 fd=0000000000000000
+      seq write    93.1 MB/s (2.062 cyc/LW) | seq read    93.6 MB/s (2.051 cyc/LW) | rand read    58.4 MB/s (3.287 cyc/LW) | rand write    54.2 MB/s (3.546 cyc/LW)
+[  5.73s] SDRAM f=016e3600 cl=2 aw=14
+[  5.73s] C p=6 k=0 n=0a eye=00000000e0000ffc
+[  5.73s] R i=0007 p=6 k=0 e=000000 m=000000 sw=0020fff2 sr=0020d29c rr=003496d6 rw=0038ba9b fa=00000 fd=0000000000000000
+      seq write    93.1 MB/s (2.062 cyc/LW) | seq read    93.6 MB/s (2.051 cyc/LW) | rand read    58.4 MB/s (3.287 cyc/LW) | rand write    54.2 MB/s (3.546 cyc/LW)
+[  6.39s] SDRAM f=016e3600 cl=2 aw=14
+[  6.39s] C p=6 k=0 n=0a eye=00000000e0000ffc
+[  6.39s] R i=0008 p=6 k=0 e=000000 m=000000 sw=0020fff2 sr=0020d29c rr=003496d6 rw=0038ba9b fa=00000 fd=0000000000000000
+      seq write    93.1 MB/s (2.062 cyc/LW) | seq read    93.6 MB/s (2.051 cyc/LW) | rand read    58.4 MB/s (3.287 cyc/LW) | rand write    54.2 MB/s (3.546 cyc/LW)
+[  7.05s] SDRAM f=016e3600 cl=2 aw=14
+[  7.05s] C p=6 k=0 n=0a eye=00000000e0000ffc
+[  7.05s] R i=0009 p=6 k=0 e=000000 m=000000 sw=0020fff2 sr=0020d29c rr=003496d6 rw=0038ba9b fa=00000 fd=0000000000000000
+      seq write    93.1 MB/s (2.062 cyc/LW) | seq read    93.6 MB/s (2.051 cyc/LW) | rand read    58.4 MB/s (3.287 cyc/LW) | rand write    54.2 MB/s (3.546 cyc/LW)
+[  7.67s] SDRAM f=016e3600 cl=2 aw=14
+[  7.67s] C p=6 k=0 n=0a eye=00000000e0000ffc
+[  7.67s] R i=000a p=6 k=0 e=000000 m=000000 sw=0020fff2 sr=0020d29c rr=003496d6 rw=0038ba9b fa=00000 fd=0000000000000000
+      seq write    93.1 MB/s (2.062 cyc/LW) | seq read    93.6 MB/s (2.051 cyc/LW) | rand read    58.4 MB/s (3.287 cyc/LW) | rand write    54.2 MB/s (3.546 cyc/LW)
+[  8.35s] SDRAM f=016e3600 cl=2 aw=14
+[  8.35s] C p=6 k=0 n=0a eye=00000000e0000ffc
+[  8.35s] R i=000b p=6 k=0 e=000000 m=000000 sw=0020fff2 sr=0020d29c rr=003496d6 rw=0038ba9b fa=00000 fd=0000000000000000
+      seq write    93.1 MB/s (2.062 cyc/LW) | seq read    93.6 MB/s (2.051 cyc/LW) | rand read    58.4 MB/s (3.287 cyc/LW) | rand write    54.2 MB/s (3.546 cyc/LW)
+[  8.97s] SDRAM f=016e3600 cl=2 aw=14
+[  8.97s] C p=6 k=0 n=0a eye=00000000e0000ffc
+[  8.97s] R i=000c p=6 k=0 e=000000 m=000000 sw=0020fff2 sr=0020d29c rr=003496d6 rw=0038ba9b fa=00000 fd=0000000000000000
+      seq write    93.1 MB/s (2.062 cyc/LW) | seq read    93.6 MB/s (2.051 cyc/LW) | rand read    58.4 MB/s (3.287 cyc/LW) | rand write    54.2 MB/s (3.546 cyc/LW)
+[  9.63s] SDRAM f=016e3600 cl=2 aw=14
+[  9.63s] C p=6 k=0 n=0a eye=00000000e0000ffc
+[  9.63s] R i=000d p=6 k=0 e=000000 m=000000 sw=0020fff2 sr=0020d29c rr=003496d6 rw=0038ba9b fa=00000 fd=0000000000000000
+      seq write    93.1 MB/s (2.062 cyc/LW) | seq read    93.6 MB/s (2.051 cyc/LW) | rand read    58.4 MB/s (3.287 cyc/LW) | rand write    54.2 MB/s (3.546 cyc/LW)
+[ 10.27s] SDRAM f=016e3600 cl=2 aw=14
+[ 10.27s] C p=6 k=0 n=0a eye=00000000e0000ffc
+[ 10.27s] R i=000e p=6 k=0 e=000000 m=000000 sw=0020fff2 sr=0020d29c rr=003496d6 rw=0038ba9b fa=00000 fd=0000000000000000
+      seq write    93.1 MB/s (2.062 cyc/LW) | seq read    93.6 MB/s (2.051 cyc/LW) | rand read    58.4 MB/s (3.287 cyc/LW) | rand write    54.2 MB/s (3.546 cyc/LW)
+[ 10.99s] SDRAM f=016e3600 cl=2 aw=14
+[ 10.99s] C p=6 k=0 n=0a eye=00000000e0000ffc
+[ 10.99s] R i=000f p=6 k=0 e=000000 m=000000 sw=0020fff2 sr=0020d29c rr=003496d6 rw=0038ba9b fa=00000 fd=0000000000000000
+      seq write    93.1 MB/s (2.062 cyc/LW) | seq read    93.6 MB/s (2.051 cyc/LW) | rand read    58.4 MB/s (3.287 cyc/LW) | rand write    54.2 MB/s (3.546 cyc/LW)
+[ 11.60s] SDRAM f=016e3600 cl=2 aw=14
+[ 11.60s] C p=6 k=0 n=0a eye=00000000e0000ffc
+[ 11.60s] R i=0010 p=6 k=0 e=000000 m=000000 sw=0020fff2 sr=0020d29c rr=003496d6 rw=0038ba9b fa=00000 fd=0000000000000000
+      seq write    93.1 MB/s (2.062 cyc/LW) | seq read    93.6 MB/s (2.051 cyc/LW) | rand read    58.4 MB/s (3.287 cyc/LW) | rand write    54.2 MB/s (3.546 cyc/LW)
+[ 12.25s] SDRAM f=016e3600 cl=2 aw=14
+[ 12.25s] C p=6 k=0 n=0a eye=00000000e0000ffc
+[ 12.25s] R i=0011 p=6 k=0 e=000000 m=000000 sw=0020fff2 sr=0020d29c rr=003496d6 rw=0038ba9b fa=00000 fd=0000000000000000
+      seq write    93.1 MB/s (2.062 cyc/LW) | seq read    93.6 MB/s (2.051 cyc/LW) | rand read    58.4 MB/s (3.287 cyc/LW) | rand write    54.2 MB/s (3.546 cyc/LW)
+[ 12.94s] SDRAM f=016e3600 cl=2 aw=14
+[ 12.94s] C p=6 k=0 n=0a eye=00000000e0000ffc
+[ 12.94s] R i=0012 p=6 k=0 e=000000 m=000000 sw=0020fff2 sr=0020d29c rr=003496d6 rw=0038ba9b fa=00000 fd=0000000000000000
+      seq write    93.1 MB/s (2.062 cyc/LW) | seq read    93.6 MB/s (2.051 cyc/LW) | rand read    58.4 MB/s (3.287 cyc/LW) | rand write    54.2 MB/s (3.546 cyc/LW)
+[ 13.59s] SDRAM f=016e3600 cl=2 aw=14
+[ 13.59s] C p=6 k=0 n=0a eye=00000000e0000ffc
+[ 13.59s] R i=0013 p=6 k=0 e=000000 m=000000 sw=0020fff2 sr=0020d29c rr=003496d6 rw=0038ba9b fa=00000 fd=0000000000000000
+      seq write    93.1 MB/s (2.062 cyc/LW) | seq read    93.6 MB/s (2.051 cyc/LW) | rand read    58.4 MB/s (3.287 cyc/LW) | rand write    54.2 MB/s (3.546 cyc/LW)
+PASS mncore\fpga\sdram_test\build\f24_cl2_dyn_iobnone\sdram_test.fs

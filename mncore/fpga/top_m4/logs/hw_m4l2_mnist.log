@@ -1,0 +1,4 @@
+# hwrun vpe 2026-12-02 03:29:01: design 0x08, 27000000 Hz, 2000000 baud, imem 512, topo (1, 1, 1, 16, 4), LM 2048, units L1BM / L2BM / MV, FPALU=1 MAU=1 BFN=1 REPLICA=0, rtl table vpe16_lm11_l1aw11_l2aw15/results.tsv and results_m4l2.tsv (811 rows), 1 programs; hash (HASH_MEM: the d gets compared on the board, ranges that differ read); window 4096, 2 workers
+[1/1] E_UNSUPPORTED pe_mauc_mw as rtl   1395 words   129 steps      0 lw    0.35 s  viz/core/benchmarks/mnist_train_step.vsm ?mwrite at word 129 hash 0 cmds 0 miss 0 lw read
+# 1 programs in 13 s (the board loop 13 s, the board 0 s); link: crc_err 0 frame_err 0 overrun 0 timeout 0, host retries 0; hashes: 0 HASH_MEM of 0 long words, 0 not matched, 0 long words read, 0 plans cached
+# pass 0/1 (official or the zero-rule Rust run); as the RTL simulation 1/1; total 14 s
