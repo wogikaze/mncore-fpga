@@ -15,8 +15,8 @@
 
 **要約**
 
-- シミュレーション: 8 構成で計 3,005 本（構成ごとの本の数の和）。そのうち 2,166 本（72.1 %）が正解（公式、または存在しないユニットが関わるときは縮小トポロジの Rust Sim）と一致した。不一致は 83 本で、すべて既知の理由で説明できる。**未知の不一致は 0 本**。ほかは E_UNSUPPORTED 561 本と E_RANGE 195 本。
-- 公式エミュレータが実行できたコーパスの 811 本のうち、どれかの構成で正解と一致するものは 618 本（76.2 %）。残りは 6.3 節の「どこでも動かないもの」。
+- シミュレーション: 8 構成で計 3,303 本（構成ごとの本の数の和）。そのうち 2,451 本（74.2 %）が正解（公式、または存在しないユニットが関わるときは縮小トポロジの Rust Sim）と一致した。不一致は 84 本で、そのうち 1 本は既知の理由で説明できない。**未知の不一致は 1 本**。ほかは E_UNSUPPORTED 561 本と E_RANGE 207 本。
+- 公式エミュレータが実行できたコーパスの 811 本のうち、どれかの構成で正解と一致するものは 769 本（94.8 %）。残りは 6.3 節の「どこでも動かないもの」。
 - 実機: 17 個の表で計 3,637 本。そのうち 3,610 本が同じ構成の RTL シミュレーションと同じ結果（残る 27 本は、mnrun が計画（`mnplan.py`）の予想どおり E_UNSUPPORTED で止まる本。組のどのメンバーも持たないユニットの組み合わせか、どの境目でも隠れた状態が生きている。比べた RTL は全ユニット入り）。実機で正解と一致した本は、重複を除いて 609 本。未知の不一致は 0 本。
 
 ## 1. 正解の決め方
@@ -59,6 +59,7 @@
 | `vpe1` | WP34 | run.py --vpe 1 --m2 | 4（1 仮想 MAB） | 2,048 | 仮想 PE（状態は SDRAM）、m2 の全ユニット | ゼロ | m2 と同じ本 | 247 | 載らない（yosys 126.6 %、WP34） |
 | `vpe16` | WP34 | run.py --vpe 16 | 64（16 MAB） | 2,048 | 仮想 PE、行列を除く全ユニット（演算器は別々） | ゼロ | 公式エミュレータが実行できた全本 | 811 | 載らない（yosys 130.7 %、WP39 の UX 0）。実機 V64 / V64L1 は一部のユニット |
 | `m3` | WP39 | run.py --vpe 16 --define TB_UX=3 | 64（16 MAB） | 2,048 | vpe16 を共有の演算器 mn_ux（UX 3）で: 行列を除く全ユニット | ゼロ | 公式エミュレータが実行できた全本 | 811 | 載る: 実機 M3、LUT4 15,428 (74.4 %), 36.8 MHz |
+| `m4mat` | WP46 | run.py --vpe 16 --matrix --define TB_UX=3 --define TB_VMAT=1 | 64（16 MAB） | 2,048 | m3 に 16 MAB の行列レジスタ（SDRAM、VMAT 1）を足したもの | ゼロ | 公式エミュレータが実行できた本のうち行列の群を持つもの | 298 | M4（WP47）: 配置はまだ |
 
 - どの構成も GRF 256 長語、T 8 長語。M2 以降は L1BM 1,024、L2BM 2,048、PDM 2^17、DRAM 2^19 長語。
 - シミュレーションの構成は RTL の機能の範囲を示す。載るかどうかは「デバイス」の列（LUT4 は nextpnr の値、上限の目安は 75 %）。
@@ -87,17 +88,18 @@
 
 ## 3. シミュレーション: 構成ごとの結果
 
-| 構成 | 本 | 公式と一致 | 公式と一致（複製規則） | 縮小 Rust と一致 | 不一致: 複製規則 | 不一致: ゼロ規則 + Rust の食い違い | E_UNSUPPORTED | E_RANGE（Rust と同じ） | E_RANGE（その他） | 正解と一致 | 説明できない |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `pes1` | 260 | 259 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 259 (99.6 %) | 0 |
-| `pes4` | 260 | 260 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 260 (100.0 %) | 0 |
-| `mat` | 122 | 122 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 122 (100.0 %) | 0 |
-| `m2` | 247 | 100 | 0 | 95 | 0 | 0 | 0 | 51 | 1 | 195 (78.9 %) | 0 |
-| `m2rep` | 247 | 100 | 17 | 8 | 70 | 0 | 0 | 51 | 1 | 125 (50.6 %) | 0 |
-| `vpe1` | 247 | 100 | 0 | 105 | 0 | 13 | 0 | 28 | 1 | 205 (83.0 %) | 0 |
-| `vpe16` | 811 | 424 | 0 | 76 | 0 | 0 | 280 | 30 | 1 | 500 (61.7 %) | 0 |
-| `m3` | 811 | 424 | 0 | 76 | 0 | 0 | 280 | 30 | 1 | 500 (61.7 %) | 0 |
-| **計** | 3,005 | 1,789 | 17 | 360 | 70 | 13 | 561 | 190 | 5 | 2,166 (72.1 %) | 0 |
+| 構成 | 本 | 公式と一致 | 公式と一致（複製規則） | 縮小 Rust と一致 | 不一致: 複製規則 | 不一致: ゼロ規則 + Rust の食い違い | 不一致: 未知 | E_UNSUPPORTED | E_RANGE（Rust と同じ） | E_RANGE（その他） | 正解と一致 | 説明できない |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `pes1` | 260 | 259 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 259 (99.6 %) | 0 |
+| `pes4` | 260 | 260 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 260 (100.0 %) | 0 |
+| `mat` | 122 | 122 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 122 (100.0 %) | 0 |
+| `m2` | 247 | 100 | 0 | 95 | 0 | 0 | 0 | 0 | 51 | 1 | 195 (78.9 %) | 0 |
+| `m2rep` | 247 | 100 | 17 | 8 | 70 | 0 | 0 | 0 | 51 | 1 | 125 (50.6 %) | 0 |
+| `vpe1` | 247 | 100 | 0 | 105 | 0 | 13 | 0 | 0 | 28 | 1 | 205 (83.0 %) | 0 |
+| `vpe16` | 811 | 424 | 0 | 76 | 0 | 0 | 0 | 280 | 30 | 1 | 500 (61.7 %) | 0 |
+| `m3` | 811 | 424 | 0 | 76 | 0 | 0 | 0 | 280 | 30 | 1 | 500 (61.7 %) | 0 |
+| `m4mat` | 298 | 168 | 0 | 117 | 0 | 0 | 1 | 0 | 12 | 0 | 285 (95.6 %) | 1 |
+| **計** | 3,303 | 1,957 | 17 | 477 | 70 | 13 | 1 | 561 | 202 | 5 | 2,451 (74.2 %) | 1 |
 
 - 表はコミット済みの `mncore/sim/regress/results*.tsv`（2 章の構成の行の表）から数える。
 - `m2rep` の「縮小 Rust と一致」は、複製規則でも結果がゼロ規則と同じになった本（たとえば、複製規則の対象でない L2B / グループの段の転送や、`l1bmrsor` のように複製しても値が変わらない縮約）。どれも同じ本のゼロ規則の実行（`m2`）は pass c。複製規則の正解（公式）とは違うが、規則で説明できる。
@@ -169,6 +171,7 @@
 | `vpe1` | - | - | 88 / 91 | 117 / 156 | - |
 | `vpe16` | 147 / 147 | 119 / 119 | 88 / 91 | 130 / 156 | 16 / 298 |
 | `m3` | 147 / 147 | 119 / 119 | 88 / 91 | 130 / 156 | 16 / 298 |
+| `m4mat` | - | - | - | - | 285 / 298 |
 
 <details>
 <summary><code>pes1</code>: 群ごと</summary>
@@ -374,6 +377,32 @@
 
 </details>
 
+<details>
+<summary><code>m4mat</code>: 群ごと</summary>
+
+| 群 | 本 | 公式と一致 | 縮小 Rust と一致 | 不一致: 未知 | E_RANGE（Rust と同じ） |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `alu_int,fp,matrix` | 8 | 8 | 0 | 0 | 0 |
+| `alu_int,fp,matrix,l1bm` | 19 | 19 | 0 | 0 | 0 |
+| `alu_int,fp,matrix,l1bm,l2bm,mv` | 16 | 2 | 4 | 0 | 10 |
+| `alu_int,fp,mau,matrix` | 7 | 7 | 0 | 0 | 0 |
+| `alu_int,fp,mau,matrix,l1bm` | 3 | 3 | 0 | 0 | 0 |
+| `alu_int,fp,mau,matrix,l1bm,l2bm` | 3 | 0 | 3 | 0 | 0 |
+| `alu_int,fp,mau,matrix,l1bm,l2bm,mv` | 103 | 0 | 101 | 1 | 1 |
+| `alu_int,fp,mau,matrix,l2bm,mv` | 2 | 2 | 0 | 0 | 0 |
+| `alu_int,matrix` | 38 | 38 | 0 | 0 | 0 |
+| `alu_int,matrix,l1bm` | 4 | 4 | 0 | 0 | 0 |
+| `alu_int,mau,matrix` | 4 | 4 | 0 | 0 | 0 |
+| `alu_int,mau,matrix,l1bm` | 6 | 6 | 0 | 0 | 0 |
+| `fp,matrix` | 63 | 63 | 0 | 0 | 0 |
+| `fp,matrix,l1bm` | 7 | 7 | 0 | 0 | 0 |
+| `fp,matrix,l1bm,l2bm,mv` | 10 | 0 | 9 | 0 | 1 |
+| `fp,mau,matrix` | 1 | 1 | 0 | 0 | 0 |
+| `matrix,l1bm,l2bm,mv` | 1 | 1 | 0 | 0 | 0 |
+| `mau,matrix` | 3 | 3 | 0 | 0 | 0 |
+
+</details>
+
 ## 6. まだ動かないもの
 
 ### 6.1 構成ごと（シミュレーション）
@@ -433,6 +462,13 @@ E_UNSUPPORTED は止まった欄（`j_flat.yaml` / `m.yaml` の名前）と命�
 | E_RANGE | L2BM の 2,048 長語を超える | 22 | `docs/mnist-golf/submissions/23.dram-dl-256-1024.vsm`, `docs/mnist-golf/submissions/26.dram-dl-16-1024.vsm` … |
 | E_RANGE | L1BM の 1,024 長語を超える | 8 | `problems/challenge/16.count-up/answer.vsm`, `problems/challenge/16.count-up/main.vsm` … |
 | E_RANGE | MV c2p d /n4096 が L2BM / PDM / DRAM を超える（縮小 Rust がこの本を読めない。divergences.md の 9） | 1 | `problems/challenge/20.fizzbuzz/lpha100.vsm` |
+
+**`m4mat`**
+
+| 停止 | 欄・原因 | 本 | 例 |
+| --- | --- | ---: | --- |
+| E_RANGE | L1BM の 1,024 長語を超える | 10 | `docs/mnist-golf/submissions/48.matmul-tra-pkg-lmdram-16-256-1024.vsm`, `problems/48.matmul-tra-pkg-lmdram-16-256-1024/answer.vsm` … |
+| E_RANGE | L2BM の 2,048 長語を超える | 2 | `mncompile/benchmarks/results/48.matmul-tra-pkg-lmdram-16-256-1024/kernel.vsm`, `viz/core/benchmarks/mnist_train_step.vsm` |
 
 **M3 で残るもの**: `m3`（64 PE、行列を除く全ユニット）では 500 / 811 本が正解と一致する。E_UNSUPPORTED は 280 本（`pe_mauc_mw` 280。M3 には行列レジスタがない）、E_RANGE は 31 本（L2BM の 2,048 長語を超える 22、L1BM の 1,024 長語を超える 8、MV c2p d /n4096 が L2BM / PDM / DRAM を超える 1）。実機の M3 では M2 の 247 本と、`m3` の全 811 本を回した（4 章）。
 
@@ -579,23 +615,23 @@ E_UNSUPPORTED は止まった欄（`j_flat.yaml` / `m.yaml` の名前）と命�
 
 ### 6.3 どこでも動かないもの（シミュレーションの全構成を通して）
 
-公式エミュレータが実行できたコーパスの 811 本のうち、193 本はどの構成でも正解と一致しない。理由はいちばん機能の多い `m3`（64 PE、行列を除く全ユニット）での止まり方で分けた。
+公式エミュレータが実行できたコーパスの 811 本のうち、42 本はどの構成でも正解と一致しない。理由はいちばん機能の多い `m3`（64 PE、行列を除く全ユニット）での止まり方で分けた。
 
 | m3 での止まり方 | 本 | 例 |
 | --- | ---: | --- |
-| E_UNSUPPORTED `pe_mauc_mw`: ?mwrite | 162 | `docs/mnist-golf/submissions/10.sumrow.vsm`, `docs/mnist-golf/submissions/37.matmul-trb-mab-lm-32-8-16.vsm`, `docs/mnist-golf/submissions/38.matmul-trb-pkg-lm-256-128-16.vsm` … |
 | E_RANGE: L2BM の 2,048 長語を超える | 22 | `docs/mnist-golf/submissions/23.dram-dl-256-1024.vsm`, `docs/mnist-golf/submissions/26.dram-dl-16-1024.vsm`, `mncompile/benchmarks/results/23.dram-dl-256-1024/kernel.vsm` … |
+| E_UNSUPPORTED `pe_mauc_mw`: ?mwrite | 11 | `docs/mnist-golf/submissions/48.matmul-tra-pkg-lmdram-16-256-1024.vsm`, `mncompile/benchmarks/results/48.matmul-tra-pkg-lmdram-16-256-1024/kernel.vsm`, `problems/48.matmul-tra-pkg-lmdram-16-256-1024/answer.vsm` … |
 | E_RANGE: L1BM の 1,024 長語を超える | 8 | `problems/challenge/16.count-up/answer.vsm`, `problems/challenge/16.count-up/main.vsm`, `problems/challenge/17.transpose-mab/answer.vsm` … |
 | E_RANGE: MV c2p d /n4096 が L2BM / PDM / DRAM を超える | 1 | `problems/challenge/20.fizzbuzz/lpha100.vsm` |
 
-- `?mwrite` で止まる 162 本はどれも行列と L1BM / L2BM / MV の両方を使う。行列と M2 のユニットを両方持つ構成は 8 構成にない（M3 にも行列はない。`run.py --m2 --matrix --define TB_MAT=1` は RTL にあるが `all.py` の構成ではなく、表もない）。
+- `?mwrite` で止まる 11 本はどれも行列と L1BM / L2BM / MV の両方を使う。行列と M2 のユニットを両方持つ構成は 8 構成にない（M3 にも行列はない。`run.py --m2 --matrix --define TB_MAT=1` は RTL にあるが `all.py` の構成ではなく、表もない）。
 - E_RANGE の本は、縮小した容量（L1BM 1,024 / L2BM 2,048 長語など）を超える。チップの容量を持つ構成はない。
 
 <details>
 <summary>全部の本</summary>
 
-- E_UNSUPPORTED `pe_mauc_mw`: ?mwrite: `docs/mnist-golf/submissions/10.sumrow.vsm`, `docs/mnist-golf/submissions/37.matmul-trb-mab-lm-32-8-16.vsm`, `docs/mnist-golf/submissions/38.matmul-trb-pkg-lm-256-128-16.vsm`, `docs/mnist-golf/submissions/39.matmul-trb-pkg-lmdram-256-1024-16.vsm`, `docs/mnist-golf/submissions/41.matmul-notr-mab-lm-4-16-16.vsm`, `docs/mnist-golf/submissions/44.matmul-tra-mab-lm-16-8-16.vsm`, `docs/mnist-golf/submissions/45.matmul-tra-mab-lm-16-4-16.vsm`, `docs/mnist-golf/submissions/46.matmul-tra-pkg-lmdram-16-256-16.vsm`, `docs/mnist-golf/submissions/47.matmul-tra-mab-lm-16-32-8.vsm`, `docs/mnist-golf/submissions/48.matmul-tra-pkg-lmdram-16-256-1024.vsm`, `mncompile/benchmarks/results/38.matmul-trb-pkg-lm-256-128-16/kernel.vsm`, `mncompile/benchmarks/results/39.matmul-trb-pkg-lmdram-256-1024-16/kernel.vsm`, `mncompile/benchmarks/results/46.matmul-tra-pkg-lmdram-16-256-16/kernel.vsm`, `mncompile/benchmarks/results/48.matmul-tra-pkg-lmdram-16-256-1024/kernel.vsm`, `problems/10.sumrow/answer.vsm`, `problems/31.dram-ul-256/main.vsm`, `problems/38.matmul-trb-pkg-lm-256-128-16/answer.vsm`, `problems/38.matmul-trb-pkg-lm-256-128-16/main.vsm`, `problems/38.matmul-trb-pkg-lm-256-128-16/solution.vsm`, `problems/39.matmul-trb-pkg-lmdram-256-1024-16/answer.vsm`, `problems/39.matmul-trb-pkg-lmdram-256-1024-16/main.vsm`, `problems/39.matmul-trb-pkg-lmdram-256-1024-16/solution.vsm`, `problems/41.matmul-notr-mab-lm-4-16-16/answer.vsm`, `problems/46.matmul-tra-pkg-lmdram-16-256-16/answer.vsm`, `problems/46.matmul-tra-pkg-lmdram-16-256-16/main.vsm`, `problems/46.matmul-tra-pkg-lmdram-16-256-16/solution.vsm`, `problems/47.matmul-tra-mab-lm-16-32-8/answer.vsm`, `problems/48.matmul-tra-pkg-lmdram-16-256-1024/answer.vsm`, `problems/48.matmul-tra-pkg-lmdram-16-256-1024/main.vsm`, `problems/challenge/15.contains/answer.vsm`, `problems/challenge/15.contains/main.vsm`, `problems/challenge/18.inversion-small/answer.vsm`, `problems/challenge/18.inversion-small/main.vsm`, `problems/challenge/20.fizzbuzz/main.vsm`, `research/experiments/constants/base.vsm`, `research/experiments/constants/cand_c1_Tmoved.vsm`, `research/experiments/constants/cand_c3_maskL56.vsm`, `research/experiments/constants/cand_c4_32atL2.vsm`, `research/experiments/constants/cand_d18_s28_13.vsm`, `research/experiments/constants/cand_d18_s29_8.vsm`, `research/experiments/constants/cand_m1_masklit.vsm`, `research/experiments/constants/cand_m2_l16mask.vsm`, `research/experiments/constants/del_11.vsm`, `research/experiments/constants/del_12.vsm`, `research/experiments/constants/del_13.vsm`, `research/experiments/constants/del_14.vsm`, `research/experiments/constants/del_16.vsm`, `research/experiments/constants/del_17.vsm`, `research/experiments/constants/del_18.vsm`, `research/experiments/constants/del_19.vsm`, `research/experiments/constants/del_20.vsm`, `research/experiments/constants/del_25.vsm`, `research/experiments/constants/del_26.vsm`, `research/experiments/constants/del_28.vsm`, `research/experiments/constants/del_29.vsm`, `research/experiments/constants/del_3.vsm`, `research/experiments/constants/del_30.vsm`, `research/experiments/constants/del_31.vsm`, `research/experiments/constants/del_37.vsm`, `research/experiments/constants/del_38.vsm`, `research/experiments/constants/del_39.vsm`, `research/experiments/constants/del_42.vsm`, `research/experiments/constants/del_44.vsm`, `research/experiments/constants/del_45.vsm`, `research/experiments/constants/del_46.vsm`, `research/experiments/constants/del_47.vsm`, `research/experiments/constants/del_48.vsm`, `research/experiments/constants/del_53.vsm`, `research/experiments/constants/del_55.vsm`, `research/experiments/constants/del_58.vsm`, `research/experiments/constants/del_59.vsm`, `research/experiments/constants/del_61.vsm`, `research/experiments/constants/del_62.vsm`, `research/experiments/constants/del_64.vsm`, `research/experiments/constants/del_65.vsm`, `research/experiments/constants/del_66.vsm`, `research/experiments/constants/del_68.vsm`, `research/experiments/constants/del_69.vsm`, `research/experiments/constants/del_70.vsm`, `research/experiments/constants/del_72.vsm`, `research/experiments/constants/del_73.vsm`, `research/experiments/constants/del_75.vsm`, `research/experiments/constants/del_76.vsm`, `research/experiments/constants/del_81.vsm`, `research/experiments/constants/del_82.vsm`, `research/experiments/constants/del_83.vsm`, `research/experiments/constants/del_84.vsm`, `research/experiments/constants/del_86.vsm`, `research/experiments/constants/del_89.vsm`, `research/experiments/constants/del_9.vsm`, `research/experiments/constants/del_90.vsm`, `research/experiments/constants/del_92.vsm`, `research/experiments/constants/del_93.vsm`, `research/experiments/constants/host18_86.vsm`, `research/experiments/constants/host18_89.vsm`, `research/experiments/constants/host18_90.vsm`, `research/experiments/digit-closedform/cand_r18.vsm`, `research/experiments/digit-closedform/cand_table_keep51.vsm`, `research/experiments/digit-closedform/cand_zero.vsm`, `research/experiments/fable52/v1_181.vsm`, `research/experiments/fable52/v2_101.vsm`, `research/experiments/fable52/v2_118.vsm`, `research/experiments/fable52/v2_79.vsm`, `research/experiments/fable52/v2_79_commented.vsm`, `research/experiments/fable52/v2_82.vsm`, `research/experiments/fable52/v2_84.vsm`, `research/experiments/fable52/v2_87.vsm`, `research/experiments/fable52/v2_92.vsm`, `research/experiments/lowerbound/cand_aluf.vsm`, `research/experiments/lowerbound/cand_one_l2bmd.vsm`, `research/experiments/packer/baseline-93.vsm`, `research/experiments/packer/cand/c_direct_l2bm_dram.vsm`, `research/experiments/packer/cand/c_direct_l2bm_dram_par.vsm`, `research/experiments/packer/cand/c_l2bm512_to_d0.vsm`, `research/experiments/packer/cand/c_mvd_only_then_dist.vsm`, `research/experiments/packer/cand/c_skip_gather1.vsm`, `research/experiments/packer/cand/c_skip_gather2.vsm`, `research/experiments/packer/cand/c_skip_l1bmd.vsm`, `research/experiments/packer/probes/p03_dump_stages.vsm`, `research/experiments/packer/probes/p06_canvas.vsm`, `research/experiments/packer/probes/p10_l1bm_dup.vsm`, `research/experiments/parent/dead_chain_84.vsm`, `research/experiments/resched/10.sumrow/base.vsm`, `research/experiments/resched/10.sumrow/best.vsm`, `research/experiments/resched/10.sumrow/r15.vsm`, `research/experiments/resched/15.contains/c5_nohbfn.vsm`, `research/experiments/resched/39.matmul-trb-pkg-lmdram-256-1024-16/best.vsm`, `research/experiments/resched/39.matmul-trb-pkg-lmdram-256-1024-16/h1.vsm`, `research/experiments/resched/39.matmul-trb-pkg-lmdram-256-1024-16/v3.vsm`, `research/experiments/resched/48.matmul/base.vsm`, `research/experiments/resched/48.matmul/best.vsm`, `research/experiments/resched/48.matmul/c5.vsm`, `research/experiments/resched/48.matmul/c6.vsm`, `research/experiments/resched/48.matmul/sh1.vsm`, `research/experiments/resched/48.matmul/t2.vsm`, `research/experiments/resched/challenge-mid/18.inversion-small/base.vsm`, `research/experiments/resched/matmul-sweep/37/c1.vsm`, `research/experiments/resched/matmul-sweep/37/c2.vsm`, `research/experiments/resched/matmul-sweep/37/c3.vsm`, `research/experiments/resched/matmul-sweep/38/best.vsm`, `research/experiments/resched/matmul-sweep/38/h15.vsm`, `research/experiments/resched/matmul-sweep/46/best.vsm`, `research/experiments/resched/matmul-sweep/46/r21.vsm`, `research/experiments/resched/matmul-sweep/47/best.vsm`, `research/experiments/resched/matmul-sweep/47/d3.vsm`, `research/experiments/superopt/best/93w_9b36e271ad.vsm`, `research/experiments/twoblock/base93.vsm`, `research/experiments/twoblock/const/del_18b_fold32_at_L2.vsm`, `research/experiments/twoblock/const/t1_L17_host_immT.vsm`, `research/experiments/twoblock/const/t1b_L21_host_immT.vsm`, `research/experiments/twoblock/const/t2_imax_25_28_del18.vsm`, `research/experiments/twoblock/const/t3_imin_del18.vsm`, `research/experiments/twoblock/const/t4_w25eq8_del18.vsm`, `research/experiments/twoblock/const/v1_32both_del18.vsm`, `research/experiments/twoblock/const/v2_56at25_del18.vsm`, `research/experiments/twoblock/const/v3_32at16_del18.vsm`, `research/experiments/twoblock/const/v4_32at16_keep.vsm`, `research/experiments/twoblock/const/v5_32at25only_del18.vsm`, `research/preliminary/fizzbuzz-delivery/vsm/aluf_92.vsm`, `research/preliminary/fizzbuzz-delivery/vsm/one_l2bmd.vsm`, `solutions/00_baseline_93.vsm`, `solutions/01_nearmiss_92.vsm`
 - E_RANGE: L2BM の 2,048 長語を超える: `docs/mnist-golf/submissions/23.dram-dl-256-1024.vsm`, `docs/mnist-golf/submissions/26.dram-dl-16-1024.vsm`, `mncompile/benchmarks/results/23.dram-dl-256-1024/kernel.vsm`, `mncompile/benchmarks/results/26.dram-dl-16-1024/kernel.vsm`, `problems/23.dram-dl-256-1024/answer.vsm`, `problems/23.dram-dl-256-1024/main.vsm`, `problems/26.dram-dl-16-1024/answer.vsm`, `problems/26.dram-dl-16-1024/main.vsm`, `problems/27.dram-ul-16-1024/main.vsm`, `research/experiments/isa-analyst/progs/b_mvd.vsm`, `research/experiments/isa-analyst/progs/b_mvp_l2bm_par.vsm`, `research/experiments/isa-analyst/progs/b_mvp_l2bm_single.vsm`, `research/experiments/isa-analyst/progs/b_mvp_pdm.vsm`, `research/experiments/isa-analyst/progs/b_mvr.vsm`, `research/experiments/isa-analyst/progs/b_mvr2.vsm`, `research/experiments/isa-analyst/progs/b_mvr4.vsm`, `research/experiments/resched/16.count-up/proto_mv.vsm`, `research/experiments/resched/16.count-up/v1.vsm`, `research/experiments/resched/27.dram-ul-16-1024/t1.vsm`, `research/experiments/resched/dram-sweep/23.dram-dl-256-1024/base.vsm`, `research/experiments/resched/dram-sweep/26.dram-dl-16-1024/base.vsm`, `viz/core/benchmarks/mnist_train_step.vsm`
+- E_UNSUPPORTED `pe_mauc_mw`: ?mwrite: `docs/mnist-golf/submissions/48.matmul-tra-pkg-lmdram-16-256-1024.vsm`, `mncompile/benchmarks/results/48.matmul-tra-pkg-lmdram-16-256-1024/kernel.vsm`, `problems/48.matmul-tra-pkg-lmdram-16-256-1024/answer.vsm`, `problems/48.matmul-tra-pkg-lmdram-16-256-1024/main.vsm`, `research/experiments/constants/del_42.vsm`, `research/experiments/resched/48.matmul/base.vsm`, `research/experiments/resched/48.matmul/best.vsm`, `research/experiments/resched/48.matmul/c5.vsm`, `research/experiments/resched/48.matmul/c6.vsm`, `research/experiments/resched/48.matmul/sh1.vsm`, `research/experiments/resched/48.matmul/t2.vsm`
 - E_RANGE: L1BM の 1,024 長語を超える: `problems/challenge/16.count-up/answer.vsm`, `problems/challenge/16.count-up/main.vsm`, `problems/challenge/17.transpose-mab/answer.vsm`, `problems/challenge/17.transpose-mab/main.vsm`, `research/experiments/resched/16.count-up/base.vsm`, `research/experiments/resched/16.count-up/dbg.vsm`, `research/experiments/resched/17.transpose-mab/base.vsm`, `research/experiments/resched/48.matmul/p1.vsm`
 - E_RANGE: MV c2p d /n4096 が L2BM / PDM / DRAM を超える: `problems/challenge/20.fizzbuzz/lpha100.vsm`
 
@@ -614,7 +650,11 @@ E_UNSUPPORTED は止まった欄（`j_flat.yaml` / `m.yaml` の名前）と命�
 
 ## 7. 不一致
 
-未知の不一致: **0 本**。既知の理由で説明できない不一致はない。
+未知の不一致: **1 本**。
+
+|  | 構成 | 本 | 分類 | 詳細 |
+| --- | --- | --- | --- | --- |
+| sim | m4mat | `research/experiments/constants/del_42.vsm` | mismatch | 5697 differ, 0 only official, 0 only rtl |
 
 <details>
 <summary><code>m2rep</code>: 70 本</summary>

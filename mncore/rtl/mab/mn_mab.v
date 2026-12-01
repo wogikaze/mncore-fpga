@@ -55,6 +55,10 @@
 // block-float conversion of a cycle runs there too (instead of mn_fp_alu_bfn): the x of PE 0..3 go from the
 // exchange buffer into the unit's registers R0..R15 (a word per clock), the unit converts them and gives
 // the 4 results back one at a time (its yields), which replace the x in the buffer. Needs BFN = 1.
+//
+// VMAT = 1 (WP46, with MAT = 1 and VPE = 1): the matrix unit's storage is the working copy of the virtual MAB vm;
+// mn_vpe moves it to / from the SDRAM between the passes through the swap port (mx_*: mn_mab_mat sw_*;
+// mx_used: mn_mab_mat used). MAT with UX: see mn_pe_core.
 `default_nettype none
 module mn_mab #(
     parameter LM_AW  = 8,
@@ -68,6 +72,7 @@ module mn_mab #(
     parameter VPE    = 0,   // N_PE = 4: the virtual PEs (WP34, see above)
     parameter LBS    = 0,   // BM: $lbf from the L1BM unit's BSRAM (mn_l1bm BS = 1; mn_pe_core LBS)
     parameter UX     = 0,   // 1: the shared unit mn_ux for the FP ALU, the MAU and bfn / bfe (WP39, see above)
+    parameter VMAT   = 0,   // MAT, VPE: the matrix unit's swap port (WP46, see above)
     parameter [19:0] LM_BASE  = 20'hC0000,   // VPE: SDRAM bases of the LM / GRF (mn_vpe_store)
     parameter [19:0] GRF_BASE = 20'hA0000,
     parameter integer POS_N = 0,   // chip coordinates of the MAB (contract 06 section 3)
@@ -141,7 +146,15 @@ module mn_mab #(
     output wire [63:0]  rx_res,
     output wire [4:0]   rx_idx,
     input  wire [63:0]  rx_val,
-    input  wire [63:0]  vs_rsp_rdata
+    input  wire [63:0]  vs_rsp_rdata,
+    // ---- VMAT (WP46): the matrix context of the virtual MAB (see above)
+    output wire         mx_used,
+    input  wire         mx_we,
+    input  wire [7:0]   mx_wa,
+    input  wire [63:0]  mx_wd,
+    input  wire         mx_re,
+    input  wire [7:0]   mx_ra,
+    output wire [63:0]  mx_q
 );
     wire         c_start, c_ready, c_done;
     wire         xchk;
@@ -167,6 +180,10 @@ module mn_mab #(
     wire [31:0]  bx_wdata;
     wire [127:0] bx_z;
     assign rx_res = bx_z[63:0];
+    // the matrix unit's client port of the shared unit (RUX: VMAT with UX, its rounding job), during a normal step
+    wire         mxu_we, mxu_start;
+    wire [4:0]   mxu_addr;
+    wire [31:0]  mxu_wdata;
     /* verilator lint_off UNUSEDSIGNAL */
     // the unit's answers are read only with UX (block float: bx_*; UX = 3: rx_res)
     wire         unused_bx = ^{bx_busy, bx_done, bx_yield, bx_z};
@@ -208,7 +225,7 @@ module mn_mab #(
 
     generate
         if (N_PE > 1 && MAT != 0) begin : g_mat
-            mn_mab_mat #(.MAUF(MAU == 0)) u_mat (
+            mn_mab_mat #(.MAUF(MAU == 0), .VMAT(VMAT), .RUX((UX != 0) && (VMAT != 0))) u_mat (
                 .clk(clk), .rst(rst), .busy(mat_busy), .jw(jw), .pe(c_pe),
                 .xg_valid(mg_valid), .xg_cycle(mg_cycle), .xg_x(mg_x),
                 .mt_req(mt_req), .mt_cycle(mt_cycle), .mt_y(mt_y),
@@ -217,8 +234,22 @@ module mn_mab #(
                 .mr_req(mr_req), .mr_cycle(mr_cycle), .mr_rdy(mr_rdy), .mr_val(mr_val),
                 .mr_acc(mr_acc), .mr_upd(mr_upd), .mr_hen(mr_hen), .ma_upd(ma_upd), .ma_hen(ma_hen),
                 .fr_req(fr_req), .fr_sel(fr_sel), .fr_cycle(fr_cycle), .fr_rdy(fr_rdy), .fr_val(fr_val),
-                .fr_acc(fr_acc));
+                .fr_acc(fr_acc),
+                .used(mx_used), .sw_we(mx_we), .sw_wa(mx_wa), .sw_wd(mx_wd), .sw_re(mx_re), .sw_ra(mx_ra),
+                .sw_q(mx_q),
+                .ux_we(mxu_we), .ux_addr(mxu_addr), .ux_wdata(mxu_wdata), .ux_start(mxu_start), .ux_busy(bx_busy),
+                .ux_done(bx_done), .ux_z(bx_z[127:96]));
         end else begin : g_nomat
+            assign mx_used   = 1'b0;
+            assign mx_q      = 64'd0;
+            assign mxu_we    = 1'b0;
+            assign mxu_addr  = 5'd0;
+            assign mxu_wdata = 32'd0;
+            assign mxu_start = 1'b0;
+            /* verilator lint_off UNUSEDSIGNAL */
+            // no matrix unit: no swap port
+            wire unused_mx = ^{mx_we, mx_wa, mx_wd, mx_re, mx_ra};
+            /* verilator lint_on UNUSEDSIGNAL */
             assign mat_busy = 1'b0;
             assign mt_done  = 1'b0;
             assign mt_z     = 128'd0;
@@ -258,7 +289,7 @@ module mn_mab #(
             assign bx_yack  = 1'b0;
             /* verilator lint_off UNUSEDSIGNAL */
             wire unused_one = ^{xpe_op, prechk, xg_valid, xg_cycle, xg_x, xz_cycle, mat_busy, xchk, chk_only, nochk,
-                                bx_busy, bx_done, bx_yield, bx_z};
+                                bx_busy, bx_done, bx_yield, bx_z, mxu_we, mxu_addr, mxu_wdata, mxu_start};
             /* verilator lint_on UNUSEDSIGNAL */
         end else begin : g_mab
             localparam XW = (BFN != 0) ? 128 : 64;   // exchange buffer width
@@ -404,10 +435,11 @@ module mn_mab #(
                     endcase
                 end
                 assign bf_ra    = {bw[3:2], bc};
-                assign bx_we    = (m == M_BF) & (bs == 2'd0);
-                assign bx_addr  = {1'b0, bw};
-                assign bx_wdata = bword;
-                assign bx_start = (m == M_BF) & (bs == 2'd1) & ~bx_busy;
+                // (the matrix unit's rounding jobs (RUX) come in a normal step, never in M_BF)
+                assign bx_we    = ((m == M_BF) & (bs == 2'd0)) | mxu_we;
+                assign bx_addr  = mxu_we ? mxu_addr : {1'b0, bw};
+                assign bx_wdata = mxu_we ? mxu_wdata : bword;
+                assign bx_start = ((m == M_BF) & (bs == 2'd1) & ~bx_busy) | mxu_start;
                 assign bf_we    = (m == M_BF) & (bs == 2'd2) & bx_yield;
                 assign bx_yack  = bf_we;
                 assign bf_wa    = {bk, bc};
@@ -470,6 +502,10 @@ module mn_mab #(
                 assign bx_wdata = 32'd0;
                 assign bx_start = 1'b0;
                 assign bx_yack  = 1'b0;
+                /* verilator lint_off UNUSEDSIGNAL */
+                // no shared unit: the matrix unit rounds itself (RUX = 0, its client port is 0)
+                wire unused_mxu = ^{mxu_we, mxu_addr, mxu_wdata, mxu_start};
+                /* verilator lint_on UNUSEDSIGNAL */
                 mn_fp_alu_bfn #(.RND(0)) u_bfn (
                     .clk(clk), .rst(rst), .in_valid(bf_iv), .in_ready(bf_ir),
                     .pe_aluc_dmode(jw[425-145 -: 2]), .pe_aluc_aluop(jw[425-147 -: 5]),
@@ -529,6 +565,10 @@ module mn_mab #(
                 assign bx_wdata = 32'd0;
                 assign bx_start = 1'b0;
                 assign bx_yack  = 1'b0;
+                /* verilator lint_off UNUSEDSIGNAL */
+                // no shared unit: the matrix unit rounds itself (RUX = 0, its client port is 0)
+                wire unused_mxu = ^{mxu_we, mxu_addr, mxu_wdata, mxu_start};
+                /* verilator lint_on UNUSEDSIGNAL */
             end
         end
     endgenerate

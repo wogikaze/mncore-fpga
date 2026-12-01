@@ -54,8 +54,10 @@ CONFIGS = [
     ("vpe1", ["--vpe", "1", "--m2"]),
     ("vpe16", ["--vpe", "16"]),
     ("m3", ["--vpe", "16", "--define", "TB_UX=3"]),     # WP39: M3, the units on the shared unit mn_ux
+    # WP46: M3 with the matrix on the virtual PEs (VMAT), the programs with the matrix group
+    ("m4mat", ["--vpe", "16", "--matrix", "--define", "TB_UX=3", "--define", "TB_VMAT=1"]),
 ]
-WEIGHT = {"vpe16": 4, "m3": 4}          # the share of the jobs when the configurations run at the same time
+WEIGHT = {"vpe16": 4, "m3": 4, "m4mat": 2}   # the share of the jobs when the configurations run at the same time
 SUMMARY = re.compile(r"^\[rtl\] \d+ programs in .*with the build\); simulation cpu (\d+) s, programs (\d+) s, "
                      r"longest (\d+) s", flags=re.MULTILINE)
 

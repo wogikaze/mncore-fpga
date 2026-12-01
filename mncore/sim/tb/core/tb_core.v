@@ -98,6 +98,11 @@
 `ifndef TB_UX
 `define TB_UX 0
 `endif
+// -DTB_VMAT=1 (WP46, with TB_VPE=1, TB_MAU=1): the matrix register of every virtual MAB, in tb_sdmem at mn_core's
+// MAT_BASE (mn_core VMAT = 1; with TB_UX=3 the M3 core with the matrix, the regression configuration m4mat)
+`ifndef TB_VMAT
+`define TB_VMAT 0
+`endif
 module tb_core;
     localparam IMEM_AW = 9, LM_AW = `TB_LMAW, GRF_AW = 8, NPE = `TB_NPE;
     localparam VPE = `TB_VPE, NMAB = (`TB_VPE != 0) ? `TB_NMAB : 1;
@@ -141,7 +146,7 @@ module tb_core;
               .FPALU(`TB_FPALU), .MAU(`TB_MAU), .N_PE(NPE), .BFN(`TB_BFN), .MAT(`TB_MAT),
               .M2(`TB_M2), .REPLICA(`TB_REPLICA), .SDCLR(`TB_SDCLR), .DRAM_AW(`TB_DRAM_AW),
               .PDM_AW(`TB_PDM_AW), .VPE(`TB_VPE), .N_MAB(`TB_NMAB), .VPE_CXALL(`TB_CXALL),
-              .L2MV(`TB_L2MV), .UX(`TB_UX)) dut (
+              .L2MV(`TB_L2MV), .UX(`TB_UX), .VMAT(`TB_VMAT)) dut (
         .clk(clk), .rst(rst),
         .mw_valid(mw_valid), .mw_ready(mw_ready), .mw_err(mw_err), .mw_space(mw_space),
         .mw_loc(mw_loc), .mw_addr(mw_addr), .mw_data(mw_data), .mw_mask(mw_mask),
@@ -346,7 +351,12 @@ module tb_core;
 `else
         if (!$value$plusargs("script=%s", fname)) fname = "mncore/sim/tb/core/fixed/all.scr";
 `endif
+        // (-DTB_MAXCLK: another default for a unit, WP46's vmat: 16 MABs make its matrix programs long)
+`ifdef TB_MAXCLK
+        if (!$value$plusargs("maxclk=%d", maxclk)) maxclk = `TB_MAXCLK;
+`else
         if (!$value$plusargs("maxclk=%d", maxclk)) maxclk = 2000000;
+`endif
         quiet = $test$plusargs("quiet");
         stopfail = $test$plusargs("stopfail");
         nchk = 0; nfail = 0; nerr = 0;

@@ -53,9 +53,22 @@
 //   cycle, with the half-word enables mr_hen of the zero flush). ma_upd with mr_acc (MAUF = 1)
 //   stores mt_z as $mauf of the cycle (enables ma_hen).
 //   fr_req -> fr_rdy (fr_val = $mreadf, or $mauf with fr_sel = 1, valid until fr_acc).
+//
+// VMAT = 1 (WP46, the matrix on the virtual PEs: rtl/vpe/mn_vpe.v VMAT): the storage of the matrix and
+//   $mreadf is the working copy of one (virtual) MAB, which mn_vpe moves between the SDRAM and here around the
+//   MAB passes through the swap port (sw_*, used only while busy = 0 and no request is made): long word i
+//   (0 .. 159; 0 .. 127 the matrix, 128 .. 159 $mreadf) is the storage words 2i (bits 63:32) and 2i + 1. The
+//   storage is then two banks (even / odd words, a BSRAM each) so that a long word moves per clock; the
+//   requests above work as before. `used` is m_used (the matrix of every MAB is still zero while it is 0).
+//   VMAT needs MAUF = 0 (the vector MAU keeps $mauf). The x of the mfma is in the banks too (rows 192 .. 207).
+// RUX = 1 (WP46, VMAT with the shared unit, UX): the final rounding of an output element is the job MRND of mn_ux
+//   (kind 6, through the client port ux_*) instead of mn_mab_mrnd: the same function (mncore/sim/tb/vmat/
+//   test_mrnd.py), about 900 LUT less.
 `default_nettype none
 module mn_mab_mat #(
-    parameter MAUF = 0   // 1: keep the matrix MAU's $mauf here (a core without the vector MAU)
+    parameter MAUF = 0,  // 1: keep the matrix MAU's $mauf here (a core without the vector MAU)
+    parameter VMAT = 0,  // 1: the swap port of the virtual PEs (WP46, see above)
+    parameter RUX  = 0   // 1: the rounding on the shared unit mn_ux (WP46, see above)
 ) (
     input  wire         clk,
     input  wire         rst,
@@ -96,7 +109,23 @@ module mn_mab_mat #(
     input  wire [1:0]   fr_cycle,
     output wire         fr_rdy,
     output wire [127:0] fr_val,
-    input  wire         fr_acc
+    input  wire         fr_acc,
+    // ---- VMAT: the swap port (long words; the read data sw_q a clock after sw_re, held until the next)
+    output wire         used,
+    input  wire         sw_we,
+    input  wire [7:0]   sw_wa,
+    input  wire [63:0]  sw_wd,
+    input  wire         sw_re,
+    input  wire [7:0]   sw_ra,
+    output wire [63:0]  sw_q,
+    // ---- VMAT: the shared unit's client port for the rounding (mn_pe_core bx_*, while the step's mfma runs)
+    output wire         ux_we,
+    output wire [4:0]   ux_addr,
+    output wire [31:0]  ux_wdata,
+    output wire         ux_start,
+    input  wire         ux_busy,
+    input  wire         ux_done,
+    input  wire [31:0]  ux_z
 );
     // ------------------------------------------------------------------ word fields (j_flat.yaml)
     wire [1:0] w_dmode = jw[425-116 -: 2];
@@ -128,14 +157,51 @@ module mn_mab_mat #(
     reg        m_re;
     reg  [8:0] m_ra;
     wire [31:0] m_q;
-    mn_ram_1r1w #(.W(32), .AW(9), .NWE(1), .OREG(0)) u_m (
-        .clk(clk), .we(m_we), .waddr(m_wa), .wdata(m_wd), .re(m_re), .raddr(m_ra), .rdata(m_q));
-    // x of the mfma: {pe, cycle} (deep enough to be a BSRAM, the rest is unused)
     reg  [3:0]  x_ra;
     wire [63:0] x_q;
-    mn_ram_1r1w #(.W(64), .AW(9), .NWE(1), .OREG(0)) u_x (
-        .clk(clk), .we(xg_valid), .waddr({5'd0, pe, xg_cycle}), .wdata(xg_x), .re(m_re), .raddr({5'd0, x_ra}),
-        .rdata(x_q));
+    generate
+        if (VMAT != 0) begin : g_mbank
+            // two banks, word w in bank w[0] at w[8:1]; the swap port moves a long word (both banks) per clock.
+            // The x of the mfma is a long word too, at row 0xc0 | {pe, cycle} (rows 192 .. 207: words 384 .. 415,
+            // not cleared, not swapped): written by the check-only pass (when nothing else writes), read before
+            // the matrix word of a term (T_RX)
+            reg         ra0;     // the bank of the word read
+            wire [31:0] q0, q1;
+            wire        xw   = xg_valid;
+            wire [7:0]  b_wa = sw_we ? sw_wa : xw ? {4'hc, pe, xg_cycle} : m_wa[8:1];
+            wire [7:0]  b_ra = sw_re ? sw_ra : m_ra[8:1];
+            mn_ram_1r1w #(.W(32), .AW(8), .NWE(1), .OREG(0)) u_m0 (
+                .clk(clk), .we(sw_we | xw | (m_we & ~m_wa[0])), .waddr(b_wa),
+                .wdata(sw_we ? sw_wd[63:32] : xw ? xg_x[63:32] : m_wd), .re(sw_re | m_re), .raddr(b_ra), .rdata(q0));
+            mn_ram_1r1w #(.W(32), .AW(8), .NWE(1), .OREG(0)) u_m1 (
+                .clk(clk), .we(sw_we | xw | (m_we & m_wa[0])), .waddr(b_wa),
+                .wdata(sw_we ? sw_wd[31:0] : xw ? xg_x[31:0] : m_wd), .re(sw_re | m_re), .raddr(b_ra), .rdata(q1));
+            always @(posedge clk) begin
+                if (m_re) ra0 <= m_ra[0];
+            end
+            assign m_q  = ra0 ? q1 : q0;
+            assign sw_q = {q0, q1};
+            assign x_q  = {q0, q1};
+`ifndef SYNTHESIS
+            always @(posedge clk) begin
+                if (!rst && (sw_we | xw) && m_we)
+                    $display("mn_mab_mat: ERROR a swap / x write collides with a write of the unit");
+            end
+`endif
+        end else begin : g_mone
+            mn_ram_1r1w #(.W(32), .AW(9), .NWE(1), .OREG(0)) u_m (
+                .clk(clk), .we(m_we), .waddr(m_wa), .wdata(m_wd), .re(m_re), .raddr(m_ra), .rdata(m_q));
+            assign sw_q = 64'd0;
+            // x of the mfma: {pe, cycle} (deep enough to be a BSRAM, the rest is unused)
+            mn_ram_1r1w #(.W(64), .AW(9), .NWE(1), .OREG(0)) u_x (
+                .clk(clk), .we(xg_valid), .waddr({5'd0, pe, xg_cycle}), .wdata(xg_x), .re(m_re), .raddr({5'd0, x_ra}),
+                .rdata(x_q));
+            /* verilator lint_off UNUSEDSIGNAL */
+            // VMAT = 0: no swap port
+            wire unused_sw = ^{sw_we, sw_wa, sw_wd, sw_re, sw_ra};
+            /* verilator lint_on UNUSEDSIGNAL */
+        end
+    endgenerate
 
     function [8:0] madr(input f, input [3:0] prow, input [2:0] wd);
         madr = {1'b0, f, prow, wd};
@@ -265,6 +331,7 @@ module mn_mab_mat #(
         end
     end
     assign busy = clr | st_r | st_a | mw_act;
+    assign used = m_used;
 
     // ------------------------------------------------------------------ read engine
     localparam [1:0] E_IDLE = 2'd0, E_MR = 2'd1, E_FR = 2'd2, E_MT = 2'd3;
@@ -297,8 +364,10 @@ module mn_mab_mat #(
     // per output element k: terms j; per term: read the matrix word and x (T_RD), take them
     // (T_X), operands (T_OP), multiplier (T_M2..T_M4, latency 3), accumulate (T_AC; f: 3 passes);
     // then the rounder (T_RQ) and the result shifted into mt_z (T_SH)
+    // (VMAT: T_RD reads x, T_RX takes it and reads the matrix word: both are in the banks)
     localparam [3:0] T_START = 4'd0, T_RD = 4'd1, T_X = 4'd2, T_OP = 4'd3, T_M2 = 4'd4, T_M3 = 4'd5,
-                     T_M4 = 4'd6, T_AC = 4'd7, T_RQ = 4'd8, T_SH = 4'd9, T_PAD = 4'd10, T_END = 4'd11;
+                     T_M4 = 4'd6, T_AC = 4'd7, T_RQ = 4'd8, T_SH = 4'd9, T_PAD = 4'd10, T_END = 4'd11,
+                     T_RX = 4'd12;
     reg [3:0]   ts;
     reg [1:0]   tk;          // output element of the PE
     reg [3:0]   tj;          // term
@@ -350,14 +419,73 @@ module mn_mab_mat #(
     wire [31:0] y_raw = w_extc ? h2s(mt_y[127 - 16 * tk -: 16]) : mt_y[127 - 32 * tk -: 32];
     wire [31:0] y_el  = w_zeroc ? 32'd0 : (y_raw ^ {w_signc, 31'd0});
 
-    // the rounder
+    // the rounder: mn_mab_mrnd, or (VMAT, WP46) the micro-coded job MRND of the shared unit mn_ux (kind 6,
+    // mncore/rtl/fpu/ux/ucode.py gen_mrnd: the same function), through the client port ux_* (mn_mab gives it
+    // mn_pe_core's bx_* port while the step's matrix MAU runs): the inputs R0 .. R5 a word per clock while the
+    // unit is idle, the start, the result in ux_z (its ZM word 0) with ux_done
     reg         rq_start;
     wire        rq_done;
     wire [31:0] rq_z;
     reg  [31:0] rq_q;
-    mn_mab_mrnd u_rnd (
-        .clk(clk), .rst(rst), .start(rq_start), .prec(w_dmode), .rnd_h(w_rnd), .dsum(acc),
-        .ca(tca), .cb(tcb), .c(y_el), .done(rq_done), .z(rq_z));
+    generate
+        if (RUX != 0) begin : g_rux
+            reg  [2:0]  uw;          // the input word being written (0 .. 5), 6: start
+            reg         u_on, u_wait;
+            wire signed [11:0] r_ep = $signed({4'd0, tca}) + $signed({4'd0, tcb}) - (p_h ? 12'sd62 : 12'sd254);
+            wire signed [11:0] r_g0 = r_ep - (p_h ? 12'sd26 : p_f ? 12'sd39 : 12'sd34);
+            wire        r_bfz = (tca == 8'd0) | (tcb == 8'd0);
+            wire [7:0]  r_emax = p_h ? 8'h3f : 8'hff;
+            wire        r_bfi = ~r_bfz & ((tca == r_emax) | (tcb == r_emax));
+            reg  [31:0] r_wd;
+            always @* begin
+                case (uw)
+                    3'd0:    r_wd = acc[31:0];
+                    3'd1:    r_wd = {{16{acc[47]}}, acc[47:32]};
+                    3'd2:    r_wd = {{20{r_g0[11]}}, r_g0};
+                    3'd3:    r_wd = {{20{r_ep[11]}}, r_ep};
+                    3'd4:    r_wd = y_el;
+                    default: r_wd = {28'd0, p_h & w_rnd, p_h, r_bfi, r_bfz};
+                endcase
+            end
+            assign ux_we    = u_on & ~ux_busy & ~(uw[2] & uw[1]);    // uw 0 .. 5
+            assign ux_addr  = {2'd0, uw};
+            assign ux_wdata = r_wd;
+            assign ux_start = u_on & ~ux_busy & (uw == 3'd6);
+            assign rq_done  = u_wait & ux_done;
+            assign rq_z     = ux_z;
+            always @(posedge clk) begin
+                if (rst) begin
+                    u_on   <= 1'b0;
+                    u_wait <= 1'b0;
+                    uw     <= 3'd0;
+                end else begin
+                    if (rq_start) begin
+                        u_on <= 1'b1;
+                        uw   <= 3'd0;
+                    end else if (u_on && !ux_busy) begin
+                        uw <= uw + 3'd1;
+                        if (uw == 3'd6) begin
+                            u_on   <= 1'b0;
+                            u_wait <= 1'b1;
+                        end
+                    end
+                    if (rq_done) u_wait <= 1'b0;
+                end
+            end
+        end else begin : g_rnd
+            mn_mab_mrnd u_rnd (
+                .clk(clk), .rst(rst), .start(rq_start), .prec(w_dmode), .rnd_h(w_rnd), .dsum(acc),
+                .ca(tca), .cb(tcb), .c(y_el), .done(rq_done), .z(rq_z));
+            assign ux_we    = 1'b0;
+            assign ux_addr  = 5'd0;
+            assign ux_wdata = 32'd0;
+            assign ux_start = 1'b0;
+            /* verilator lint_off UNUSEDSIGNAL */
+            // RUX = 0: the rounder is mn_mab_mrnd
+            wire unused_ux = ^{ux_busy, ux_done, ux_z};
+            /* verilator lint_on UNUSEDSIGNAL */
+        end
+    endgenerate
 
     always @* begin
         m_re = 1'b0;
@@ -366,6 +494,9 @@ module mn_mab_mat #(
             m_re = rd_go;
             if (es == E_FR) m_ra = {2'b10, fr_sel, pe, fr_cycle, rk[1:0]};
         end else if (es == E_MT && ts == T_RD) begin
+            m_re = 1'b1;
+            m_ra = (VMAT != 0) ? {4'hc, x_ra, 1'b0} : madr(f_m, t_prow, t_wd);
+        end else if (es == E_MT && ts == T_RX) begin
             m_re = 1'b1;
             m_ra = madr(f_m, t_prow, t_wd);
         end
@@ -438,10 +569,14 @@ module mn_mab_mat #(
                             tcb      <= 8'd0;
                             ts       <= T_RD;
                         end
-                        T_RD: ts <= T_X;       // the matrix word and the x entry are read
+                        T_RD: ts <= (VMAT != 0) ? T_RX : T_X;   // the matrix word and the x entry are read
+                        T_RX: begin                             // VMAT: x is there, the matrix word is read
+                            txw <= (p_h ? tj[1] : (p_g & tj[0])) ? x_q[31:0] : x_q[63:32];
+                            ts  <= T_X;
+                        end
                         T_X: begin
                             tword <= m_q;
-                            txw   <= (p_h ? tj[1] : (p_g & tj[0])) ? x_q[31:0] : x_q[63:32];
+                            if (VMAT == 0) txw <= (p_h ? tj[1] : (p_g & tj[0])) ? x_q[31:0] : x_q[63:32];
                             ts    <= T_OP;
                         end
                         T_OP: begin

@@ -27,6 +27,15 @@
 //   for the MSB long word of T, 32-bit for its LSB one; OMR by byte (2 nibbles); BAR whole when either
 //   of its two bytes is enabled. The SDRAM holds the official initial state (all 0) after mn_core's
 //   clear (SDCLR) or the testbench's.
+// VMAT = 1 (WP46): the matrix register of every virtual MAB (and the $mreadf of its 4 PEs) in the SDRAM:
+//   MAT_BASE | {m, i}, long word i = 0 .. 127 the matrix (faces X, Y; {face, physical row, word / 2}), 128 .. 159
+//   $mreadf ({PE, cycle, MSB / LSB long word}) of MAB m; the matrix unit of mn_mab (mn_mab_mat VMAT) holds the
+//   working copy of the MAB being run. Around the pass of MAB m (after its context is loaded, after it is saved)
+//   the swap engine moves what the word uses: once a ?mwrite has run since reset (x_used; before it every matrix
+//   and $mreadf is 0, which the unit gives without reading), the matrix is loaded for every pass (the
+//   transposed read of every step, the matrix MAU, ?mwrite), $mreadf when the word reads it (an ALU input x
+//   $mreadf); after the pass the matrix is saved when the word wrote it (?mwrite), $mreadf when the step updated
+//   it (a forwarding step). A stop (E_RANGE / E_UNSUPPORTED) saves nothing, as for the context.
 `default_nettype none
 module mn_vpe #(
     parameter LM_AW  = 11,
@@ -45,8 +54,10 @@ module mn_vpe #(
     parameter [19:0] CTX_BASE = 20'hA8000,
     parameter [19:0] LM_BASE  = 20'hC0000,
     parameter CXALL  = 0,          // 1: load / save T, BAR, $aluf, $mauf around every MAB pass (a check)
-    parameter UX     = 0           // 1: the FP ALU, the MAU and bfn / bfe on the shared unit mn_ux (WP39;
+    parameter UX     = 0,          // 1: the FP ALU, the MAU and bfn / bfe on the shared unit mn_ux (WP39;
                                    // 2: also the integer ALU; 3: also the L1BM reductions, rx_*)
+    parameter VMAT   = 0,          // 1: the matrix register of every MAB in the SDRAM (WP46, see above; needs MAU)
+    parameter [19:0] MAT_BASE = 20'hA9000   // VMAT: its region (aligned to 2**12; 16 x 256 long words)
 ) (
     input  wire         clk,
     input  wire         rst,
@@ -117,7 +128,10 @@ module mn_vpe #(
 );
     localparam [31:0] LAST32 = N_MAB - 1;
     localparam [3:0]  LAST   = LAST32[3:0];
-    localparam [2:0]  V_IDLE = 3'd0, V_LD = 3'd1, V_GO = 3'd2, V_RUN = 3'd3, V_SV = 3'd4;
+    localparam [2:0]  V_IDLE = 3'd0, V_LD = 3'd1, V_GO = 3'd2, V_RUN = 3'd3, V_SV = 3'd4,
+                      V_XL = 3'd5, V_XS = 3'd6;   // VMAT: the matrix context load / save
+    localparam        VX = (VMAT != 0) && (N_MAB > 1);   // the swap (one MAB: its working copy is the only copy)
+    localparam        MATU = (MAT != 0) || (VMAT != 0);   // the matrix unit in mn_mab
 
     reg  [2:0]  v;
     reg  [3:0]  vm;
@@ -151,11 +165,17 @@ module mn_vpe #(
     wire [22:0] vs_addr;
     wire [63:0] vs_wdata;
     wire [7:0]  vs_wmask;
+    // the matrix unit's swap port (VMAT)
+    wire        mx_used, mx_we, mx_re;
+    wire [7:0]  mx_wa, mx_ra;
+    wire [63:0] mx_q;
     // with more than one MAB the L1BM unit keeps $lbf in BSRAM (mn_core: mn_l1bm BS = 1)
-    mn_mab #(.LM_AW(LM_AW), .GRF_AW(GRF_AW), .FPALU(FPALU), .MAU(MAU), .N_PE(4), .BFN(BFN), .MAT(MAT),
-             .BM(BM), .VPE(1), .LBS((N_MAB > 1) ? 1 : 0), .UX(UX), .LM_BASE(LM_BASE), .GRF_BASE(GRF_BASE),
-             .POS_N(POS_N), .POS_C(POS_C), .POS_B(POS_B), .POS_M(POS_M), .POS_P(0)) u_mab (
+    mn_mab #(.LM_AW(LM_AW), .GRF_AW(GRF_AW), .FPALU(FPALU), .MAU(MAU), .N_PE(4), .BFN(BFN), .MAT(MATU ? 1 : 0),
+             .BM(BM), .VPE(1), .LBS((N_MAB > 1) ? 1 : 0), .UX(UX), .VMAT(VMAT), .LM_BASE(LM_BASE),
+             .GRF_BASE(GRF_BASE), .POS_N(POS_N), .POS_C(POS_C), .POS_B(POS_B), .POS_M(POS_M), .POS_P(0)) u_mab (
         .clk(clk), .rst(rst),
+        .mx_used(mx_used), .mx_we(mx_we), .mx_wa(mx_wa), .mx_wd(sd_rsp_rdata), .mx_re(mx_re), .mx_ra(mx_ra),
+        .mx_q(mx_q),
         .start((v == V_GO) & m_ready), .ready(m_ready), .jw(jw), .vm(vm), .chk_only(gpass),
         .nochk(nochk), .cx_use(cx_use),
         .done(m_done), .st(m_st), .st_field(m_field),
@@ -197,6 +217,15 @@ module mn_vpe #(
     // a word that could find an LM access out of range on some MAB after MAB 0 wrote
     wire        gchk_n  = (N_MAB > 1) && (LM_AW < 11) && cx_use[4];
     reg         h_busy;  // the host engine is answering a read
+    // VMAT: what of the matrix context the word uses (from the word: ll, mw, the ALU isela): $mreadf read (an ALU
+    // input x $mreadf, code 14; an imm word's payload can look like it: a load too many, harmless), the matrix
+    // written (?mwrite), $mreadf updated (a forwarding step)
+    wire        x_mfrd  = jw[424] & (jw[425-155 -: 4] == 4'd14);
+    wire        x_mw    = jw[424] & jw[425-121];
+    wire        x_fwd   = (jw[425:424] == 2'b01);
+    reg         x_go, x_gsv, x_gmf, x_gmx;   // start the swap engine: save, with $mreadf, with the matrix
+    reg         x_pend;                       // V_XL / V_XS: the engine starts when the unit is idle
+    wire        x_fin;
     assign ready    = (v == V_IDLE) & m_ready & c_idle & ~h_busy;
     assign done     = d_q;
     assign st       = st_q;
@@ -220,9 +249,15 @@ module mn_vpe #(
             tmab_q <= 4'd0;
             c_go   <= 1'b0;
             c_save <= 1'b0;
+            x_go   <= 1'b0;
+            x_gsv  <= 1'b0;
+            x_gmf  <= 1'b0;
+            x_gmx  <= 1'b0;
+            x_pend <= 1'b0;
         end else begin
             d_q  <= 1'b0;
             c_go <= 1'b0;
+            x_go <= 1'b0;
             case (v)
                 V_IDLE: if (start && ready) begin
                     cx_q   <= cx_sel;
@@ -235,7 +270,44 @@ module mn_vpe #(
                     c_save <= 1'b0;
                     v      <= V_LD;
                 end
-                V_LD: if (c_fin) v <= V_GO;
+                V_LD: if (c_fin) begin
+                    // VMAT: the matrix (and $mreadf if read) of MAB vm, once a ?mwrite has run (not for the
+                    // check-only passes of all MABs: they read no matrix)
+                    if (VX && mx_used && !gpass) begin
+                        x_gsv  <= 1'b0;
+                        x_gmx  <= 1'b1;
+                        x_gmf  <= x_mfrd;
+                        x_pend <= 1'b1;
+                        v      <= V_XL;
+                    end else begin
+                        v <= V_GO;
+                    end
+                end
+                V_XL: begin
+                    if (x_pend && m_ready) begin
+                        x_go   <= 1'b1;
+                        x_pend <= 1'b0;
+                    end
+                    if (x_fin) v <= V_GO;
+                end
+                V_XS: begin
+                    if (x_pend && m_ready) begin
+                        x_go   <= 1'b1;
+                        x_pend <= 1'b0;
+                    end
+                    if (x_fin) begin
+                        if (vm == LAST) begin
+                            d_q  <= 1'b1;
+                            st_q <= 2'd0;
+                            v    <= V_IDLE;
+                        end else begin
+                            vm     <= vm + 4'd1;
+                            c_go   <= 1'b1;
+                            c_save <= 1'b0;
+                            v      <= V_LD;
+                        end
+                    end
+                end
                 V_GO: if (m_ready) v <= V_RUN;
                 V_RUN: if (m_done) begin
                     if (m_st != 2'd0) begin
@@ -263,7 +335,14 @@ module mn_vpe #(
                     end
                 end
                 V_SV: if (c_fin) begin
-                    if (vm == LAST) begin
+                    if (VX && (x_mw || (mx_used && x_fwd))) begin
+                        // VMAT: save the matrix (written by ?mwrite) and $mreadf (updated by the step)
+                        x_gsv  <= 1'b1;
+                        x_gmx  <= x_mw;
+                        x_gmf  <= mx_used & x_fwd;
+                        x_pend <= 1'b1;
+                        v      <= V_XS;
+                    end else if (vm == LAST) begin
                         d_q  <= 1'b1;
                         st_q <= 2'd0;
                         v    <= V_IDLE;
@@ -326,15 +405,91 @@ module mn_vpe #(
     assign hp_rsp_valid = h_r0 | (h_busy & sd_rsp_valid);
     assign hp_rsp_rdata = h_r0 ? 64'h000000000000ffff : sd_rsp_rdata;
 
+    // ------------------------------------------------------------------ the matrix swap engine (VMAT)
+    // moves the long words first .. last of MAB vm (0 / 128 .. 127 / 159: the matrix and / or $mreadf) between
+    // MAT_BASE | {vm, i} and the unit's swap port. Load: the SDRAM reads go out as the bus takes them, each answer
+    // is written into the unit in its clock (iterator xb). Save: the unit's read data (mx_q, a clock after mx_re,
+    // held until the next read) is written to the SDRAM; the next read goes out when that write is taken.
+    wire        x_on = VX & ((v == V_XL) | (v == V_XS));    // the bus is the engine's
+    wire        xb_ready = x_on & sd_req_ready;
+    wire        xb_rsp   = x_on & sd_rsp_valid;
+    wire        xb_valid;
+    wire [19:0] xb_addr;
+    generate
+        if (VX) begin : g_xsw
+            reg        x_run, x_sv, xa_end, x_wv, x_fq;
+            reg  [7:0] xa, xb, x_last;
+            wire       x_lreq = x_run & ~x_sv & ~xa_end;                        // load: the read of xa
+            wire       x_lrsp = x_run & ~x_sv & xb_rsp;                         // its answer, word xb
+            wire       x_srd  = x_run & x_sv & ~xa_end & (~x_wv | xb_ready);    // save: the unit read of xa
+            assign xb_valid = x_sv ? (x_run & x_wv) : x_lreq;
+            assign xb_addr  = MAT_BASE | {8'd0, vm, x_sv ? xb : xa};
+            assign mx_we    = x_lrsp;
+            assign mx_wa    = xb;
+            assign mx_re    = x_srd;
+            assign mx_ra    = xa;
+            assign x_fin    = x_fq;
+            always @(posedge clk) begin
+                if (rst) begin
+                    x_run  <= 1'b0;
+                    x_sv   <= 1'b0;
+                    xa_end <= 1'b1;
+                    x_wv   <= 1'b0;
+                    x_fq   <= 1'b0;
+                    xa     <= 8'd0;
+                    xb     <= 8'd0;
+                    x_last <= 8'd0;
+                end else begin
+                    x_fq <= 1'b0;
+                    if (x_go) begin
+                        x_run  <= 1'b1;
+                        x_sv   <= x_gsv;
+                        xa     <= x_gmx ? 8'd0 : 8'd128;
+                        xb     <= x_gmx ? 8'd0 : 8'd128;
+                        x_last <= x_gmf ? 8'd159 : 8'd127;
+                        xa_end <= 1'b0;
+                        x_wv   <= 1'b0;
+                    end else if (x_run) begin
+                        if ((x_lreq & xb_ready) | x_srd) begin
+                            xa <= xa + 8'd1;
+                            if (xa == x_last) xa_end <= 1'b1;
+                        end
+                        if (x_sv) x_wv <= x_srd | (x_wv & ~xb_ready);
+                        if (x_lrsp | (x_sv & x_wv & xb_ready)) begin
+                            xb <= xb + 8'd1;
+                            if (xb == x_last) begin
+                                x_run <= 1'b0;
+                                x_fq  <= 1'b1;
+                            end
+                        end
+                    end
+                end
+            end
+        end else begin : g_noxsw
+            assign xb_valid = 1'b0;
+            assign xb_addr  = 20'd0;
+            assign mx_we    = 1'b0;
+            assign mx_wa    = 8'd0;
+            assign mx_re    = 1'b0;
+            assign mx_ra    = 8'd0;
+            assign x_fin    = 1'b0;
+            /* verilator lint_off UNUSEDSIGNAL */
+            // VMAT = 0: no swap (the unit, if any, keeps the matrix of its one MAB)
+            wire unused_x = ^{xb_ready, xb_rsp, mx_used, mx_q, x_go, x_gsv, x_gmf, x_gmx, x_mfrd, x_mw, x_fwd};
+            /* verilator lint_on UNUSEDSIGNAL */
+        end
+    endgenerate
+
     // ------------------------------------------------------------------ the SDRAM bus: one user at a time
-    // the store during a MAB pass, the context engine around it, the host engine between RUNs
+    // the store during a MAB pass, the context engine around it, the matrix swap engine (VMAT) after the
+    // context load / save, the host engine between RUNs
     wire ph_st = (v == V_RUN);
     wire ph_cx = ~c_idle;
-    assign sd_req_valid = ph_st ? vs_valid : ph_cx ? cb_valid : hb_valid;
-    assign sd_req_we    = ph_st ? vs_we : ph_cx ? cb_we : hp_req_we;
-    assign sd_req_addr  = ph_st ? vs_addr : ph_cx ? cb_addr : {3'd0, h_sa};
-    assign sd_req_wdata = ph_st ? vs_wdata : ph_cx ? cb_wdata : h_wd;
-    assign sd_req_wmask = ph_st ? vs_wmask : ph_cx ? cb_wmask : h_wm;
+    assign sd_req_valid = ph_st ? vs_valid : ph_cx ? cb_valid : x_on ? xb_valid : hb_valid;
+    assign sd_req_we    = ph_st ? vs_we : ph_cx ? cb_we : x_on ? x_gsv : hp_req_we;
+    assign sd_req_addr  = ph_st ? vs_addr : ph_cx ? cb_addr : x_on ? {3'd0, xb_addr} : {3'd0, h_sa};
+    assign sd_req_wdata = ph_st ? vs_wdata : ph_cx ? cb_wdata : x_on ? mx_q : h_wd;
+    assign sd_req_wmask = ph_st ? vs_wmask : ph_cx ? cb_wmask : x_on ? 8'hff : h_wm;
     assign vs_ready = ph_st & sd_req_ready;
     assign cb_ready = ph_cx & sd_req_ready;
     assign hb_ready = ph_h & sd_req_ready;
@@ -350,21 +505,22 @@ module mn_vpe #(
     always @(posedge clk) begin
         if (!rst) begin
             if (v == V_IDLE && start && ready) n_words <= n_words + 1;
-            if (v == V_LD) n_ld <= n_ld + 1;
+            if (v == V_LD || v == V_XL) n_ld <= n_ld + 1;   // (VMAT: the matrix swap counts with the context)
             if (v == V_GO) n_go <= n_go + 1;
             if (v == V_RUN) n_run <= n_run + 1;
-            if (v == V_SV) n_sv <= n_sv + 1;
+            if (v == V_SV || v == V_XS) n_sv <= n_sv + 1;
             if (gpass && v != V_IDLE) n_gpass <= n_gpass + 1;
             if (sd_req_valid && sd_req_ready) n_sd <= n_sd + 1;
         end
     end
     initial begin
         if (N_MAB < 1 || N_MAB > 16) $display("mn_vpe: ERROR N_MAB must be 1 .. 16");
-        if (MAT != 0 && N_MAB > 1) $display("mn_vpe: ERROR the matrix register needs N_MAB = 1");
+        if (MAT != 0 && VMAT == 0 && N_MAB > 1) $display("mn_vpe: ERROR the matrix register needs N_MAB = 1 (or VMAT)");
+        if (VMAT != 0 && MAU == 0) $display("mn_vpe: ERROR VMAT needs MAU = 1 ($mauf of the matrix MAU)");
         if (LM_AW > 11) $display("mn_vpe: ERROR LM_AW must be 11 or less (2048 long words)");
     end
     always @(posedge clk) begin
-        if (!rst && sd_rsp_valid && !(ph_st || ph_cx || h_busy))
+        if (!rst && sd_rsp_valid && !(ph_st || ph_cx || h_busy || x_on))
             $display("mn_vpe: ERROR an SDRAM answer outside a read (v %0d)", v);
         if (!rst && vs_valid && !ph_st)
             $display("mn_vpe: ERROR a store request outside a MAB pass");
