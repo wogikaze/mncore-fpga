@@ -196,6 +196,10 @@ HW_NOT_COUNTED = [
     ("mncore/fpga/top_m3/logs/hw_m3h_quick.tsv",
      {"en": "WP44: hwrun.py --quick (15 programs of the M2 set); the same rows as hw_m3h_m2_all.tsv",
       "ja": "WP44: hwrun.py --quick（M2 の本の 15 本）。hw_m3h_m2_all.tsv と同じ行"}),
+    ("mncore/fpga/top_m3/logs/hw_m3h_m2_cold.tsv",
+     {"en": "WP44: the M2 set again without the plan caches (the time of a first run); the same rows as "
+            "hw_m3h_m2_all.tsv",
+      "ja": "WP44: M2 の本を計画のキャッシュなしでもう一度（最初の回の時間）。hw_m3h_m2_all.tsv と同じ行"}),
     ("mncore/fpga/top_m3/logs/hw_m3h_fullread25.tsv",
      {"en": "WP44: hwrun.py --full-read on 25 programs (every d get read); the same rows as hw_m3h_m2_all.tsv",
       "ja": "WP44: 25 本を hwrun.py --full-read で（d get をすべて読む）。hw_m3h_m2_all.tsv と同じ行"}),
@@ -850,7 +854,7 @@ def render_hw(model, lang) -> list:
             "- `mnrun set` の RTL は全ユニット入りの `results_m2.tsv`。違う本は E_UNSUPPORTED で止まる本で、組のどのメンバーも"
             "持たないユニットの組み合わせか、手前のどの境目でも隠れた状態（`$aluf` など）が生きている（6.2 節の計画の理由）。"
             f"計画（`mnplan.py`）の予想どおりの本は {sum(1 for h in hws if h['cfg'].get('planned') and h['cfg']['name'] == 'mnrun set' for r in h['rows'] if r['planned'])} 本。",
-            f"- M3 の行は `{m3t}`（{n(m3n)} 本）から作る。M3 の実機をもう一度回したら（WP44 など）、`conformance.py` の `HW` の "
+            f"- M3 の行は `{m3t}`（{n(m3n)} 本）から作る。M3 の実機をもう一度回したら、`conformance.py` の `HW` の "
             "M3 の `table` をその表にするか、この表を置き換えて、もう一度実行する（`--hw M3=<表>` は書き換えずに試すとき）。",
         ]
     else:
@@ -863,7 +867,7 @@ def render_hw(model, lang) -> list:
             "E_UNSUPPORTED, at a unit combination that no member of the set has or where hidden state (`$aluf`, ...) "
             "is live at every earlier switch point (the plan reasons in section 6.2). As planned by `mnplan.py`: "
             f"{sum(1 for h in hws if h['cfg']['name'] == 'mnrun set' for r in h['rows'] if r['planned'])} programs.",
-            f"- The M3 row comes from `{m3t}` ({n(m3n)} programs). After a new M3 board run (WP44, ...), point the "
+            f"- The M3 row comes from `{m3t}` ({n(m3n)} programs). After a new M3 board run, point the "
             "`table` of the M3 entry of `HW` in `conformance.py` at the new table (or replace this file) and run the "
             "script again; `--hw M3=<table>` tries a table without changing the script.",
         ]
