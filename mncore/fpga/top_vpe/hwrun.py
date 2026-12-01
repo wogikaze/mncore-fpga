@@ -192,6 +192,12 @@ def main(argv=None) -> int:
              2 if inf.space_depth.get(mnhost.SPACES["L1BM"], 0) > 0 else 0)
     fpalu, mau, bfn, replica = (inf.flags >> 2) & 3, (inf.flags >> 4) & 1, (inf.flags >> 5) & 1, (inf.flags >> 7) & 1
     regress.configure_vpe(n_mab, lm_aw, units)
+    # WP47: the WP45 memories (INFO: L1BM 2,048 / L2BM 32,768) choose the probe and the cache (run.py
+    # configure_unit_depths; the workers do the same from cfg["depth"], hwcheck.configure)
+    mem = hwcheck.unit_defines(inf.space_depth.get(mnhost.SPACES["L1BM"], 0),
+                               inf.space_depth.get(mnhost.SPACES["L2BM"], 0))
+    if mem:
+        regress.configure_unit_depths(mem)
     tag = rtl_tag(units, fpalu, mau, bfn, replica)
     exp = rtl_expectation(tag)
     if a.quick:

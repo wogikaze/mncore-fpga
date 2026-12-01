@@ -3,16 +3,17 @@
 
 usage: python mncore/fpga/top_m4/hwrun.py [--list FILE | PROGRAM ...] [--only TEXT] [--quick] [--baud 2000000]
            [--port COMx] [-o results.tsv] [--log FILE] [--no-lock-check] [--window N] [--full-read] [-j N]
-           [--rtl-tag TAG] [--build DIR] [--defines TB_L2SD=1,TB_L1AW=11] [--times]
+           [--rtl-tag TAG] [--build DIR] [--times]
 
 mncore/fpga/top_vpe/hwrun.py (WP34, WP44) for M4: the configuration comes from INFO (topology 1/1/1/N_MAB/4, the
 LM depth, the units), the programs are the runs of the regression configuration of M4 (`python
 mncore/sim/regress/run.py --vpe 16 --define TB_UX=3 ...`: the official run with the 64-PE probe and the zero-rule
-Rust run in build/<configuration>/), and "as rtl" compares with that RTL table. --rtl-tag sets the table's tag
-(default `_TB_UX3`, the M3 configuration that M4 is before WP45 / WP46) and --build the build directory of the
-configuration (default the one configure_vpe() makes from INFO). --defines gives the configuration's memory defines
-(WP45: TB_L1AW / TB_L2SD / TB_L2AW, run.py configure_unit_depths: the L1BM / L2BM probe and the cache directory,
-e.g. build/vpe16_lm11_l1aw11_l2aw15). The board must be locked first (contract 06
+Rust run in build/<configuration>/), and "as rtl" compares with that RTL table. The WP45 memories in INFO (L1BM
+2,048, L2BM 32,768) choose the probe and the cache directory (top_vpe/hwrun.py and hwcheck.py call run.py's
+configure_unit_depths: build/vpe16_lm11_l1aw11_l2aw15, or vpe1_lm11_l1aw11_l2aw15 for the N_MAB = 1 M4).
+--rtl-tag sets the RTL table's tag (default "": simexec.COMMITTED gives the table of the configuration with all the
+units, results_m4l2.tsv for the WP45 memories) and --build the build directory of the configuration (default the one
+made from INFO). The board must be locked first (contract 06
 section 9): mncore/.board.lock of the main checkout (or $NANO20K_BOARD_LOCK).
 
 The time of each program is split (WP47) into: reset (RESET and its wait), imem (WR_IMEM batches: the
@@ -40,7 +41,7 @@ regress = hv.regress
 hv.DESIGN_ID = 0x08            # mn_top_m4
 hv.__doc__ = __doc__
 _vpe_tag = hv.rtl_tag
-RTL_TAG = ["_TB_UX3"]
+RTL_TAG = [""]
 BUILD = [None]
 
 
@@ -50,19 +51,18 @@ def rtl_tag(units: int, fpalu: int, mau: int, bfn: int, replica: int) -> str:
 
 
 hv.rtl_tag = rtl_tag
-_configure_vpe = regress.configure_vpe
-MEM_DEFINES: list = []          # --defines: the regression's TB_L1AW / TB_L2SD / TB_L2AW of the configuration (WP45)
+_configure_unit_depths = getattr(regress, "configure_unit_depths", None)
 
 
-def configure_vpe(*args, **kw):
-    _configure_vpe(*args, **kw)
-    if MEM_DEFINES and hasattr(regress, "configure_unit_depths"):
-        regress.configure_unit_depths(MEM_DEFINES)      # WP45: the L1BM / L2BM probe and the cache directory
+def configure_unit_depths(defines):
+    """run.py's (WP45), then --build (the directory of another configuration) when it is given."""
+    if _configure_unit_depths:
+        _configure_unit_depths(defines)
     if BUILD[0]:
         regress.BUILD = Path(BUILD[0]).resolve()
 
 
-regress.configure_vpe = configure_vpe
+regress.configure_unit_depths = configure_unit_depths
 
 # ------------------------------------------------------------------ the time breakdown (WP47)
 TIMES: dict = defaultdict(float)
@@ -135,10 +135,6 @@ def main(argv=None) -> int:
             i = argv.index(opt)
             ref[0] = argv[i + 1]
             del argv[i:i + 2]
-    if "--defines" in argv:
-        i = argv.index("--defines")
-        MEM_DEFINES[:] = [d for d in argv[i + 1].split(",") if d]
-        del argv[i:i + 2]
     if "--times" in argv:
         argv.remove("--times")
         SHOW[0] = True

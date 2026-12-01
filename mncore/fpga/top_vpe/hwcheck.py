@@ -31,10 +31,21 @@ _CONFIGURED = [None]
 def configure(cfg: dict) -> None:
     """cfg: n_mab, lm_aw, units (run.py configure_vpe), topo, depth (mnhost.space_depths of the device),
     max_n (HASH_MEM long words per command), replica, tag (the RTL table's tag, also the cache's)."""
-    key = (cfg["n_mab"], cfg["lm_aw"], cfg["units"])
+    dep = cfg.get("depth", {})
+    mem = tuple(unit_defines(dep.get("L1BM", 0), dep.get("L2BM", 0)))
+    key = (cfg["n_mab"], cfg["lm_aw"], cfg["units"], mem)
     if _CONFIGURED[0] != key:
-        regress.configure_vpe(*key)
+        regress.configure_vpe(*key[:3])
+        # WP47: the WP45 memories (L1BM 2,048 / L2BM 32,768 in INFO) choose the probe and the cache directory
+        if mem:
+            regress.configure_unit_depths(list(mem))
         _CONFIGURED[0] = key
+
+
+def unit_defines(l1bm: int, l2bm: int) -> list:
+    """run.py's defines of the device's L1BM / L2BM depths (WP45's unit_depth_defines; [] for M3's)."""
+    f = getattr(regress, "unit_depth_defines", None)
+    return f(l1bm, l2bm) if f else []
 
 
 def job_dir(path: str) -> Path:
