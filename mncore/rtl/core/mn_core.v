@@ -151,6 +151,8 @@ module mn_core #(
     parameter L2SD    = 0,           // M2 (WP45): 1 the L2BM in the SDRAM at L2_BASE (mn_l2bm SD = 1; use L2_AW = 15,
                                      //    the chip's 32,768 long words, and VPE = 1: SDCLR clears the VPE region)
     parameter [19:0] L2_BASE   = 20'hB0000,   // L2SD: the L2BM region of the SDRAM (long words, aligned to 2**15)
+    parameter L1BS    = 0,           // VPE with M2 (WP45): 1 the L1BM unit's source buffer, $lbf and $lbi in BSRAM also with
+                                     //    one MAB (mn_l1bm BS = 1 and RRN 1, or 3 with UX >= 3; mn_vpe LBS), as with 16
     /* verilator lint_on UNUSEDPARAM */
     parameter [15:0] PE_LOC = 16'h0  // location of the PE (n0c0b0m0p0), or of PE 0 of the MAB
 ) (
@@ -204,6 +206,8 @@ module mn_core #(
     localparam MU = (M2 != 0) && (N_PE > 1);   // the L1BM / L2BM / MV units
     localparam VP = (VPE != 0) && (N_PE > 1);  // the virtual PEs (WP34)
     localparam NM = VP ? N_MAB : 1;            // MABs
+    // the L1BM unit's buffers in BSRAM (mn_l1bm BS = 1): more than one MAB, or one with L1BS (WP45)
+    localparam L1B1 = (NM > 1) || (VP && (L1BS != 0));
     // UX = 3 (WP39): the L1BM / L2BM reductions of the virtual PEs on mn_ux (mn_l1bm / mn_l2bm RRN = 3 <->
     // mn_vpe rx_*; the L2BM's after the PEs, in S_L2P, the L1BM's in its commit: never at the same time)
     wire         rx_start, rx_busy, rx_done;
@@ -503,7 +507,7 @@ module mn_core #(
                      .VMAT(VMAT), .MAT_BASE(MAT_BASE),
                      .POS_N({30'd0, PE_LOC[11:10]}), .POS_C({31'd0, PE_LOC[9]}), .POS_B({29'd0, PE_LOC[8:6]}),
                      .POS_M({28'd0, PE_LOC[5:2]}), .GRF_BASE(GRF_BASE), .CTX_BASE(CTX_BASE),
-                     .LM_BASE(LM_BASE), .CXALL(VPE_CXALL)) u_vpe (
+                     .LM_BASE(LM_BASE), .CXALL(VPE_CXALL), .L1BS(L1BS)) u_vpe (
                 .clk(clk), .rst(rst),
                 .start(pe_start), .ready(pe_ready), .jw(jw), .done(pe_done), .st(pe_st), .st_field(pe_field),
                 .trap_wr(trap_wr), .trap_mem(trap_mem), .trap_cycle(trap_cycle), .trap_addr(trap_addr),
@@ -650,10 +654,10 @@ module mn_core #(
             assign rx_start = l1_rx_start | l2_rx_start;
             assign rx_job   = l2_rx_start ? l2_rx_job : {5'd0, l1_rx_job};
             assign rx_val   = l1_rx_val | l2_rx_val;      // each is 0 while its unit is not reducing
-            localparam integer L1RRN0 = ((NM > 1) && (L1_RRN == 2)) ? 1 : L1_RRN;
+            localparam integer L1RRN0 = (L1B1 && (L1_RRN == 2)) ? 1 : L1_RRN;
             localparam integer L1RRN  = (VP && (UX >= 3) && (L1RRN0 == 1)) ? 3 : L1RRN0;
             mn_l1bm #(.N_MAB(NM), .AW(L1_AW), .RRN(L1RRN), .CLEAR(1), .REPLICA(REPLICA),
-                      .BS((NM > 1) ? 1 : 0)) u_l1 (
+                      .BS(L1B1 ? 1 : 0)) u_l1 (
                 .clk(clk), .rst(rst),
                 .ll(d_ll), .l1bm_bmode(d_bmode), .l1bm_lwrite(d_lwrite), .l1bm_rmode(d_rmode), .l1bm_me(d_me),
                 .l1bm_ladr(d_ladr), .l1bm_dmode(d_dmode), .l1bm_ext(d_ext), .l1bm_round_out(d_rout),

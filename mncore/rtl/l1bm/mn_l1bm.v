@@ -147,6 +147,10 @@ module mn_l1bm #(
     localparam integer SAW = (N_MAB > 1) ? $clog2(N_MAB) + 4 : 4;   // {m, p, c}
     localparam integer LBW = (N_MAB > 1) ? 6 : 2;                   // $lbi positions kept
     localparam integer LAW = LBW + 2;                               // {c, position}
+    // BS = 1: the BSRAM versions of the buffers have at least 256 entries (the addresses zero-extended), so that yosys
+    // maps them to BSRAM also with one MAB (16 entries go to LUT RAM; WP45, mn_core L1BS); the same with 16 MABs
+    localparam integer SAWB = (SAW < 8) ? 8 : SAW;
+    localparam integer LAWB = (LAW < 8) ? 8 : LAW;
     localparam integer MQI = (N_MAB - 1) / 4;
     localparam integer NMI = N_MAB;
     localparam integer N4I = 4 * N_MAB;
@@ -283,8 +287,8 @@ module mn_l1bm #(
     generate
         if (BSB) begin : g_srcb
             // BSRAM: sb_rdata is that of sb_raddr of the clock before
-            mn_ram_1r1w #(.W(128), .AW(SAW), .NWE(1), .OREG(0)) u_src (
-                .clk(clk), .we(sb_we), .waddr(sb_waddr), .wdata(src_data), .re(1'b1), .raddr(sb_raddr),
+            mn_ram_1r1w #(.W(128), .AW(SAWB), .NWE(1), .OREG(0)) u_src (
+                .clk(clk), .we(sb_we), .waddr(sxb(sb_waddr)), .wdata(src_data), .re(1'b1), .raddr(sxb(sb_raddr)),
                 .rdata(sb_rdata));
         end else begin : g_srcl
             mn_ram_lut #(.W(128), .AW(SAW), .NR(1)) u_src (
@@ -301,6 +305,19 @@ module mn_l1bm #(
             sidx = t[SAW-1:0];
         end
     endfunction
+    // the zero-extended addresses of the BSRAM versions (BS = 1)
+    function [SAWB-1:0] sxb(input [SAW-1:0] a);
+        begin
+            sxb = {SAWB{1'b0}};
+            sxb[SAW-1:0] = a;
+        end
+    endfunction
+    function [LAWB-1:0] lxb(input [LAW-1:0] a);
+        begin
+            lxb = {LAWB{1'b0}};
+            lxb[LAW-1:0] = a;
+        end
+    endfunction
     /* verilator lint_on UNUSEDSIGNAL */
 
     // ------------------------------------------------------------------ $lbf
@@ -310,9 +327,9 @@ module mn_l1bm #(
     generate
         if (BSB) begin : g_lbfb
             // BSRAM: lbf_rdata is that of the address of the clock before
-            mn_ram_1r1w #(.W(128), .AW(SAW), .NWE(1), .OREG(0)) u_lbf (
-                .clk(clk), .we(lbf_ok), .waddr(sidx(lbf_wmab, lbf_wpe, lbf_wcycle)), .wdata(lbf_wdata),
-                .re(1'b1), .raddr(sidx(lbf_rmab, lbf_rpe, lbf_rcycle)), .rdata(lbf_rdata));
+            mn_ram_1r1w #(.W(128), .AW(SAWB), .NWE(1), .OREG(0)) u_lbf (
+                .clk(clk), .we(lbf_ok), .waddr(sxb(sidx(lbf_wmab, lbf_wpe, lbf_wcycle))), .wdata(lbf_wdata),
+                .re(1'b1), .raddr(sxb(sidx(lbf_rmab, lbf_rpe, lbf_rcycle))), .rdata(lbf_rdata));
         end else begin : g_lbfl
             mn_ram_lut #(.W(128), .AW(SAW), .NR(1)) u_lbf (
                 .clk(clk), .we(lbf_ok), .waddr(sidx(lbf_wmab, lbf_wpe, lbf_wcycle)), .wdata(lbf_wdata),
@@ -329,11 +346,11 @@ module mn_l1bm #(
     generate
         if (BSB) begin : g_lbib
             // BSRAM: read with the result request, the value a clock later (R_LBI)
-            mn_ram_1r1w #(.W(64), .AW(LAW), .NWE(1), .OREG(0)) u_lbi0 (
-                .clk(clk), .we(li_we0), .waddr(li_waddr), .wdata(li_wdata), .re(1'b1), .raddr(li_raddr),
+            mn_ram_1r1w #(.W(64), .AW(LAWB), .NWE(1), .OREG(0)) u_lbi0 (
+                .clk(clk), .we(li_we0), .waddr(lxb(li_waddr)), .wdata(li_wdata), .re(1'b1), .raddr(lxb(li_raddr)),
                 .rdata(li_rd0));
-            mn_ram_1r1w #(.W(64), .AW(LAW), .NWE(1), .OREG(0)) u_lbi1 (
-                .clk(clk), .we(li_we1), .waddr(li_waddr), .wdata(li_wdata), .re(1'b1), .raddr(li_raddr),
+            mn_ram_1r1w #(.W(64), .AW(LAWB), .NWE(1), .OREG(0)) u_lbi1 (
+                .clk(clk), .we(li_we1), .waddr(lxb(li_waddr)), .wdata(li_wdata), .re(1'b1), .raddr(lxb(li_raddr)),
                 .rdata(li_rd1));
         end else begin : g_lbil
             mn_ram_lut #(.W(64), .AW(LAW), .NR(1)) u_lbi0 (

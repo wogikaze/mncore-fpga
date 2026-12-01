@@ -4,9 +4,10 @@
 usage: python mncore/sim/tb/m4l2/synth_m4l2.py [--param K=V ...] [--base]
 
 mncore/fpga/top_m3 (mn_top_m3: brd_host_if HASH 1 + mn_core M3 + sdr_bus64) with the L2BM in the SDRAM (mn_core
-L2SD = 1, L2_AW = 15) and the L1BM of 2,048 long words (L1_AW = 11). mn_top_m3 has no L2SD parameter, so this
-script writes a copy of it with one (build/mn_top_m3_l2sd.v: the mn_core instance gets .L2SD(L2SD)) and builds
-that; WP47's board top (mncore/fpga/top_m4) passes the parameters itself. --base: M3 as it is (L2SD 0, L1_AW 10,
+L2SD = 1, L2_AW = 15) and the L1BM of 2,048 long words (L1_AW = 11). mn_top_m3 has no L2SD / L1BS parameters, so
+this script writes a copy of it with them (build/mn_top_m3_l2sd.v: the mn_core instance gets .L2SD(L2SD),
+.L1BS(L1BS); L1BS is 0 unless --param L1BS=1, e.g. with --param N_MAB=1: one MAB with the L1BM buffers in BSRAM) and
+builds that; WP47's board top (mncore/fpga/top_m4) passes the parameters itself. --base: M3 as it is (L2SD 0, L1_AW 10,
 L2_AW 11) with the same script, for the difference. Prints the cells (LUT, ALU, FF, SSRAM = RAM16SDP4, BSRAM, DSP)
 and LUT_eq = LUT + ALU + 8 * SSRAM; the log is build/yosys_<tag>.log.
 """
@@ -33,16 +34,20 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--param", action="append", default=[], help=f"{TOP} parameter K=V")
     ap.add_argument("--base", action="store_true", help="M3 as it is (L2SD 0, L1_AW 10, L2_AW 11)")
+    ap.add_argument("--hier", action="store_true",
+                    help="synth_gowin -noflatten: also the cells of the memory units' modules (attribution; the totals "
+                         "are larger than a flat build's)")
     a = ap.parse_args(argv)
     build = HERE / "build"
     build.mkdir(exist_ok=True)
     src = (M3 / "mn_top_m3.v").read_text(encoding="utf-8")
     top = src.replace("    parameter HASH          = 1,",
                       "    parameter L2SD          = 0,            // WP45 (this copy only): the L2BM in the SDRAM\n"
+                      "    parameter L1BS          = 0,            // WP45 (this copy only): the L1BM buffers in BSRAM\n"
                       "    parameter HASH          = 1,", 1)
-    top = top.replace(".UX(UX), .PE_LOC(16'h0000)", ".UX(UX), .L2SD(L2SD), .PE_LOC(16'h0000)", 1)
-    if top.count("L2SD") != 3:
-        raise SystemExit("mn_top_m3.v changed: cannot add the L2SD parameter")
+    top = top.replace(".UX(UX), .PE_LOC(16'h0000)", ".UX(UX), .L2SD(L2SD), .L1BS(L1BS), .PE_LOC(16'h0000)", 1)
+    if top.count("L2SD") != 3 or top.count("L1BS") != 3:
+        raise SystemExit("mn_top_m3.v changed: cannot add the L2SD / L1BS parameters")
     topf = build / "mn_top_m3_l2sd.v"
     topf.write_text(top, encoding="utf-8", newline="\n")
     files, inc = [], []
@@ -58,18 +63,30 @@ def main(argv=None) -> int:
            "REPLICA": "0", "UX": "3", "HASH": "1"}
     prm.update({"L2SD": "0", "L1_AW": "10", "L2_AW": "11"} if a.base else {"L2SD": "1", "L1_AW": "11", "L2_AW": "15"})
     prm.update(dict(kv.split("=", 1) for kv in a.param))
-    tag = "_".join(f"{k}{v}" for k, v in sorted(prm.items()))
+    tag = "_".join(f"{k}{v}" for k, v in sorted(prm.items())) + ("_hier" if a.hier else "")
     incs = " ".join(f"-I{x}" for x in inc)
     reads = " ".join(f"read_verilog {incs} {f};" for f in files)
     chp = "".join(f" chparam -set {k} {v} {TOP};" for k, v in prm.items())
     log = build / f"yosys_{tag}.log"
-    print(f"== yosys {TOP} {prm} -nowidelut", flush=True)
+    opts = "-nowidelut" + (" -noflatten" if a.hier else "")
+    print(f"== yosys {TOP} {prm} {opts}", flush=True)
     t0 = time.time()
     m2build.TOP = TOP
-    rc, out = m2build.run(["yosys", "-p", f"{reads}{chp} synth_gowin -family gw2a -top {TOP} -nowidelut; stat"], log)
+    rc, out = m2build.run(["yosys", "-p", f"{reads}{chp} synth_gowin -family gw2a -top {TOP} {opts}; stat"], log)
     if rc:
         print(out[-3000:])
         return 1
+    if a.hier:
+        sys.path.insert(0, str(ROOT / "mncore" / "sim" / "tb" / "core"))
+        from synth_stat import KINDS, parse_stat  # noqa: E402  (WP20's parser)
+        mods = parse_stat(out[out.rfind("Printing statistics"):])
+        cols = [k for k, _ in KINDS]
+        print("module".ljust(60) + "".join(c.rjust(7) for c in cols) + "  LUT_eq")
+        for name, cnt in mods.items():
+            if name == "__hier__" or not re.search(r"l2bm|l1bm|mn_mv|vpe_arb", name) or not any(cnt.values()):
+                continue
+            eq = cnt.get("LUT", 0) + cnt.get("ALU", 0) + 8 * cnt.get("SSRAM", 0)
+            print(name[:60].ljust(60) + "".join(str(cnt.get(c, 0)).rjust(7) for c in cols) + f"  {eq:6d}")
     cells = m2build.synth_cells(out)
     print(f"  yosys {time.time() - t0:.0f} s; log {log.relative_to(ROOT).as_posix()}")
     print("yosys: " + ", ".join(f"{k} {v}" for k, v in cells.items()) +

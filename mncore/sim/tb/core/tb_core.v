@@ -115,6 +115,10 @@
 `ifndef TB_L1AW
 `define TB_L1AW 10
 `endif
+// -DTB_L1BS=1 (WP45, with TB_VPE=1 and TB_M2=1): the L1BM unit's buffers in BSRAM also with one MAB (mn_core L1BS)
+`ifndef TB_L1BS
+`define TB_L1BS 0
+`endif
 module tb_core;
     localparam IMEM_AW = 9, LM_AW = `TB_LMAW, GRF_AW = 8, NPE = `TB_NPE;
     localparam VPE = `TB_VPE, NMAB = (`TB_VPE != 0) ? `TB_NMAB : 1;
@@ -160,7 +164,7 @@ module tb_core;
               .M2(`TB_M2), .REPLICA(`TB_REPLICA), .SDCLR(`TB_SDCLR), .DRAM_AW(`TB_DRAM_AW),
               .PDM_AW(`TB_PDM_AW), .VPE(`TB_VPE), .N_MAB(`TB_NMAB), .VPE_CXALL(`TB_CXALL),
               .L2MV(`TB_L2MV), .UX(`TB_UX), .VMAT(`TB_VMAT),
-              .L2SD(`TB_L2SD), .L2_AW(`TB_L2AW), .L1_AW(`TB_L1AW)) dut (
+              .L2SD(`TB_L2SD), .L2_AW(`TB_L2AW), .L1_AW(`TB_L1AW), .L1BS(`TB_L1BS)) dut (
         .clk(clk), .rst(rst),
         .mw_valid(mw_valid), .mw_ready(mw_ready), .mw_err(mw_err), .mw_space(mw_space),
         .mw_loc(mw_loc), .mw_addr(mw_addr), .mw_data(mw_data), .mw_mask(mw_mask),

@@ -205,7 +205,10 @@ module tb_l2bm_env #(
                     .lbf_wdata(lbf_wdata),
                     .b_req_valid(m_valid & sel), .b_req_ready(pb_ready[gb]), .b_req_we(m_we),
                     .b_req_addr(m_addr), .b_req_wdata(m_wdata), .b_req_wmask(8'hff), .b_req_err(pb_err[gb]),
-                    .b_rsp_valid(pb_rvalid[gb]), .b_rsp_rdata(rd));
+                    .b_rsp_valid(pb_rvalid[gb]), .b_rsp_rdata(rd),
+                    // the shared unit's port (RRN = 3, WP39) is not used here
+                    .rx_start(), .rx_job(), .rx_busy(1'b0), .rx_done(1'b0), .rx_res(64'd0), .rx_idx(5'd0),
+                    .rx_val());
             end else begin : g_nope
                 // the other L1Bs: only their port B is used (their L1BM fields stay at the defaults)
                 /* verilator lint_off PINMISSING */
@@ -221,7 +224,10 @@ module tb_l2bm_env #(
                     .lbf_we(1'b0), .lbf_wmab(4'd0), .lbf_wpe(2'd0), .lbf_wcycle(2'd0), .lbf_wdata(128'd0),
                     .b_req_valid(m_valid & sel), .b_req_ready(pb_ready[gb]), .b_req_we(m_we),
                     .b_req_addr(m_addr), .b_req_wdata(m_wdata), .b_req_wmask(8'hff), .b_req_err(pb_err[gb]),
-                    .b_rsp_valid(pb_rvalid[gb]), .b_rsp_rdata(rd));
+                    .b_rsp_valid(pb_rvalid[gb]), .b_rsp_rdata(rd),
+                    // the shared unit's port (RRN = 3, WP39) is not used here
+                    .rx_start(), .rx_job(), .rx_busy(1'b0), .rx_done(1'b0), .rx_res(64'd0), .rx_idx(5'd0),
+                    .rx_val());
                 /* verilator lint_on PINMISSING */
             end
             assign pb_rdata[64*gb +: 64] = rd;
