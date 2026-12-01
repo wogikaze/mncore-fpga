@@ -1,0 +1,5 @@
+design mn_top_m3 {'FPALU': '1', 'MAU': '1', 'BFN': '1', 'M2': '1', 'L2MV': '1', 'N_MAB': '16', 'LM_AW': '11', 'REPLICA': '0', 'UX': '3'} synth_gowin -family gw2a -nowidelut
+yosys: LUT 11287, ALU 1590, MUX2 0, FF 4094, SSRAM 283, BSRAM 46, DSP 1, LUT_eq 15141  (LUT_eq = LUT + ALU + 8 * SSRAM = 15141, 73.0 % of 20736)
+seed 1: Fmax sclk 92.75 MHz, u_core.clk 37.98 MHz -> PASS (core >= 27.0, SDRAM sclk >= 54.0)
+  utilisation: VCC 1/1 (100 %), IOB 33/66 (50 %), LUT4 15419/20736 (74 %), IOLOGICO 1/384 (0 %), ALU 1868/15552 (12 %), GND 1/1 (100 %), DFF 5792/15552 (37 %), RAM16SDP4 283/648 (44 %), BSRAM 46/46 (100 %), MULT18X18 1/48 (2 %), GSR 1/1 (100 %), rPLL 1/2 (50 %), BUFG 1/24 (4 %)
+bitstream: mncore/fpga/top_m3/build/m3_v2/top_m3.fs (seed 1)

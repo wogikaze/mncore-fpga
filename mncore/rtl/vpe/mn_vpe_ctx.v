@@ -80,9 +80,11 @@ module mn_vpe_ctx #(
         end
     endfunction
     // item classes: k < 2 BAR, k = 2 OMR, 3 <= k < 11 T, 11 <= k < 19 $aluf, k >= 19 $mauf
-    function i_lt2(input [4:0] k);
+    /* verilator lint_off UNUSEDSIGNAL */
+    function i_lt2(input [4:0] k);       // (k[0] does not matter)
         i_lt2 = (k[4:1] == 4'd0);
     endfunction
+    /* verilator lint_on UNUSEDSIGNAL */
     function i_eq2(input [4:0] k);
         i_eq2 = (k == 5'd2);
     endfunction
