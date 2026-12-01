@@ -225,7 +225,7 @@ module mn_mab #(
 
     generate
         if (N_PE > 1 && MAT != 0) begin : g_mat
-            mn_mab_mat #(.MAUF(MAU == 0), .VMAT(VMAT), .RUX((UX != 0) && (VMAT != 0))) u_mat (
+            mn_mab_mat #(.MAUF(MAU == 0), .VMAT(VMAT), .RUX(UX != 0)) u_mat (
                 .clk(clk), .rst(rst), .busy(mat_busy), .jw(jw), .pe(c_pe),
                 .xg_valid(mg_valid), .xg_cycle(mg_cycle), .xg_x(mg_x),
                 .mt_req(mt_req), .mt_cycle(mt_cycle), .mt_y(mt_y),

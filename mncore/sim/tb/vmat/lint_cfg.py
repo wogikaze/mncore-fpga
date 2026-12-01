@@ -22,6 +22,9 @@ M3 = dict(N_PE=4, VPE=1, N_MAB=16, LM_AW=11, FPALU=1, MAU=1, BFN=1, M2=1, SDCLR=
 
 def main() -> int:
     files, inc = l30.rtl(HERE / "files.txt")
+    # the separate units too (UX = 0): the vpe unit's list has them
+    vfiles, _ = l30.rtl(ROOT / "mncore" / "sim" / "tb" / "vpe" / "files.txt")
+    files = files + [f for f in vfiles if f not in files]
     cfgs = [
         ("mn_core", dict(M3, VMAT=1)),
         ("mn_core", dict(M3, VMAT=1, LM_AW=8)),

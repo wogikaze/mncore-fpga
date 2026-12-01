@@ -415,8 +415,11 @@ module mn_mab_mat #(
                         (p_f & (tp == 2'd0)) ? {7'd0, pp, 1'b0, (|ta_lo) & (|tb_lo), 3'd0} :
                         {12'd0, pp};
 
-    // y element of output element tk (single), with e / sign / zeroc
-    wire [31:0] y_raw = w_extc ? h2s(mt_y[127 - 16 * tk -: 16]) : mt_y[127 - 32 * tk -: 32];
+    // y element of output element tk (single), with e / sign / zeroc: one word select (word tk, or with e the word of
+    // half tk), then the half (the same as h2s(y[127 - 16 tk -: 16]) / y[127 - 32 tk -: 32])
+    wire [1:0]  y_wi  = w_extc ? {1'b0, tk[1]} : tk;
+    wire [31:0] y_w   = mt_y[127 - 32 * y_wi -: 32];
+    wire [31:0] y_raw = w_extc ? h2s(tk[0] ? y_w[15:0] : y_w[31:16]) : y_w;
     wire [31:0] y_el  = w_zeroc ? 32'd0 : (y_raw ^ {w_signc, 31'd0});
 
     // the rounder: mn_mab_mrnd, or (VMAT, WP46) the micro-coded job MRND of the shared unit mn_ux (kind 6,
@@ -436,6 +439,12 @@ module mn_mab_mat #(
             wire        r_bfz = (tca == 8'd0) | (tcb == 8'd0);
             wire [7:0]  r_emax = p_h ? 8'h3f : 8'hff;
             wire        r_bfi = ~r_bfz & ((tca == r_emax) | (tcb == r_emax));
+            // the job places its result in the unit's ZM itself (the MAU result of the cycle; mn_pe_core derives the
+            // flags from the signs there): R13 = the flags of ucode.gen_mrnd ([3] half output, [4] its odd element,
+            // [6:5] the ZM word, [7] zero the ZM words 2 and 3 with the first element of f / g / half output)
+            wire        r_ho = p_h & w_rnd;
+            wire [1:0]  r_w  = r_ho ? {1'b0, tk[1]} : tk;
+            wire        r_z0 = (tk == 2'd0) & (r_ho | ~p_h);
             reg  [31:0] r_wd;
             always @* begin
                 case (uw)
@@ -444,15 +453,18 @@ module mn_mab_mat #(
                     3'd2:    r_wd = {{20{r_g0[11]}}, r_g0};
                     3'd3:    r_wd = {{20{r_ep[11]}}, r_ep};
                     3'd4:    r_wd = y_el;
-                    default: r_wd = {28'd0, p_h & w_rnd, p_h, r_bfi, r_bfz};
+                    default: r_wd = {24'd0, r_z0, r_w, r_ho & tk[0], r_ho, p_h, r_bfi, r_bfz};
                 endcase
             end
-            assign ux_we    = u_on & ~ux_busy & ~(uw[2] & uw[1]);    // uw 0 .. 5
-            assign ux_addr  = {2'd0, uw};
+            assign ux_we    = u_on & ~ux_busy & ~(uw[2] & uw[1]);    // uw 0 .. 5 (5: R13)
+            assign ux_addr  = (uw == 3'd5) ? 5'd13 : {2'd0, uw};
             assign ux_wdata = r_wd;
             assign ux_start = u_on & ~ux_busy & (uw == 3'd6);
             assign rq_done  = u_wait & ux_done;
-            assign rq_z     = ux_z;
+            assign rq_z     = 32'd0;     // (not used: the result is in the unit)
+            /* verilator lint_off UNUSEDSIGNAL */
+            wire unused_uz = ^ux_z;
+            /* verilator lint_on UNUSEDSIGNAL */
             always @(posedge clk) begin
                 if (rst) begin
                     u_on   <= 1'b0;
@@ -613,10 +625,24 @@ module mn_mab_mat #(
                             end
                         end
                         T_RQ: if (rq_done) begin
-                            rq_q     <= rq_z;
-                            mt_flags <= {mt_flags[2:0], ~(hout ? rq_z[15] : rq_z[31])};
-                            tsc      <= hout ? 2'd0 : 2'd1;
-                            ts       <= T_SH;
+                            if (RUX != 0) begin
+                                // the result is in the unit: the next output element, or done
+                                if (tk != k_last) begin
+                                    tk  <= tk + 2'd1;
+                                    tj  <= 4'd0;
+                                    acc <= 48'd0;
+                                    tca <= 8'd0;
+                                    tcb <= 8'd0;
+                                    ts  <= T_RD;
+                                end else begin
+                                    ts <= T_END;
+                                end
+                            end else begin
+                                rq_q     <= rq_z;
+                                mt_flags <= {mt_flags[2:0], ~(hout ? rq_z[15] : rq_z[31])};
+                                tsc      <= hout ? 2'd0 : 2'd1;
+                                ts       <= T_SH;
+                            end
                         end
                         T_SH: begin
                             // the result into mt_z, 16 bits at a time (MSB half first)

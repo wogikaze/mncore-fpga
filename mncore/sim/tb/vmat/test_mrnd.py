@@ -103,9 +103,10 @@ def mrnd(prec, rnd_h, dsum, ca, cb, c):
     return (neg << 31) | ((eo & 0xFF) << 23) | ((sig_r >> 1) & 0x7FFFFF if carry else sig_r & 0x7FFFFF)
 
 
-def regs(prec, rnd_h, dsum, ca, cb, c):
-    """The R0 .. R5 the matrix unit writes (ucode.gen_mrnd)."""
+def regs(prec, rnd_h, dsum, ca, cb, c, k):
+    """The R0 .. R4 and R13 the matrix unit writes (ucode.gen_mrnd) for output element k."""
     p_h, p_f = prec == 2, prec == 1
+    hout = p_h and rnd_h
     emax = 0x3F if p_h else 0xFF
     bias2 = 62 if p_h else 254
     kgrid = 26 if p_h else (39 if p_f else 34)
@@ -114,8 +115,11 @@ def regs(prec, rnd_h, dsum, ca, cb, c):
     bfz = ca == 0 or cb == 0
     bfi = (not bfz) and (ca == emax or cb == emax)
     d64 = sx(dsum, 48) & ((1 << 64) - 1)
-    fl = int(bfz) | int(bfi) << 1 | int(p_h) << 2 | int(p_h and rnd_h) << 3
-    return [d64 & M32, d64 >> 32, g0 & M32, ep & M32, c & M32, fl]
+    word = (k >> 1) if hout else k
+    zero = int(k == 0 and (hout or not p_h))
+    fl = (int(bfz) | int(bfi) << 1 | int(p_h) << 2 | int(hout) << 3 | int(hout and (k & 1)) << 4 | word << 5 |
+          zero << 7)
+    return {0: d64 & M32, 1: d64 >> 32, 2: g0 & M32, 3: ep & M32, 4: c & M32, 13: fl}
 
 
 def cases(n, rng):
@@ -167,23 +171,33 @@ def main() -> int:
     stim = open(a.stim, "w", encoding="utf-8") if a.stim else None
     for i, (prec, rnd_h, dsum, ca, cb, c) in enumerate(cases(a.n, rng)):
         want = mrnd(prec, rnd_h, dsum, ca, cb, c)
-        r = regs(prec, rnd_h, dsum, ca, cb, c)
-        for k, v in enumerate(r):
-            sim.R[k] = v
+        hout = prec == 2 and rnd_h
+        k = rng.randrange(4 if prec == 2 else 2)
+        for r, v in regs(prec, rnd_h, dsum, ca, cb, c, k).items():
+            sim.R[r] = v
+        zw = rng.randrange(1 << 16) << 16             # the MSB half of the word (an odd half output)
+        sim.R[ucode.MR_ZW] = zw
+        zm0 = [rng.randrange(1 << 32) for _ in range(4)]
+        sim.ZM = list(zm0)
+        fm0 = sim.FM
         before = list(sim.R[0:20])
-        zm0 = list(sim.ZM)
         clocks += sim.run(KIND_MRND, KIND_MRND)
-        got = sim.ZM[0]
+        # the expected ZM: the element's word (or half), words 2 / 3 zeroed on the first element of f / g / half out
+        word = (k >> 1) if hout else k
+        exp = list(zm0)
+        exp[word] = ((zw | want) if (k & 1) else (want << 16)) if hout else want
+        if k == 0 and (hout or prec != 2):
+            exp[2] = exp[3] = 0
         if stim:
-            zm = [got] + zm0[1:]
-            out = (zm[0] << 96) | (zm[1] << 64) | (zm[2] << 32) | zm[3]
+            out = (exp[0] << 96) | (exp[1] << 64) | (exp[2] << 32) | exp[3]
             stim.write(f"{KIND_MRND} {KIND_MRND:08x} " + " ".join(f"{v:08x}" for v in before) +
-                       f" 1 {out:032x} {sim.FM:x}\n")
-        if got != want:
+                       f" 1 {out:032x} {fm0:x}\n")
+        if sim.ZM != exp or sim.FM != fm0:
             bad += 1
             if bad <= 10:
-                print(f"MISMATCH prec {prec} rnd {rnd_h} dsum {sx(dsum, 48)} ca {ca} cb {cb} c {c:08x}: "
-                      f"ucode {got:08x} rtl-model {want:08x}")
+                print(f"MISMATCH prec {prec} rnd {rnd_h} k {k} dsum {sx(dsum, 48)} ca {ca} cb {cb} c {c:08x}: "
+                      f"ucode {' '.join(f'{w:08x}' for w in sim.ZM)} want {' '.join(f'{w:08x}' for w in exp)} "
+                      f"(z {want:08x})")
     print(f"{a.n} cases, {bad} mismatches, {clocks / max(1, a.n):.1f} clocks per job, ROM {len(rom)} words")
     if stim:
         stim.close()

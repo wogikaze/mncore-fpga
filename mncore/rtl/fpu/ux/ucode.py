@@ -2495,10 +2495,14 @@ def gen_bfn(g: Gen):
 # the block is zero or c is far above the grid (lead(c) - G0 >= 70), one rounding to single or half (overflow:
 # signed infinity, underflow / zero: +0). The client (the matrix unit) writes before the start:
 #   R0 = D[31:0], R1 = D[63:32] (D the exact dot product on the grid, 48 bits sign-extended), R2 = G0 = Ep - K,
-#   R3 = Ep (both signed), R4 = c (single, after e / sign / zeroc), R5 = flags: [0] the block is zero (ca or cb
-#   0), [1] the result is +inf (ca or cb all ones, the block not zero), [2] h (the drop rule), [3] half output.
-# Result: ZM word 0 (single, or the half in bits 15:0); nothing else (ZA, FA, FM and R8 .. R19 are kept).
-MR_DL, MR_DH, MR_G0, MR_EP, MR_C, MR_FL = 0, 1, 2, 3, 4, 5
+#   R3 = Ep (both signed), R4 = c (single, after e / sign / zeroc), R13 = flags: [0] the block is zero (ca or cb
+#   0), [1] the result is +inf (ca or cb all ones, the block not zero), [2] h (the drop rule), [3] half output,
+#   [4] the second half of a word (half output, odd element), [6:5] the ZM word of the result, [7] write 0 to ZM
+#   words 2 and 3 (the first element of f / g and of a half output: the LSB long word of the result is 0).
+# Result: the element's single in ZM word [6:5], or its half in the MSB half ([4] = 0) / LSB half ([4] = 1) of that
+# word (the MSB half is kept in R14 for the next job); ZA, FA, FM and R8 .. R12, R15 .. R19 are kept. The caller
+# derives the 4 MAU flags from the signs in ZM (mn_pe_core).
+MR_DL, MR_DH, MR_G0, MR_EP, MR_C, MR_FL, MR_ZW = 0, 1, 2, 3, 4, 13, 14
 
 
 def gen_mrnd(g: Gen):
@@ -2506,7 +2510,7 @@ def gen_mrnd(g: Gen):
     t = R_T
     SG, EG, FO, RES = R_SG, R_EG, R_FO, R_RES
     W0, W1, W2 = W[0], W[1], W[2]
-    DL, DH, G0, EP, C, FL = MR_DL, MR_DH, MR_G0, MR_EP, MR_C, MR_FL
+    DL, DH, G0, EP, C, FL, ZW = MR_DL, MR_DH, MR_G0, MR_EP, MR_C, MR_FL, MR_ZW
     g.L("MRND")
     g.mov(W0, I(0))
     g.mov(W1, I(0))
@@ -2574,8 +2578,21 @@ def gen_mrnd(g: Gen):
     g.mov(FO, I(2))
     g.L("MR_R1")
     g.call("ROUND3")
-    g.L("MR_OUT")
-    g.wz(0, RES)
+    g.L("MR_OUT")                                             # RES into ZM (FL is R13: ROUND kept it)
+    g.and_(t, FL, I(8), fe=1, cond="Z", tgt="MR_WS")          # a single: the word as it is
+    g.and_(t, FL, I(0x10), fe=1, cond="NZ", tgt="MR_WO")
+    g.shl(ZW, RES, 16)                                        # the first half of a word: the MSB half
+    g.mov(RES, ZW, cond="JMP", tgt="MR_WS")
+    g.L("MR_WO")
+    g.or_(RES, ZW, RES)                                       # the second: under the first
+    g.L("MR_WS")
+    g.shr(t, FL, 5)
+    g.setx(t)                                                 # the word: (FL >> 5) mod 4
+    g.wz(0, RES, xd=1)
+    g.and_(t, FL, I(0x80), fe=1, cond="Z", tgt="MR_DN")
+    g.wz(2, ZR)
+    g.wz(3, ZR)
+    g.L("MR_DN")
     g.done()
     g.L("MR_CZ")                                              # c = 0: D alone (none if the block is zero)
     g.mov(EG, G0)
