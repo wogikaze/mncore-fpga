@@ -27,8 +27,9 @@
 | WP34 | 仮想 PE（LM 2048、64 PE） | 5a | 完了 2026-11-26 | LM 2048 と 64 PE を実現。RTL の 811 本で最後まで実行した 500 本がすべて一致（公式 424、縮小 Rust 76）。実機は 64 PE で 100/100 が公式と一致。値の食い違い 0。デザイン ID は lead が 0x06 に変更。vpe、core、mab は lead が再実行して PASS |
 | WP38 | 自動切り替えの実行器 | 5a | 完了 2026-11-26 | 公式の hello_world が mnrun 1 回で最後まで実行できた（複製規則で公式と一致）。M2 の回帰は E_UNSUPPORTED が 82 → 27、値の食い違い 0。残る 27 本は同じ語で複数のユニットを使う。test_mnrun / test_mnhost と multi は lead が再実行して PASS |
 | WP42a | 公開文書の下書き | 5a | 完了 2026-11-25 | README、architecture、isa-notes、divergences（26 件）、日本語版。点検の結果はユーザーの判断待ち（コミットの Gmail、公式の出力の扱い）。パスの片付けは WP42b で行う |
-| WP40 | 統合と適合試験 | 5b | 未着手 | |
-| WP39 | 演算器の共有化（M3: 全機能を 1 本に） | 5b | 実行中 | 実機 |
+| WP40 | 統合と適合試験 | 5b | 実行中 | 全構成の一致率表、未対応の一覧、`docs/conformance.md`。実機は使わない |
+| WP39 | 演算器の共有化（M3: 全機能を 1 本に） | 5b | **完了 2026-12-01（M3）** | 共有のマイクロコード演算器 `mn_ux` で、MAU、FP ALU の全命令、bfn、整数 ALU、L1BM / L2BM の縮約を 1 台で実行する。M3（64 PE、LM 2048、L1BM / L2BM / MV、行列なし）が LUT4 74.4%、コア 38 MHz。実機の M3 1 本で M2 の 247 本が RTL と同じ分類になり、E_UNSUPPORTED 0。FizzBuzz の解答が実機で最後まで動いた。1 語あたりは 64 PE で 6.4 倍遅い。lead が main で `all.py --quick`（8 構成）と m3 の全件 811 本（353 秒）を再実行して表と同じ。実機で FizzBuzz の解答、hello_world、exp の 3 本が合格 |
 | WP41 | デモ（hello、FizzBuzz） | 5b | 完了 2026-11-26 | hello.py で "Hello, world!" が公式と一致（9 s）。fizzbuzz.py は 4 PE で 1〜32、64 PE で 1〜512 が公式と一致。lead も実機で hello を再実行して PASS |
 | WP42b | 公開の仕上げ | 5b | 未着手 | |
 | WP43 | 回帰の高速化（1 回 5〜10 分） | 5b | 完了 2026-12-01 | Verilator のバックエンド、長い順の並列、`--quick`、`all.py`。全 7 構成 2,194 本が 492 秒（元は 64 PE だけで約 1 時間 40 分）。Verilator と iverilog は全本で一致。unit テストも Verilator で 1 本 1.5 分以内。実機の回帰は未測定（ロック中）。V64 と mnrun はホスト側だけでは 10 分を切れない（装置側のハッシュの案）。RTL は変えていない。lead が main で `all.py --quick`（107 秒）と `all.py`（910 秒、WP39 と同時）を再実行し、全 2,194 本がコミット済みの表と同じ |
+| WP44 | 実機の回帰の高速化（装置側のハッシュ） | 5b | 実行中 | `HASH_MEM`、M3 の 247 本を 10 分以内、実機の `--quick` を 3 分以内。実機 |
