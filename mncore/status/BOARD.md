@@ -29,5 +29,6 @@
 | WP42a | 公開文書の下書き | 5a | 完了 2026-11-25 | README、architecture、isa-notes、divergences（26 件）、日本語版。点検の結果はユーザーの判断待ち（コミットの Gmail、公式の出力の扱い）。パスの片付けは WP42b で行う |
 | WP40 | 統合と適合試験 | 5b | 未着手 | |
 | WP39 | 演算器の共有化（M3: 全機能を 1 本に） | 5b | 実行中 | 実機 |
-| WP41 | デモ（hello、FizzBuzz） | 5b | 実行中 | 実機 |
+| WP41 | デモ（hello、FizzBuzz） | 5b | 完了 2026-11-26 | hello.py で "Hello, world!" が公式と一致（9 s）。fizzbuzz.py は 4 PE で 1〜32、64 PE で 1〜512 が公式と一致。lead も実機で hello を再実行して PASS |
 | WP42b | 公開の仕上げ | 5b | 未着手 | |
+| WP43 | 回帰の高速化（1 回 5〜10 分） | 5b | 完了 2026-12-01 | Verilator のバックエンド、長い順の並列、`--quick`、`all.py`。全 7 構成 2,194 本が 492 秒（元は 64 PE だけで約 1 時間 40 分）。Verilator と iverilog は全本で一致。unit テストも Verilator で 1 本 1.5 分以内。実機の回帰は未測定（ロック中）。V64 と mnrun はホスト側だけでは 10 分を切れない（装置側のハッシュの案）。RTL は変えていない。lead が main で `all.py --quick`（107 秒）と `all.py`（910 秒、WP39 と同時）を再実行し、全 2,194 本がコミット済みの表と同じ |

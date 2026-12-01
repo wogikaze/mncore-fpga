@@ -3,6 +3,12 @@
 
 usage: python mncore/sim/regress/run.py [--pes 1|4] [--only TEXT] [-j N] [--official-jobs N]
            [--skip-official] [--force-official] [--table FILE] [--keep] [--define D] [--matrix]
+           [--sim auto|verilator|iverilog] [--quick]
+
+WP43: --sim verilator (the default when it is available: mncore/sim/verilator/vl.py, in WSL on Windows) or
+iverilog; the same results. The programs run on -j worker processes (default the CPU count - 2), the longest
+first; --quick runs the shortest program of each corpus group and result class. mncore/sim/regress/README.md,
+all.py (every configuration in one command).
 
 --matrix (WP36, with --pes 4 --define TB_MAT=1): the programs that pe1 leaves out only for the
    matrix group (?mwrite / ?mread / ?mfma / msl / msr) instead of pe1 = yes.
@@ -46,7 +52,7 @@ usage: python mncore/sim/regress/run.py [--pes 1|4] [--only TEXT] [-j N] [--offi
    `mnhost.py run` (PROTOCOL.md section 6): load the instruction memory in windows of
    IMEM_DEPTH entries, RUN split at the d lines, d set -> WR_MEM, d get -> RD_MEM. Only the
    implemented PEs exist; d set / d get of other locations and spaces are skipped, `r` lines
-   (DRAM data) too. The script runs on iverilog (tb_core, mn_core).
+   (DRAM data) too. The script runs on tb_core (mn_core), on Verilator or iverilog (--sim).
 3. compare: the RTL's d get values become ndmp records like norm_gpfn3 makes them from the
    emulator's dump (word access -> LM0W.., T 2c+k, OMR entry*4+cycle), and are compared with
    official.ndmp on the implemented PEs: LM0 LM1 GRF0 GRF1 (+ W forms) inside the implemented
@@ -79,6 +85,7 @@ import goldenlib as gl  # noqa: E402
 import ndmp  # noqa: E402
 import mnhost  # noqa: E402
 import simrun  # noqa: E402  (also puts OSS CAD Suite on PATH)
+import simexec  # noqa: E402  (WP43: iverilog / verilator, scheduling)
 
 # must match tb_core / mn_core (the 1-PE configuration; configure(4) switches to the MAB)
 IMEM_DEPTH = 512
@@ -461,6 +468,36 @@ def keep_record(key) -> bool:
     return space == "OMR"
 
 
+def keep_records(d: dict) -> dict:
+    """{k: v for k, v in d.items() if keep_record(k)} (WP43: the same records; keep_record is decided once
+    per space and location: the addresses below a bound are kept)."""
+    bound = {}
+    out = {}
+    for k, v in d.items():
+        sl = (k[0], k[1])
+        b = bound.get(sl)
+        if b is None:
+            b = bound[sl] = _keep_bound(*sl)
+        if k[2] < b:
+            out[k] = v
+    return out
+
+
+def _keep_bound(space: str, loc: str):
+    """keep_record((space, loc, addr)) is addr < this bound (addr >= 0)."""
+    if space in UNIT_SP_ID and space not in UNITS:
+        return 0
+    if M2 and space in UNIT_SP_ID:
+        return DEPTH_LW[space] if space != "PDM" and loc == UNIT_LOCS[space] else 0
+    if loc not in PE_LOCS:
+        return 0
+    if space in DEPTH_LW:
+        return DEPTH_LW[space]
+    if space.endswith("W") and space[:-1] in WORD_SPACES:
+        return 2 * DEPTH_LW[space[:-1]]
+    return float("inf") if space == "OMR" else 0
+
+
 # --------------------------------------------------------------------------------------- official
 def prog_name(path: str) -> str:
     return gl.safe_name(gl.MNCORE / path)
@@ -572,8 +609,8 @@ def rust_stage(rows, jobs: int, force: bool, log):
 
 
 # --------------------------------------------------------------------------------------- rtl
-def compile_tb(log, defines=()) -> Path:
-    files, cfg = simrun.parse_files(UNIT)
+def tb_defines(defines=()) -> list:
+    _, cfg = simrun.parse_files(UNIT)
     unit_defs = [d for d in cfg.get("define", []) if not d.startswith("TB_SCRIPT")] if UNIT != "core" else []
     # the configuration's defines (and --define) replace the unit's of the same name, --define those of
     # the configuration (WP34: e.g. --vpe 16 --define TB_M2=0)
@@ -581,20 +618,18 @@ def compile_tb(log, defines=()) -> Path:
     cfg_defs = [d for d in TB_DEFINES if d.split("=", 1)[0] not in given]
     mine = {d.split("=", 1)[0] for d in cfg_defs} | given
     unit_defs = [d for d in unit_defs if d.split("=", 1)[0] not in mine]
-    defines = cfg_defs + unit_defs + list(defines)
-    vvp = BUILD / ("sim" + "".join(f"_{d.replace('=', '')}" for d in defines) + ".vvp")
-    if any(d.startswith("TB_UX=") and d != "TB_UX=0" for d in defines):
-        # WP39: the shared micro-coded unit (mn_core UX = 1 / 2 / 3) is not in the units' file lists
-        files = ["mncore/rtl/fpu/mn_ux_rom.v", "mncore/rtl/fpu/mn_ux.v"] + files
-    cmd = ["iverilog", "-g2012", "-Wall", "-Wno-timescale", "-o", str(vvp)]
-    cmd += [f"-D{d}" for d in defines]
-    cmd += [f"-I{d}" for d in cfg["incdir"]] + ["-s", cfg["top"]] + files
-    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
-    if r.returncode != 0:
-        sys.stderr.write(r.stdout + r.stderr)
-        raise SystemExit("iverilog failed")
-    log("[rtl] compiled tb_core")
-    return vvp
+    return cfg_defs + unit_defs + list(defines)
+
+
+def compile_sim(log, defines=(), backend="iverilog", jobs=None) -> "simexec.Sim":
+    """tb_core of the configuration on the backend (WP43: iverilog or verilator)."""
+    files, cfg = simrun.parse_files(UNIT)
+    return simexec.compile_sim(backend, EXTRA_FILES + files, cfg, tb_defines(defines), BUILD, log, jobs=jobs)
+
+
+def compile_tb(log, defines=()) -> Path:
+    """The iverilog tb_core of the configuration (the .vvp)."""
+    return Path(compile_sim(log, defines, "iverilog").path)
 
 
 def classify_stop(reason: int, info: int, entry_word):
@@ -629,9 +664,10 @@ def classify_stop(reason: int, info: int, entry_word):
     return f"E_UNSUPPORTED {name}", what
 
 
-def run_one(row, vvp: Path, timeout: int, keep: bool, tag: str = ""):
-    """tag: suffix of the configuration (e.g. _TB_FPALU0) on the RTL files of the job directory,
-    so that runs of different configurations can share the cached official results."""
+def run_one(row, sim, timeout: int, keep: bool, tag: str = ""):
+    """sim: the compiled tb_core (simexec.Sim, or the path of a .vvp). tag: suffix of the configuration
+    (e.g. _TB_FPALU0) on the RTL files of the job directory, so that runs of different configurations can
+    share the cached official results."""
     name = prog_name(row["path"])
     job = BUILD / name
     res = {"path": row["path"], "groups": row["groups"], "kind": row["kind"], "result": "", "detail": "",
@@ -651,13 +687,11 @@ def run_one(row, vvp: Path, timeout: int, keep: bool, tag: str = ""):
     scr = job / f"rtl{tag}.scr"
     scr.write_text(script, encoding="utf-8", newline="\n")
     try:
-        r = subprocess.run(["vvp", "-n", str(vvp), f"+script={scr.as_posix()}", "+quiet"] +
-                           ([f"+maxclk={MAXCLK}"] if MAXCLK else []),
-                           cwd=ROOT, capture_output=True, text=True, timeout=timeout)
-    except subprocess.TimeoutExpired:
+        rc, out, res["cpu"] = simexec.simulate(sim, scr, ["+quiet"] + ([f"+maxclk={MAXCLK}"] if MAXCLK else []),
+                                               timeout)
+    except simexec.Timeout:
         res["result"], res["detail"] = "timeout", f"{timeout} s"
         return res
-    out = r.stdout
     if keep:
         (job / f"rtl{tag}.out").write_text(out, encoding="utf-8", newline="\n")
     reads = {}
@@ -710,15 +744,15 @@ def run_one(row, vvp: Path, timeout: int, keep: bool, tag: str = ""):
         res["result"] = "error"
         res["detail"] = (res["detail"] + " | " if res["detail"] else "") + "missing stop records"
         return res
-    if r.returncode != 0 or errs:
+    if rc != 0 or errs:
         res["result"] = "error"
         return res
     if waited is not None:
         res["detail"] = f"WAIT at word {waited}; " 
     rtl = rtl_records(gets, reads)
     off, _ = ndmp.read(str(job / "official.ndmp"))
-    a = {k: v for k, v in off.items() if keep_record(k)}
-    b = {k: v for k, v in rtl.items() if keep_record(k)}
+    a = keep_records(off)
+    b = keep_records(rtl)
     if not VPE:
         ndmp.write(str(job / f"rtl{tag}.ndmp"), rtl, {"producer": "rtl tb_core", "src": row["path"]})
     if M2:
@@ -726,12 +760,11 @@ def run_one(row, vvp: Path, timeout: int, keep: bool, tag: str = ""):
     if VPE and not res.get("cls", "").startswith("pass"):
         # the 64-PE dump is large: kept only when the RTL matches neither reference (WP34)
         ndmp.write(str(job / f"rtl{tag}.ndmp"), rtl, {"producer": "rtl tb_core", "src": row["path"]})
-    mism = sorted(k for k in a.keys() & b.keys() if a[k] != b[k])
-    only_a = sorted(set(a) - set(b))
-    only_b = sorted(set(b) - set(a))
+    mism, only_a, only_b = diff(a, b)
     res["compared"] = len(a.keys() & b.keys())
     # the program must not use LM beyond the implemented depth (the RTL would trap)
-    beyond = sum(1 for (s, l, ad), v in off.items() if l in PE_LOCS and s in ("LM0", "LM1") and ad >= LM_LW and v)
+    locs = set(PE_LOCS)
+    beyond = sum(1 for (s, l, ad), v in off.items() if l in locs and s in ("LM0", "LM1") and ad >= LM_LW and v)
     if mism or only_a or only_b:
         sp = Counter(k[0] for k in mism + only_a + only_b)
         res["result"] = "mismatch(" + ",".join(sorted(sp)) + ")"
@@ -748,6 +781,8 @@ def run_one(row, vvp: Path, timeout: int, keep: bool, tag: str = ""):
 
 
 def diff(a: dict, b: dict):
+    if a == b:      # WP43: the common case, without the sorted key lists
+        return [], [], []
     mism = sorted(k for k in a.keys() & b.keys() if a[k] != b[k])
     return mism, sorted(set(a) - set(b)), sorted(set(b) - set(a))
 
@@ -763,7 +798,7 @@ def m2_compare(res: dict, job: Path, off: dict, rtl: dict, tag: str) -> None:
         res["cls"] = "pass (official; rust " + rst + ")" if pass_o else "mismatch (rust " + rst + ")"
         return
     rd, _ = ndmp.read(str(job / "rust.ndmp"))
-    rust = {k: v for k, v in rd.items() if keep_record(k)}
+    rust = keep_records(rd)
     m_r, oa_r, ob_r = diff(rust, rtl)
     pass_r = not (m_r or oa_r or ob_r)
     m_or, oa_or, ob_or = diff(off, rust)
@@ -797,11 +832,19 @@ def group_of(row) -> str:
     return g
 
 
-def main(argv=None) -> int:
+def parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--pes", type=int, default=1, help="1: the 1-PE core (WP20); 4: one MAB of 4 PEs (WP30)")
     ap.add_argument("--only", help="only programs whose path contains this text")
-    ap.add_argument("-j", "--jobs", type=int, default=8, help="parallel RTL simulations")
+    ap.add_argument("-j", "--jobs", type=int, default=simexec.default_jobs(),
+                    help="parallel RTL simulations (default: the CPU count - 2)")
+    ap.add_argument("--sim", choices=("auto", "verilator", "iverilog"), default="auto",
+                    help="WP43: the simulator of tb_core (auto: verilator when it is available, else iverilog)")
+    ap.add_argument("--sim-bin", help="--sim verilator: this Verilator build of tb_core (Linux path) instead of "
+                                      "building one (e.g. a mutated RTL)")
+    ap.add_argument("--quick", action="store_true",
+                    help="WP43: per corpus group and per result class of the committed table, the shortest program")
+    ap.add_argument("--build-only", action="store_true", help="WP43: only compile tb_core (e.g. all.py's builds)")
     ap.add_argument("--official-jobs", type=int, default=12)
     ap.add_argument("--skip-official", action="store_true", help="use the cached official results only")
     ap.add_argument("--force-official", action="store_true")
@@ -834,15 +877,36 @@ def main(argv=None) -> int:
                     help="--vpe: 1 the L1BM / L2BM / MV units, 0 none (the PE-only board design), 2 the L1BM only")
     ap.add_argument("--official-only", action="store_true",
                     help="only the official (and, M2 / VPE, the Rust) runs; no RTL")
-    a = ap.parse_args(argv)
+    return ap
 
-    def log(s):
-        print(s, flush=True)
 
+EXTRA_FILES: list = []        # RTL files the unit's list does not have (WP39, setup)
+
+
+def setup(a) -> None:
+    global EXTRA_FILES
     if a.vpe:
         configure_vpe(a.vpe, a.lm_aw, a.vpe_units)
     else:
         configure(a.pes, a.m2)
+    # WP39 (M3: --vpe 16 --define TB_UX=3): the shared micro-coded unit of mn_core UX = 1 / 2 / 3
+    EXTRA_FILES = (["mncore/rtl/fpu/mn_ux_rom.v", "mncore/rtl/fpu/mn_ux.v"]
+                   if any(d.startswith("TB_UX=") and d != "TB_UX=0" for d in a.define) else [])
+
+
+def init_worker(argv) -> None:
+    """The initializer of the worker processes (WP43): the configuration of the parent."""
+    setup(parser().parse_args(argv))
+
+
+def main(argv=None) -> int:
+    argv = sys.argv[1:] if argv is None else list(argv)
+    a = parser().parse_args(argv)
+
+    def log(s):
+        print(s, flush=True)
+
+    setup(a)
     BUILD.mkdir(parents=True, exist_ok=True)
     rows = []
     lm_only = {"lm_dyn", "lm_max>=256"}
@@ -900,21 +964,42 @@ def main(argv=None) -> int:
         rust_stage(rows, a.jobs, a.force_rust, log)
     if a.official_only:
         return 0
-    vvp = Path(a.vvp).resolve() if a.vvp else compile_tb(log, a.define)
     # RTL files of the configuration (WP34: _TB_M20 / _TB_L2MV0 for the virtual PEs without (some of) the units)
     utag = {0: "_TB_M20", 1: "", 2: "_TB_L2MV0"}[a.vpe_units] if a.vpe else ""
     ftag = utag + "".join(f"_{d.replace('=', '')}" for d in a.define)
+    tag = ftag + ("_lm" if a.also_lm else "") + ("_mat" if a.matrix else "")
+    # WP43: the simulator, the order (longest first) and the quick set
+    t_all = time.time()
+    backend = "iverilog" if a.vvp else simexec.choose(a.sim if not a.sim_bin else "verilator", log)
+    if a.vvp:
+        sim = simexec.Sim("iverilog", str(Path(a.vvp).resolve()))
+    elif a.sim_bin:
+        sim = simexec.Sim("verilator", a.sim_bin)
+    else:
+        sim = compile_sim(log, a.define, backend)
+    if a.build_only:
+        return 0
+    prev = simexec.read_table(simexec.committed_table(BUILD, tag) or BUILD / f"results{tag}.tsv")
+    est = simexec.estimates(rows, BUILD, tag, backend, simexec.committed_table(BUILD, tag))
+    if a.quick:
+        rows = simexec.quick_rows(rows, prev, est)
+        log(f"[regress] --quick: {len(rows)} programs (per group and per result class, the shortest)")
+    rows = simexec.longest_first(rows, est)
     t0 = time.time()
     results = []
-    with cf.ThreadPoolExecutor(max_workers=a.jobs) as ex:
-        futs = {ex.submit(run_one, r, vvp, a.timeout, a.keep, ftag): r for r in rows}
-        for i, fu in enumerate(cf.as_completed(futs), 1):
-            res = fu.result()
-            results.append(res)
-            shown = res.get("cls", res["result"]) if M2 else res["result"]   # M2 / VPE: pass b / pass c ...
-            if not shown.startswith("pass") or i % 25 == 0:
-                log(f"[rtl] {i}/{len(rows)} {shown:<24} {res['path']} {res['detail']}")
-    log(f"[rtl] {len(rows)} programs in {time.time() - t0:.0f} s")
+
+    def on_result(i, res):
+        results.append(res)
+        shown = res.get("cls", res["result"]) if M2 else res["result"]   # M2 / VPE: pass b / pass c ...
+        if not shown.startswith("pass") or i % 25 == 0:
+            log(f"[rtl] {i}/{len(rows)} {shown:<24} {res['path']} {res['detail']}")
+    simexec.run_pool(run_one, rows, (sim, a.timeout, a.keep, ftag), a.jobs, init_worker, (argv,), on_result)
+    cpu = sum(r.get("cpu") or 0.0 for r in results)
+    top = max(results, key=lambda r: r.get("seconds") or 0.0, default={"path": "-", "seconds": 0.0})
+    log(f"[rtl] {len(rows)} programs in {time.time() - t0:.0f} s on {backend} ({a.jobs} jobs; "
+        f"{time.time() - t_all:.0f} s with the build); simulation cpu {cpu:.0f} s, programs "
+        f"{sum(r.get('seconds') or 0.0 for r in results):.0f} s, longest {top['seconds']:.0f} s ({top['path']})")
+    simexec.write_times(BUILD, tag, backend, results)
     results.sort(key=lambda r: r["path"])
     cols = ["path", "kind", "groups", "words", "steps", "clocks", "compared", "result", "detail"]
     if M2:
@@ -930,8 +1015,6 @@ def main(argv=None) -> int:
         for r in results:
             r.setdefault("vpe", "-")
     text ="\t".join(cols) + "\n" + "".join("\t".join(str(r[c]) for c in cols) + "\n" for r in results)
-    tag = utag + "".join(f"_{d.replace('=', '')}" for d in a.define) + ("_lm" if a.also_lm else "") + \
-        ("_mat" if a.matrix else "")
     (BUILD / f"results{tag}.tsv").write_text(text, encoding="utf-8", newline="\n")
     if a.table:
         Path(a.table).write_text(text, encoding="utf-8", newline="\n")
