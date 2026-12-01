@@ -106,7 +106,10 @@ COMMITTED = {("build", ""): "results.tsv", ("mab", ""): "results_mab.tsv", ("mab
              ("m2", "_TB_FPALU0_TB_MAU0_TB_BFN0_TB_REPLICA1"): "results_m2_board_replica.tsv",
              ("vpe1_lm11", ""): "results_vpe1.tsv", ("vpe16_lm11", ""): "results_vpe16.tsv",
              ("vpe16_lm11", "_TB_UX3"): "results_vpe16_ux3.tsv",
-             ("vpe16_lm11_l1aw11_l2aw15", "_TB_UX3_TB_L2SD1_TB_L1AW11"): "results_m4l2.tsv"}    # WP45
+             ("vpe16_lm11_l1aw11_l2aw15", "_TB_UX3_TB_L2SD1_TB_L1AW11"): "results_m4l2.tsv",    # WP45
+             # (the board tools name the RTL table of a device with all the units by tag "": M3 uses vpe16's, the same
+             # results; a device with the WP45 memories (INFO: L1BM 2,048, L2BM 32,768) uses m4l2's)
+             ("vpe16_lm11_l1aw11_l2aw15", ""): "results_m4l2.tsv"}
 
 
 def committed_table(build: Path, tag: str):

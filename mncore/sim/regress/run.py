@@ -194,6 +194,20 @@ def configure_unit_depths(defines) -> None:
     BUILD = BUILD.with_name(BUILD.name + f"_l1aw{l1aw}_l2aw{l2aw}")
 
 
+def unit_depth_defines(l1bm: int, l2bm: int) -> list:
+    """WP45: the defines of configure_unit_depths for a device's L1BM / L2BM depths in long words (e.g. from its INFO;
+    0 = absent): [] for 1,024 / 2,048 (M2, M3); the L2BM of 32,768 is the one in the SDRAM (TB_L2SD=1). For the board
+    tools (fpga/top_vpe/hwrun.py, hwcheck.py): configure_vpe(...) then configure_unit_depths(unit_depth_defines(...))."""
+    out = []
+    if l1bm and l1bm != 1024:
+        out.append(f"TB_L1AW={l1bm.bit_length() - 1}")
+    if l2bm == 1 << 15:
+        out.append("TB_L2SD=1")
+    elif l2bm and l2bm != 2048:
+        out.append(f"TB_L2AW={l2bm.bit_length() - 1}")
+    return out
+
+
 def probe_text() -> str:
     """The probe of the configuration: the whole state of the implemented PEs at the end."""
     if PROBE == "pe":
