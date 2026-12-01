@@ -96,7 +96,7 @@ SIM = [
                 "ja": "vpe16 を共有の演算器 mn_ux（UX 3）で: 行列を除く全ユニット"},
          sel={"en": "every program the official emulator ran", "ja": "公式エミュレータが実行できた全本"},
          fit={"en": "fits: board M3, LUT4", "ja": "載る: 実機 M3、LUT4"},
-         res=["mncore/fpga/top_m3/logs/nextpnr_m3.log"]),
+         res=["mncore/fpga/top_m3/logs/nextpnr_m3h.log"]),
 ]
 
 # The hardware runs (committed tables). rtl: the committed RTL table of the same configuration (the board's
@@ -162,11 +162,16 @@ HW = [
          units={"en": "the mnrun set after the d get change, 10 programs",
                 "ja": "d get の変更の後の mnrun の組で 10 本"},
          res=[]),
-    dict(name="M3", wp="WP39", table="mncore/fpga/top_m3/logs/hw_m3_m2_all.tsv", rtl="results_vpe16_ux3.tsv",
+    dict(name="M3", wp="WP39, WP44", table="mncore/fpga/top_m3/logs/hw_m3h_m2_all.tsv", rtl="results_vpe16_ux3.tsv",
          topo="m3", rule="zero", pes="64", lm="2,048",
-         units={"en": "64 virtual PEs, all units but the matrix (shared unit)",
-                "ja": "仮想 PE 64、行列を除く全ユニット（共有の演算器）"},
-         res=["mncore/fpga/top_m3/logs/nextpnr_m3.log"]),
+         units={"en": "64 virtual PEs, all units but the matrix (shared unit); HASH_MEM (WP44)",
+                "ja": "仮想 PE 64、行列を除く全ユニット（共有の演算器）。HASH_MEM（WP44）"},
+         res=["mncore/fpga/top_m3/logs/nextpnr_m3h.log"]),
+    dict(name="M3 (64-PE set)", wp="WP44", table="mncore/fpga/top_m3/logs/hw_m3h_vpe16_all.tsv",
+         rtl="results_vpe16_ux3.tsv", topo="m3", rule="zero", pes="64", lm="2,048",
+         units={"en": "M3, every program of the 64-PE regression (results_vpe16_ux3.tsv)",
+                "ja": "M3 で 64 PE の回帰の全本（results_vpe16_ux3.tsv）"},
+         res=["mncore/fpga/top_m3/logs/nextpnr_m3h.log"]),
     dict(name="M3 (FizzBuzz)", wp="WP39", table="mncore/fpga/top_m3/logs/hw_m3_fizzbuzz.tsv",
          rtl="results_vpe16_ux3.tsv", topo="m3", rule="zero", pes="64", lm="2,048",
          units={"en": "M3, problems/challenge/20.fizzbuzz/answer.vsm", "ja": "M3 で problems/challenge/20.fizzbuzz/answer.vsm"},
@@ -183,6 +188,26 @@ HW_NOT_COUNTED = [
     ("mncore/fpga/top_m3/logs/hw_m3a_fizzbuzz.tsv",
      {"en": "the 11-26 M3 (LUT4 79.6 %), superseded by the final M3",
       "ja": "11-26 の M3（LUT4 79.6 %）。最終版で置き換え"}),
+    ("mncore/fpga/top_m3/logs/hw_m3_m2_all.tsv",
+     {"en": "the WP39 run of the M2 set (M3 without HASH_MEM, every d get read, 9,074 s); superseded by "
+            "hw_m3h_m2_all.tsv (WP44, the same classes on every program)",
+      "ja": "WP39 の M2 の本の実行（HASH_MEM のない M3、d get をすべて読む、9,074 秒）。hw_m3h_m2_all.tsv"
+            "（WP44、全本で同じ分類）で置き換え"}),
+    ("mncore/fpga/top_m3/logs/hw_m3h_quick.tsv",
+     {"en": "WP44: hwrun.py --quick (15 programs of the M2 set); the same rows as hw_m3h_m2_all.tsv",
+      "ja": "WP44: hwrun.py --quick（M2 の本の 15 本）。hw_m3h_m2_all.tsv と同じ行"}),
+    ("mncore/fpga/top_m3/logs/hw_m3h_fullread25.tsv",
+     {"en": "WP44: hwrun.py --full-read on 25 programs (every d get read); the same rows as hw_m3h_m2_all.tsv",
+      "ja": "WP44: 25 本を hwrun.py --full-read で（d get をすべて読む）。hw_m3h_m2_all.tsv と同じ行"}),
+    ("mncore/fpga/top_m3/logs/hw_m3_quick15_before_w0.tsv",
+     {"en": "WP44 timing: the 15 programs of --quick on the WP39 M3 with the host tools of before WP44",
+      "ja": "WP44 の時間の測定: --quick の 15 本を WP39 の M3 で、WP44 の前のホストのツールで"}),
+    ("mncore/fpga/top_m3/logs/hw_m3_quick15_before_wp43w4096.tsv",
+     {"en": "WP44 timing: as hw_m3_quick15_before_w0.tsv with WP43's --window 4096",
+      "ja": "WP44 の時間の測定: hw_m3_quick15_before_w0.tsv を WP43 の --window 4096 で"}),
+    ("mncore/fpga/top_m3/logs/hw_m3_quick15_batched.tsv",
+     {"en": "WP44 timing: the 15 programs on the WP39 M3 (no HASH_MEM) with WP44's batches (full read)",
+      "ja": "WP44 の時間の測定: 15 本を WP39 の M3（HASH_MEM なし）で、WP44 のまとめ送り（全読み出し）で"}),
 ]
 
 # Value pairs (RTL / reduced Rust, 64-bit long words) of known divergences of the reduced-topology Rust run.
@@ -920,6 +945,8 @@ def render_unsupported(model, lang) -> list:
     causes = Counter(cause_of(r["ev"], lang) for r in m3s["rows"] if r["cls"] in ("range", "range_rust"))
     m3hw = next((h for h in model["hws"] if h["cfg"]["name"] == "M3"), None)
     nb = len(m3hw["rows"]) if m3hw else 0
+    m3all = next((h for h in model["hws"] if h["cfg"]["name"] == "M3 (64-PE set)"), None)   # WP44
+    na = len(m3all["rows"]) if m3all else 0
     ok = sum(c[k] for k in PASS)
     sep = "、" if J else ", "
     ftxt = sep.join(f"`{k}` {v}" for k, v in fields.most_common())
@@ -927,13 +954,16 @@ def render_unsupported(model, lang) -> list:
     if J:
         out += [f"**M3 で残るもの**: `m3`（64 PE、行列を除く全ユニット）では {n(ok)} / {n(len(m3s['rows']))} 本が正解と一致する。"
                 f"E_UNSUPPORTED は {n(c['unsup'])} 本（{ftxt}。M3 には行列レジスタがない）、E_RANGE は "
-                f"{n(c['range'] + c['range_rust'])} 本（{ctxt}）。実機の M3 で回したのは M2 の {nb} 本（4 章）で、"
-                "ほかの本は M3 の RTL のシミュレーションだけ。", ""]
+                f"{n(c['range'] + c['range_rust'])} 本（{ctxt}）。"
+                + (f"実機の M3 では M2 の {nb} 本と、`m3` の全 {n(na)} 本を回した（4 章）。" if na else
+                   f"実機の M3 で回したのは M2 の {nb} 本（4 章）で、ほかの本は M3 の RTL のシミュレーションだけ。"), ""]
     else:
         out += [f"**What remains on M3**: on `m3` (64 PEs, every unit but the matrix) {n(ok)} / "
                 f"{n(len(m3s['rows']))} programs match. {n(c['unsup'])} stop at E_UNSUPPORTED ({ftxt}; M3 has no "
-                f"matrix registers) and {n(c['range'] + c['range_rust'])} at E_RANGE ({ctxt}). The M3 board ran the "
-                f"{nb} M2 programs (section 4); the other programs ran on the M3 RTL in simulation only.", ""]
+                f"matrix registers) and {n(c['range'] + c['range_rust'])} at E_RANGE ({ctxt}). "
+                + (f"The M3 board ran the {nb} M2 programs and all {n(na)} programs of `m3` (section 4)." if na else
+                   f"The M3 board ran the {nb} M2 programs (section 4); the other programs ran on the M3 RTL in "
+                   "simulation only."), ""]
     out += ["- コーパスが通らない形で、設計で止める（E_UNSUPPORTED）ものは [divergences.md](../divergences.md) の"
             "「Where this FPGA implementation differs」にある（d の行列 MAU、`rsv_162` / `rsv_164` が 0 でない語、"
             "完了が 2 つあるタグの wait、公式が異常終了する MV の形など）。" if J else
