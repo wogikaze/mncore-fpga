@@ -20,6 +20,9 @@ with --quick / --parallel each run.py builds its own model with a share of the c
   vpe1    run.py --vpe 1 --m2                          (results_vpe1.tsv)
   vpe16   run.py --vpe 16                              (results_vpe16.tsv)
   m3      run.py --vpe 16 --define TB_UX=3             (results_vpe16_ux3.tsv; WP39: M3, the shared unit mn_ux)
+  m4l2    run.py --vpe 16 --define TB_UX=3 --define TB_L2SD=1 --define TB_L1AW=11
+                                                       (results_m4l2.tsv; WP45: M3 with the L2BM in the SDRAM,
+                                                       32,768 long words, and the L1BM of 2,048)
 
 The full runs go one after the other, each with all the jobs (-j, default run.py's: the CPU count - 2).
 --quick: run.py --quick (per corpus group and result class, the shortest program); the configurations run at
@@ -54,8 +57,10 @@ CONFIGS = [
     ("vpe1", ["--vpe", "1", "--m2"]),
     ("vpe16", ["--vpe", "16"]),
     ("m3", ["--vpe", "16", "--define", "TB_UX=3"]),     # WP39: M3, the units on the shared unit mn_ux
+    # WP45: M3 with the L2BM in the SDRAM (32,768 long words) and the L1BM of 2,048 long words
+    ("m4l2", ["--vpe", "16", "--define", "TB_UX=3", "--define", "TB_L2SD=1", "--define", "TB_L1AW=11"]),
 ]
-WEIGHT = {"vpe16": 4, "m3": 4}          # the share of the jobs when the configurations run at the same time
+WEIGHT = {"vpe16": 4, "m3": 4, "m4l2": 4}   # the share of the jobs when the configurations run at the same time
 SUMMARY = re.compile(r"^\[rtl\] \d+ programs in .*with the build\); simulation cpu (\d+) s, programs (\d+) s, "
                      r"longest (\d+) s", flags=re.MULTILINE)
 

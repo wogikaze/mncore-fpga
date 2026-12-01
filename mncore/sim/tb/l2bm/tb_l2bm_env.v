@@ -125,7 +125,10 @@ module tb_l2bm_env #(
         .b_rsp_valid(c_rsp_valid), .b_rsp_rdata(c_rsp_rdata),
         .dar_re(dar_re), .dar_raddr(dar_raddr), .dar_rdata(dar_rdata),
         .red_ok(1'b1), .rx_start(rx_start), .rx_job(rx_job), .rx_done(rx_done), .rx_res(rx_res),
-        .rx_val(rx_val));
+        .rx_val(rx_val),
+        // the L2BM in the BSRAM (SD = 0, WP45): no SDRAM
+        .sd_req_valid(), .sd_req_ready(1'b0), .sd_req_we(), .sd_req_addr(), .sd_req_wdata(), .sd_req_wmask(),
+        .sd_rsp_valid(1'b0), .sd_rsp_rdata(64'd0));
     generate
         if (RRN == 3) begin : g_ux
             // WP39: the shared unit, the L2BM's alone here (red_ok = 1)

@@ -105,7 +105,8 @@ COMMITTED = {("build", ""): "results.tsv", ("mab", ""): "results_mab.tsv", ("mab
              ("m2", "_TB_FPALU0_TB_MAU0_TB_BFN0"): "results_m2_board.tsv",
              ("m2", "_TB_FPALU0_TB_MAU0_TB_BFN0_TB_REPLICA1"): "results_m2_board_replica.tsv",
              ("vpe1_lm11", ""): "results_vpe1.tsv", ("vpe16_lm11", ""): "results_vpe16.tsv",
-             ("vpe16_lm11", "_TB_UX3"): "results_vpe16_ux3.tsv"}
+             ("vpe16_lm11", "_TB_UX3"): "results_vpe16_ux3.tsv",
+             ("vpe16_lm11_l1aw11_l2aw15", "_TB_UX3_TB_L2SD1_TB_L1AW11"): "results_m4l2.tsv"}    # WP45
 
 
 def committed_table(build: Path, tag: str):
