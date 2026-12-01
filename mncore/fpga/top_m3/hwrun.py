@@ -8,7 +8,8 @@ mncore/fpga/top_vpe/hwrun.py (WP34) for M3: the configuration comes from INFO (t
 LM depth, the units), the programs are the runs of `python mncore/sim/regress/run.py --vpe N_MAB --define
 TB_UX=3` (build/vpe<N_MAB>_lm<LM_AW>/: the official run with the 64-PE probe and the zero-rule Rust run),
 and "as rtl" compares with that RTL table (results_TB_UX3.tsv; with L2MV = 0 results_TB_L2MV0_TB_UX3.tsv).
-The board must be locked first (contract 06 section 9): C:\\wgkz\\nano20k\\mncore\\.board.lock.
+The board must be locked first (contract 06 section 9): mncore/.board.lock of the main checkout (or
+$NANO20K_BOARD_LOCK).
 
 WP44: M3 with HASH = 1 (the default of build.py) has HASH_MEM: the probe is compared on the board by the
 CRC-64 of each range (only the ranges that differ from both the official and the Rust run are read), the

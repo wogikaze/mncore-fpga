@@ -15,7 +15,8 @@ WR_MEM, d get -> RD_MEM) and the d get records are compared with the official (c
 units) and with the Rust run: pass b, pass c, mismatch or the stop, as run.py. "as rtl" compares with the
 RTL simulation of the same configuration (build/vpe<N>_lm<A>/results<tag>.tsv of run.py --vpe N --lm-aw A
 [--vpe-units 0|2] [--define TB_FPALU=<n>] [--define TB_MAU=0] [--define TB_BFN=0] [--define TB_REPLICA=1]).
-The board must be locked first (contract 06 section 9): C:\\wgkz\\nano20k\\mncore\\.board.lock.
+The board must be locked first (contract 06 section 9): mncore/.board.lock of the main checkout (or
+$NANO20K_BOARD_LOCK).
 
 WP44 (the regression in minutes):
   - The commands between two RUNs go out as one batch (--window, response bytes in flight, default 4096;
@@ -50,7 +51,11 @@ import mnhost  # noqa: E402
 import simexec  # noqa: E402
 import hwcheck  # noqa: E402
 
-LOCK = Path(r"C:\wgkz\nano20k\mncore\.board.lock")
+sys.path.insert(0, str(ROOT / "mncore" / "tools"))
+import sitepaths  # noqa: E402  (WP42b: the paths of the machine)
+
+# contract 06 section 9: $NANO20K_BOARD_LOCK, else mncore/.board.lock of the main checkout (docs/tools.md)
+LOCK = sitepaths.board_lock()
 WINDOW = [4096]                 # --window (WP43; WP44: the batches, default 4096)
 DESIGN_ID = 0x06
 COLS = ["path", "groups", "words", "steps", "compared", "result", "cls", "vs_rtl", "seconds", "detail"]
