@@ -415,8 +415,11 @@ module mn_mab_mat #(
                         (p_f & (tp == 2'd0)) ? {7'd0, pp, 1'b0, (|ta_lo) & (|tb_lo), 3'd0} :
                         {12'd0, pp};
 
-    // y element of output element tk (single), with e / sign / zeroc
-    wire [31:0] y_raw = w_extc ? h2s(mt_y[127 - 16 * tk -: 16]) : mt_y[127 - 32 * tk -: 32];
+    // y element of output element tk (single), with e / sign / zeroc: one word select (word tk, or with e the word of
+    // half tk), then the half (the same as h2s(y[127 - 16 tk -: 16]) / y[127 - 32 tk -: 32])
+    wire [1:0]  y_wi  = w_extc ? {1'b0, tk[1]} : tk;
+    wire [31:0] y_w   = mt_y[127 - 32 * y_wi -: 32];
+    wire [31:0] y_raw = w_extc ? h2s(tk[0] ? y_w[15:0] : y_w[31:16]) : y_w;
     wire [31:0] y_el  = w_zeroc ? 32'd0 : (y_raw ^ {w_signc, 31'd0});
 
     // the rounder: mn_mab_mrnd, or (VMAT, WP46) the micro-coded job MRND of the shared unit mn_ux (kind 6,

@@ -584,26 +584,27 @@ module mn_pe_core #(
     // ALUs (and msl / msr / bfn) take them rounded from here (one mn_alu_rnd instead of two in
     // each ALU, WP21); otherwise the integer ALU rounds itself. ?mwrite takes its h `r` (extb)
     // from here too (MAT = 1).
-    wire [127:0] gbus_xy, gbus_rr;
+    wire [127:0] gbus_xy;
+    wire mw_rnd = mw_act & mau_extb & (mau_dmode == 2'b10);   // hmwrite ...r
+    // the h matrix MAU's x with exta (`hmfma $lx $llr[..]r ...`, WP46) is rounded the same way; a word has one of
+    // them (?mwrite and the matrix MAU exclude each other): port b (?mwrite) and the x of port a (matrix MAU) take
+    // gbus_xy like x / y
+    wire mx_rnd = mw_rnd | (mat_act & mau_exta & (mau_dmode == 2'b10));
     generate
         if (GRND) begin : g_grnd
             wire [127:0] gbus_r;
             mn_alu_rnd u_rnd (.d(gbus), .q(gbus_r));
             // x / y with their `r` (other ports: the bus as it is, so that the shared unit's gather takes
-            // gbus_xy for every port, WP39)
-            wire use_r = (glow[0] & alu_rounda) | (glow[1] & alu_roundb);
+            // gbus_xy for every port, WP39), and a / b of the matrix words above
+            wire use_r = (glow[0] & alu_rounda) | (glow[1] & alu_roundb) | ((glow[2] | glow[3]) & mx_rnd);
             assign gbus_xy = use_r ? gbus_r : gbus;
-            assign gbus_rr = gbus_r;
         end else begin : g_nogrnd
             assign gbus_xy = gbus;
-            assign gbus_rr = gbus;
+            /* verilator lint_off UNUSEDSIGNAL */
+            wire unused_mxr = mx_rnd;   // one PE without an FP ALU: no matrix
+            /* verilator lint_on UNUSEDSIGNAL */
         end
     endgenerate
-    wire mw_rnd = mw_act & mau_extb & (mau_dmode == 2'b10);   // hmwrite ...r
-    // the h matrix MAU's x with exta (`hmfma $lx $llr[..]r ...`, WP46) is rounded the same way; a word has one of
-    // them (?mwrite and the matrix MAU exclude each other), so one bus serves port b (?mwrite) and the x of port a
-    wire mx_rnd = mw_rnd | (mat_act & mau_exta & (mau_dmode == 2'b10));
-    wire [127:0] gbus_m = mx_rnd ? gbus_rr : gbus;
 
     reg [127:0] px, py, pa, pb, pc;   // port registers
     wire run_x = (ph == P_RUN) & lsu_opr_valid & ~unsup_q;   // executing the step
@@ -632,7 +633,7 @@ module mn_pe_core #(
         if (g_on & glow[0]) px <= gbus_xy;
         if (g_on & glow[1]) py <= gbus_xy;
         if (g_on & glow[2]) pa <= gbus;
-        if (g_on & glow[3]) pb <= gbus_m;
+        if (g_on & glow[3]) pb <= gbus_xy;
         if (g_on & glow[4]) pc <= gbus;
     end
     // check-only pass of an xpe word: x of cycle iss_c, straight from the bus
@@ -644,7 +645,7 @@ module mn_pe_core #(
     // in problems/challenge/18.inversion-small, which the 1-MAB matrix set did not have)
     assign mg_valid = MX & g_on & glow[2] & rdo_q;
     assign mg_cycle = iss_c;
-    assign mg_x     = gbus_m[127:64];
+    assign mg_x     = gbus_xy[127:64];
     assign fr_req   = g_req & fr_g & ~fr_rdy;
     assign fr_sel   = (gcode == 4'd11);
     assign fr_cycle = iss_c;
