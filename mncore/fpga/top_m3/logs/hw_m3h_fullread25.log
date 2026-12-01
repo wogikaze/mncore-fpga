@@ -1,0 +1,28 @@
+# hwrun vpe 2026-12-01 23:11:40: design 0x07, 27000000 Hz, 2000000 baud, imem 512, topo (1, 1, 1, 16, 4), LM 2048, units L1BM / L2BM / MV, FPALU=1 MAU=1 BFN=1 REPLICA=0, rtl table vpe16_lm11/results_TB_UX3.tsv and results_vpe16_ux3.tsv (811 rows), 25 programs; full read; window 4096, 10 workers
+[1/25] pass b                   as rtl     29 words    29 steps 109824 lw   13.32 s  docs/mnist-golf/submissions/12.divrow-vec.vsm  rust ok off_rust same vs_rust pass
+[2/25] pass b                   as rtl     16 words    16 steps 109824 lw   12.64 s  docs/mnist-golf/submissions/14.exp.vsm  rust ok off_rust same vs_rust pass
+[3/25] pass b                   as rtl      7 words     7 steps 109824 lw   11.88 s  docs/mnist-golf/submissions/15.onehot-mini.vsm  rust ok off_rust same vs_rust pass
+[4/25] pass b                   as rtl     24 words    24 steps 109824 lw   12.13 s  docs/mnist-golf/submissions/16.onehot.vsm  rust ok off_rust same vs_rust pass
+[5/25] pass b                   as rtl      5 words     5 steps 109824 lw   11.89 s  docs/mnist-golf/submissions/17.dram-dl-256-16.vsm  rust ok off_rust same vs_rust pass
+[6/25] pass c                   as rtl      6 words     6 steps 109824 lw   12.02 s  docs/mnist-golf/submissions/18.dram-ul-256-16.vsm 704 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[7/25] pass b                   as rtl     19 words    19 steps 109824 lw   11.99 s  docs/mnist-golf/submissions/19.dram-dl-256-16p.vsm  rust ok off_rust same vs_rust pass
+[8/25] pass c                   as rtl     10 words    10 steps 109824 lw   12.38 s  docs/mnist-golf/submissions/20.dram-ul-256-16p.vsm 896 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[9/25] pass b                   as rtl     12 words    12 steps 109824 lw   11.95 s  docs/mnist-golf/submissions/21.dram-dl-256-16-l2b.vsm  rust ok off_rust same vs_rust pass
+[10/25] pass b                   as rtl      8 words     8 steps 109824 lw   11.99 s  docs/mnist-golf/submissions/22.dram-dl-1024-16.vsm  rust ok off_rust same vs_rust pass
+[11/25] E_RANGE as rust          as rtl     68 words     0 steps      0 lw    1.74 s  docs/mnist-golf/submissions/23.dram-dl-256-1024.vsm word 0 at word 0
+[12/25] pass b                   as rtl      4 words     4 steps 109824 lw   11.85 s  docs/mnist-golf/submissions/24.dram-dl-16.vsm  rust ok off_rust same vs_rust pass
+[13/25] pass c                   as rtl      4 words     4 steps 109824 lw   11.86 s  docs/mnist-golf/submissions/25.dram-ul-16.vsm 112 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[14/25] E_RANGE as rust          as rtl     39 words     4 steps      0 lw    0.15 s  docs/mnist-golf/submissions/26.dram-dl-16-1024.vsm word 4 at word 4
+[15/25] pass c                   as rtl     13 words    13 steps 109824 lw   12.32 s  docs/mnist-golf/submissions/27.dram-ul-16-1024.vsm 2816 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[16/25] pass c                   as rtl      7 words     7 steps 109824 lw   11.88 s  docs/mnist-golf/submissions/28.dram-dl-16-16.vsm 1728 differ, 0 only official, 0 only board rust ok off_rust differ(L1BM,L2BM,LM0) vs_rust pass
+[17/25] pass b                   as rtl      8 words     8 steps 109824 lw   11.98 s  docs/mnist-golf/submissions/29.dram-ul-16-16.vsm  rust ok off_rust same vs_rust pass
+[18/25] pass b                   as rtl     10 words    10 steps 109824 lw   11.86 s  docs/mnist-golf/submissions/30.dram-dl-256.vsm  rust ok off_rust same vs_rust pass
+[19/25] pass b                   as rtl      7 words     7 steps 109824 lw   11.99 s  docs/mnist-golf/submissions/31.dram-ul-256.vsm  rust ok off_rust same vs_rust pass
+[20/25] pass b                   as rtl     24 words    24 steps 109824 lw   12.68 s  docs/mnist-golf/submissions/6.subrow-vec.vsm  rust ok off_rust same vs_rust pass
+[21/25] pass c                   as rtl      8 words     8 steps 109824 lw   11.95 s  docs/mnist-golf/submissions/8.sumcol.vsm 24 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[22/25] pass c                   as rtl     21 words    21 steps 109824 lw   12.44 s  mncompile/benchmarks/results/11.square-sum/kernel.vsm 72 differ, 0 only official, 0 only board rust ok off_rust differ(L1BM,L2BM,LM1) vs_rust pass
+[23/25] pass b                   as rtl     56 words    56 steps 109824 lw   12.70 s  mncompile/benchmarks/results/12.divrow-vec/kernel.vsm  rust ok off_rust same vs_rust pass
+[24/25] pass c                   as rtl     43 words    43 steps 118016 lw   15.95 s  mncompile/benchmarks/results/16.count-up/kernel.vsm 17920 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[25/25] pass b                   as rtl     44 words    44 steps 109824 lw   12.21 s  mncompile/benchmarks/results/16.onehot/kernel.vsm  rust ok off_rust same vs_rust pass
+# 25 programs in 303 s (the board loop 303 s, the board 286 s); link: crc_err 0 frame_err 0 overrun 0 timeout 0, host retries 1 (last: batch: bad response length 33957 (cmd 0x84) (request 25 of 65, cmd 0x04, 26 in flight))
+# pass 23/25 (official or the zero-rule Rust run); as the RTL simulation 25/25; total 303 s

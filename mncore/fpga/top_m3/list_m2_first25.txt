@@ -1,0 +1,26 @@
+# WP44: the first 25 programs of list_m2.txt (15 pass b, 8 pass c, 2 E_RANGE as rust): the --full-read check
+docs/mnist-golf/submissions/12.divrow-vec.vsm
+docs/mnist-golf/submissions/14.exp.vsm
+docs/mnist-golf/submissions/15.onehot-mini.vsm
+docs/mnist-golf/submissions/16.onehot.vsm
+docs/mnist-golf/submissions/17.dram-dl-256-16.vsm
+docs/mnist-golf/submissions/18.dram-ul-256-16.vsm
+docs/mnist-golf/submissions/19.dram-dl-256-16p.vsm
+docs/mnist-golf/submissions/20.dram-ul-256-16p.vsm
+docs/mnist-golf/submissions/21.dram-dl-256-16-l2b.vsm
+docs/mnist-golf/submissions/22.dram-dl-1024-16.vsm
+docs/mnist-golf/submissions/23.dram-dl-256-1024.vsm
+docs/mnist-golf/submissions/24.dram-dl-16.vsm
+docs/mnist-golf/submissions/25.dram-ul-16.vsm
+docs/mnist-golf/submissions/26.dram-dl-16-1024.vsm
+docs/mnist-golf/submissions/27.dram-ul-16-1024.vsm
+docs/mnist-golf/submissions/28.dram-dl-16-16.vsm
+docs/mnist-golf/submissions/29.dram-ul-16-16.vsm
+docs/mnist-golf/submissions/30.dram-dl-256.vsm
+docs/mnist-golf/submissions/31.dram-ul-256.vsm
+docs/mnist-golf/submissions/6.subrow-vec.vsm
+docs/mnist-golf/submissions/8.sumcol.vsm
+mncompile/benchmarks/results/11.square-sum/kernel.vsm
+mncompile/benchmarks/results/12.divrow-vec/kernel.vsm
+mncompile/benchmarks/results/16.count-up/kernel.vsm
+mncompile/benchmarks/results/16.onehot/kernel.vsm
