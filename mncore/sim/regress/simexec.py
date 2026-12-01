@@ -5,7 +5,7 @@
 - Scheduling: the programs run in worker processes (the comparison of the 64-PE probes is Python work that the
   GIL would serialise), the longest first: the seconds of the previous run of the same configuration and backend
   (BUILD/times<tag>.<backend>.tsv), else its clocks (BUILD/results<tag>.tsv, then the committed table), else first.
-- --quick: per corpus group and per result class of the previous table, the shortest program.
+- --quick: per corpus group and per result class of the committed table, the program with the fewest clocks.
 """
 from __future__ import annotations
 
