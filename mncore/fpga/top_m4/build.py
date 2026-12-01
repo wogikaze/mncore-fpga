@@ -97,6 +97,8 @@ def main(argv=None) -> int:
     ap.add_argument("--files", help="another file list (default files.txt; e.g. a trial with other RTL)")
     ap.add_argument("--router", choices=("router1", "router2"), help="nextpnr --router (default nextpnr's)")
     ap.add_argument("--pnr-tag", default="", help="suffix of the nextpnr products (pnr<seed><tag>.json, logs)")
+    ap.add_argument("--threads", type=int, help="nextpnr --threads (the HeAP placer and router2 use them)")
+    ap.add_argument("--no-tmdriv", action="store_true", help="nextpnr --no-tmdriv (no timing-driven placement)")
     a = ap.parse_args(argv)
 
     if a.fs:
@@ -149,7 +151,8 @@ def main(argv=None) -> int:
         cmd = ["nextpnr-himbaechel", "--json", str(synth), "--write", str(pnr), "--device", DEVICE,
                "--vopt", f"family={FAMILY}", "--vopt", f"cst={(HERE / 'top_m4.cst').as_posix()}",
                "--freq", str(freq), "--seed", seed, "--timing-allow-fail"] + \
-              (["--router", a.router] if a.router else [])
+              (["--router", a.router] if a.router else []) + \
+              (["--threads", str(a.threads)] if a.threads else []) + (["--no-tmdriv"] if a.no_tmdriv else [])
         print(f"== nextpnr seed {seed} ({freq} MHz)", flush=True)
         procs[seed] = (subprocess.Popen(cmd, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, text=True), log,
                        time.time())
