@@ -154,6 +154,16 @@ L1BM n0c0b0 0x0010 0000000000000000
   - 公式で照合済みの固定サンプルは、`vectors_fixed/` のほかに、各 unit の tb 配下に置いてよい（例: `mncore/sim/tb/fpu_fp/probe/`）。
   - Sim 側の修正は後で行う（viz/core のブランチ）。
 
+### 回帰の回し方（WP43 以降）
+
+- RTL を変えたら `python mncore/sim/regress/all.py --quick` を回す（7 構成の代表 113 本、約 1 分）。WP を終える前に `all.py` で全件を回す（7 構成 2,194 本、約 8 分）。
+- 既定のシミュレータは Verilator（`--sim auto`）。WSL の `~/opt` に置いた OSS CAD Suite Linux 版を使う（`docs/tools.md`）。Ubuntu の 5.020 は使えない。
+- iverilog の経路（`--sim iverilog`）は公開版の標準として残す。テストベンチの Verilator 用の部分は `TB_VERILATOR` で分け、iverilog での動作を変えない。
+- 両方の結果（`result`、`steps`、`clocks`、`compared`、`detail`、`cls`）は全本で同じでなければならない。違ったら RTL の X の扱いかテストベンチの問題として報告する。
+- unit テストも `simrun.py <unit> --sim verilator` で回せる（iverilog で 10 分を超えるものも 1.5 分以内）。
+- `all.py` は公式と Rust の結果のキャッシュ（`sim/regress/build/`）を前提にする。新しい worktree ではまず `run.py` を `--skip-official` なしで回してキャッシュを作る。
+- 構成を足すときは `run.py` の `setup()` に足し、`all.py` の `CONFIGS` と `simexec.COMMITTED` に 1 行ずつ足す。
+
 ## 6. RTL の規約
 
 - **Verilog-2005** と `generate` を使う。テストベンチだけ `iverilog -g2012` の範囲で SystemVerilog を使ってよい。
