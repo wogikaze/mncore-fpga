@@ -14,6 +14,9 @@
 //     mncore/fpga/sdram_test at 27 MHz (WP47).
 //   0: M3's: the core on the 27 MHz board clock, the controller on the rPLL's 54 MHz (CL2, PSDA 11, RDX 1)
 //     with sdr_bus64 ASYNC = 1.
+// SDR_WIN (WP47): the controller's request window, 1 (the default: the head request only, about 150 LUTs
+//   fewer, a long word every 3 clocks at best) or 2 (head + next: the next request's ACTIVATE / PRECHARGE early,
+//   a long word every 2 clocks).
 // The core is reset by the system reset and by the RESET command (core_rst): with SDCLR = 1 it then writes 0
 // to the DRAM / PDM and to the VPE region of the SDRAM, and the units clear their memories.
 //
@@ -53,6 +56,7 @@ module mn_top_m4 #(
     parameter [19:0] DRAM_BASE = 20'h00000,
     parameter SDCLR         = 1,
     parameter SDR_SYNC      = 1,          // 1: the SDRAM controller on the 27 MHz core clock (one clock)
+    parameter SDR_WIN       = 1,          // sdr_ctrl request window: 1 the head only, 2 head + next
     parameter integer SDR_HZ    = (SDR_SYNC != 0) ? 27000000 : 54000000,
     parameter integer IDIV_SEL  = 0,      // f = 27 MHz * (FBDIV_SEL + 1) / (IDIV_SEL + 1), VCO = f * ODIV_SEL
     parameter integer FBDIV_SEL = (SDR_SYNC != 0) ? 0 : 1,
@@ -169,7 +173,8 @@ module mn_top_m4 #(
     wire [63:0] sd_req_wdata, sd_rsp_rdata;
     wire [7:0]  sd_req_wmask;
     wire [31:0] dq_o, dq_oe;
-    sdr_bus64 #(.ASYNC((SDR_SYNC != 0) ? 0 : 1), .QAW((SDR_SYNC != 0) ? 0 : 3), .FREQ_HZ(SDR_HZ), .CL(CL)) u_sdr (
+    sdr_bus64 #(.ASYNC((SDR_SYNC != 0) ? 0 : 1), .QAW((SDR_SYNC != 0) ? 0 : 3), .FREQ_HZ(SDR_HZ), .CL(CL),
+                .WIN(SDR_WIN)) u_sdr (
         .clk(cclk), .rst(rst), .sclk(sclk), .srst(srst), .cfg_rdx(RDX[1:0]),
         .init_done(init_done), .err_addr(err_addr),
         .req_valid(sd_req_valid), .req_ready(sd_req_ready), .req_we(sd_req_we), .req_addr(sd_req_addr),

@@ -34,7 +34,8 @@ module sdr_bus64 #(
     parameter integer T_RFC_NS  = 66,
     parameter integer T_REFI_NS = 7800,
     parameter integer T_INIT_US = 200,
-    parameter integer INIT_CYC  = 0
+    parameter integer INIT_CYC  = 0,
+    parameter integer WIN       = 2        // sdr_ctrl request window (WP47: 1 = the head only, fewer LUTs)
 ) (
     input  wire        clk,
     input  wire        rst,
@@ -91,7 +92,7 @@ module sdr_bus64 #(
     sdr_ctrl #(
         .FREQ_HZ(FREQ_HZ), .CL(CL), .T_RP_NS(T_RP_NS), .T_RCD_NS(T_RCD_NS), .T_RC_NS(T_RC_NS),
         .T_RAS_NS(T_RAS_NS), .T_RRD_NS(T_RRD_NS), .T_WR_NS(T_WR_NS), .T_RFC_NS(T_RFC_NS),
-        .T_REFI_NS(T_REFI_NS), .T_INIT_US(T_INIT_US), .INIT_CYC(INIT_CYC)
+        .T_REFI_NS(T_REFI_NS), .T_INIT_US(T_INIT_US), .INIT_CYC(INIT_CYC), .WIN(WIN)
     ) u_ctrl (
         .clk(c_clk), .rst(c_rst), .cfg_rdx(cfg_rdx), .init_done(c_init_done),
         .cmd_valid(!q_empty), .cmd_ready(cmd_ready),

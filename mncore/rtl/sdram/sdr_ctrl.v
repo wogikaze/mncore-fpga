@@ -11,6 +11,8 @@
 // Scheduling: open-page policy. Column commands are issued strictly in order. While the head
 // request waits, ACTIVATE / PRECHARGE for the next request (if it targets another bank) can be
 // issued early. Auto refresh every T_REFI_NS (precharge-all + refresh).
+// WIN = 1 (WP47): a window of the head request only (no next request: no early ACTIVATE / PRECHARGE,
+// a request every 3 cycles at best instead of 2), about 150 LUTs fewer. WIN = 2 is the design of before.
 // For timing, the row-hit state of the two queued requests and all timing constraints are kept in
 // registers; after any change of the queue or of the bank state the scheduler waits one cycle.
 //
@@ -35,7 +37,8 @@ module sdr_ctrl #(
     parameter integer T_RFC_NS  = 66,
     parameter integer T_REFI_NS = 7800,   // 8192 refreshes / 64 ms (2x the 4096 the part needs)
     parameter integer T_INIT_US = 200,
-    parameter integer INIT_CYC  = 0       // > 0: power-up wait in cycles (simulation shortcut)
+    parameter integer INIT_CYC  = 0,      // > 0: power-up wait in cycles (simulation shortcut)
+    parameter integer WIN       = 2       // request window: 2 head + next, 1 head only (WP47)
 ) (
     input  wire        clk,
     input  wire        rst,
@@ -226,8 +229,10 @@ module sdr_ctrl #(
     sdr_tmr #(.MAXV(M_W)) u_w   (.clk(clk), .rst(rst), .load(pop), .val(is_rd ? L_R2W : L_ONE), .ok(w_ok));
 
     // ------------------------------------------------------------------ request window
-    assign cmd_ready = !n_v;
-    wire acc = cmd_valid && !n_v;
+    // WIN = 1: a request is taken only while the head is empty, so the next entry is never loaded (n_v is
+    // held at 0 below and its logic goes away)
+    assign cmd_ready = (WIN == 1) ? !h_v : !n_v;
+    wire acc = cmd_valid && cmd_ready;
 
     always @(posedge clk) begin
         if (rst) begin
@@ -249,6 +254,7 @@ module sdr_ctrl #(
                 n_v <= 1'b1; n_we <= cmd_we; n_addr <= cmd_addr; n_wd <= cmd_wdata; n_wm <= cmd_wmask;
             end
         end
+        if (WIN == 1) n_v <= 1'b0;
     end
 
     // Row-hit flags of the queued requests. By default they are recomputed from the current

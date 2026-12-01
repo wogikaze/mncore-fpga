@@ -6,6 +6,7 @@
 module tb_sdr_env #(
     parameter integer ASYNC    = 0,
     parameter integer QAW      = 3,         // sdr_bus64 request queue (0: none, ASYNC = 0; WP47)
+    parameter integer WIN      = 2,         // sdr_ctrl request window (1: the head only; WP47)
     parameter integer FREQ_HZ  = 108000000,
     parameter real    P_SDR    = 9.259,     // controller clock period (ns)
     parameter real    P_BUS    = 9.259,     // bus clock period (ASYNC only)
@@ -60,7 +61,7 @@ module tb_sdr_env #(
     localparam integer INIT_CYC = 2200;      // ~20 us instead of 200 us
 
     sdr_bus64 #(
-        .ASYNC(ASYNC), .QAW(QAW), .FREQ_HZ(FREQ_HZ), .CL(CL), .INIT_CYC(INIT_CYC)
+        .ASYNC(ASYNC), .QAW(QAW), .FREQ_HZ(FREQ_HZ), .CL(CL), .INIT_CYC(INIT_CYC), .WIN(WIN)
     ) dut (
         .clk(bclk), .rst(rst), .sclk(sclk), .srst(srst), .cfg_rdx(RDX[1:0]),
         .init_done(init_done), .err_addr(err_addr),
@@ -213,8 +214,8 @@ module tb_sdr_env #(
         done = 1'b0;
         @(negedge rst);
         while (!init_done) @(posedge bclk);
-        $display("[%s] init done at %0t ns (ASYNC=%0d QAW=%0d f=%0d CL=%0d RDX=%0d PH=%.2f)",
-                 NAME, $realtime, ASYNC, QAW, FREQ_HZ, CL, RDX, PH_NS);
+        $display("[%s] init done at %0t ns (ASYNC=%0d QAW=%0d WIN=%0d f=%0d CL=%0d RDX=%0d PH=%.2f)",
+                 NAME, $realtime, ASYNC, QAW, WIN, FREQ_HZ, CL, RDX, PH_NS);
 
         // 1. directed: one row, back to back
         for (k = 0; k < 8; k = k + 1) wr(k, 64'h1111_0000_0000_0000 * k + k, 8'hff);
