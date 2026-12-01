@@ -3,6 +3,12 @@
 
 usage: python mncore/sim/regress/run.py [--pes 1|4] [--only TEXT] [-j N] [--official-jobs N]
            [--skip-official] [--force-official] [--table FILE] [--keep] [--define D] [--matrix]
+           [--sim auto|verilator|iverilog] [--quick]
+
+WP43: --sim verilator (the default when it is available: mncore/sim/verilator/vl.py, in WSL on Windows) or
+iverilog; the same results. The programs run on -j worker processes (default the CPU count - 2), the longest
+first; --quick runs the shortest program of each corpus group and result class. mncore/sim/regress/README.md,
+all.py (every configuration in one command).
 
 --matrix (WP36, with --pes 4 --define TB_MAT=1): the programs that pe1 leaves out only for the
    matrix group (?mwrite / ?mread / ?mfma / msl / msr) instead of pe1 = yes.
@@ -46,7 +52,7 @@ usage: python mncore/sim/regress/run.py [--pes 1|4] [--only TEXT] [-j N] [--offi
    `mnhost.py run` (PROTOCOL.md section 6): load the instruction memory in windows of
    IMEM_DEPTH entries, RUN split at the d lines, d set -> WR_MEM, d get -> RD_MEM. Only the
    implemented PEs exist; d set / d get of other locations and spaces are skipped, `r` lines
-   (DRAM data) too. The script runs on iverilog (tb_core, mn_core).
+   (DRAM data) too. The script runs on tb_core (mn_core), on Verilator or iverilog (--sim).
 3. compare: the RTL's d get values become ndmp records like norm_gpfn3 makes them from the
    emulator's dump (word access -> LM0W.., T 2c+k, OMR entry*4+cycle), and are compared with
    official.ndmp on the implemented PEs: LM0 LM1 GRF0 GRF1 (+ W forms) inside the implemented
@@ -966,7 +972,7 @@ def main(argv=None) -> int:
         sim = compile_sim(log, a.define, backend)
     if a.build_only:
         return 0
-    prev =simexec.read_table(simexec.committed_table(BUILD, tag) or BUILD / f"results{tag}.tsv")
+    prev = simexec.read_table(simexec.committed_table(BUILD, tag) or BUILD / f"results{tag}.tsv")
     est = simexec.estimates(rows, BUILD, tag, backend, simexec.committed_table(BUILD, tag))
     if a.quick:
         rows = simexec.quick_rows(rows, prev, est)

@@ -21,6 +21,7 @@ Settings (environment of the Windows / Linux side):
   NANO20K_VL_CACHE    the cache directory on the Linux side (default $HOME/.cache/nano20k/verilator)
   NANO20K_VL_OPT      the C++ optimisation of the model (default -O2; part of the key)
   NANO20K_VL_JOBS     the parallel jobs of a build (default: the cores of the Linux side)
+  NANO20K_VL_CCACHE   0: the builds do not use ccache (to time a build after an RTL change)
   NANO20K_VL_PLUSARGS more plusargs of every run (e.g. +verilator+rand+reset+2 +verilator+seed+7)
 
 docs/tools.md has the installation (OSS CAD Suite for Linux under ~/opt in WSL, no sudo).
@@ -215,7 +216,7 @@ flock 9
 if [ -x "$C/{key}/Vtb" ]; then echo "CACHED $C/{key}/Vtb"; exit 0; fi
 T=$(mktemp -d "$C/tmp.{key}.XXXXXX")
 cd {shlex.quote(lpath(ROOT))}
-export OBJCACHE=$(command -v ccache || true)
+export OBJCACHE={'' if os.environ.get('NANO20K_VL_CCACHE') == '0' else '$(command -v ccache || true)'}
 printf '%s\\n' {shlex.quote(cmd)} > "$T/cmd.txt"
 if ! {cmd} > "$T/build.log" 2>&1; then
   tail -60 "$T/build.log"; echo "BUILD FAILED (log $T/build.log)"; exit 1
