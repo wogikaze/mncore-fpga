@@ -98,3 +98,7 @@ Set on the side that starts the scripts (Windows, or Linux). None is needed on t
 ## Regression caches
 
 `mncore/sim/regress/all.py` and `run.py --skip-official --skip-rust` compare the RTL with cached official and reduced-topology Rust results in `mncore/sim/regress/build/<configuration>/<program>/` (git-ignored). A fresh clone has none. Then `all.py` lists the missing ones, prints the command that makes them and stops with exit status 3 before any simulation. Make them once per configuration with `python mncore/sim/regress/run.py <configuration arguments> --official-only` (the official tools in WSL and `cargo`), or copy `build/` from a checkout that has them.
+
+## Optional Python package
+
+- `fastcrc` (`uv pip install --python .venv\Scripts\python.exe fastcrc`): a faster CRC-64 for the hardware regression's hash plans (WP44). Without it, a pure-Python CRC is used (about 0.4 s per 64-PE probe, only when a plan is computed; plans are cached).

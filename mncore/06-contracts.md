@@ -161,6 +161,7 @@ L1BM n0c0b0 0x0010 0000000000000000
 - iverilog の経路（`--sim iverilog`）は公開版の標準として残す。テストベンチの Verilator 用の部分は `TB_VERILATOR` で分け、iverilog での動作を変えない。
 - 両方の結果（`result`、`steps`、`clocks`、`compared`、`detail`、`cls`）は全本で同じでなければならない。違ったら RTL の X の扱いかテストベンチの問題として報告する。
 - unit テストも `simrun.py <unit> --sim verilator` で回せる（iverilog で 10 分を超えるものも 1.5 分以内）。
+- 実機の回帰（WP44、M3 = `HASH_MEM` 入り）: `python mncore/fpga/top_m3/hwrun.py --list mncore/fpga/top_m3/list_m2.txt --port COM6`（M2 の 247 本、約 2〜3 分）。`--quick` で各群と分類の代表 15 本（約 10 秒）。`--full-read` は全部を読む（ハッシュを使わない）。
 - `all.py` は公式と Rust の結果のキャッシュ（`sim/regress/build/`）を前提にする。ないときは、足りない本の一覧と作り方（`run.py <構成> --official-only`）を出して終了コード 3 で止まる（`run.py --check-cache`）。新しい worktree では、メインのチェックアウトの `build/` を写すか、キャッシュを作ってから回す。
 - 構成を足すときは `run.py` の `setup()` に足し、`all.py` の `CONFIGS` と `simexec.COMMITTED` に 1 行ずつ足す。
   - あわせて `conformance.py` の `SIM` にも足す（足さないとスクリプトが止まる）。実機の表は `conformance.HW` に足す。
@@ -288,7 +289,9 @@ rsp_valid, rsp_rdata[63:0]   // 読み出しの応答はリクエストの順に
 - デザイン ID: 0x02 は `mn_top_1pe`、0x03 は `mn_top_mab`（1 MAB）。
   - 0x04 は `mn_top_m2`（1 MAB + L1BM + L2BM + MV）。RESET で DRAM / PDM も 0 にする。
   - 0x05 は `mn_top_multi`（WP38 のビットストリームの組。`fpga/multi/set.json`）。PDM / DRAM は RESET コマンドでだけ消し、構成（ビットストリームの読み込み）では消さない。
-  - 0x07 は `mn_top_m3`（WP39 の M3: 64 PE、LM 2048、L1BM / L2BM / MV、共有の演算器 `mn_ux` で MAU・FP ALU 全命令・bfn・縮約。行列なし）。
+  - 0x07 は `mn_top_m3`（WP39 の M3: 64 PE、LM 2048、L1BM / L2BM / MV、共有の演算器 `mn_ux` で MAU・FP ALU 全命令・bfn・縮約。行列なし）。WP44 から `HASH = 1`（`HASH_MEM` 入り）が既定。nextpnr の LUT4 15,428（74.4%）、コア 36.8 MHz、SDRAM 97.5 MHz。
+  - `HASH_MEM`（0x0A、WP44）: `RD_MEM` と同じ要求で、読んだ長語の CRC-64/GO-ISO を返す。`brd_host_if` のパラメータ `HASH` で入れる（既定 0）。入れた設計は INFO が 92 バイトになり、オフセット 88 の能力の欄の bit 0 が立つ。ホストは能力の欄がなければ `RD_MEM` で全部を読む。
+  - 要求のまとめ送り（WP44）: 応答を待たずに送る要求は、FPGA の受信 FIFO に収まる量までにする（PROTOCOL.md の (A) の規則）。BL616 のブリッジでは、まれに FPGA → PC のバイトが落ちる（200〜250 本に 1 回ほど）。ホストは CRC か長さで検出し、そのまとまりを 1 つずつ送り直す。
   - 0x06 は `mn_top_vpe`（WP34 の仮想 PE）。WP34 が提案した 0x05 は WP38 と重なるため、lead が 0x06 に変えた。WP34 の時点のビットストリームは 0x05 なので、作り直してから使う。
   - 空間 ID 0x12 は `$aluf`、0x13 は `$mauf`（WP34）。
 - 複数のビットストリームを要するプログラムの実機実行は `mncore/tools/host/mnrun.py` で行う（区間に分け、状態を引き継ぐ）。実機の回帰は `mnrun.py regress --all`。
