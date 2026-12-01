@@ -201,6 +201,16 @@ HW = [
          rtl="results_vpe16_ux3.tsv", topo="m3", rule="zero", pes="64", lm="2,048",
          units={"en": "M3, problems/challenge/20.fizzbuzz/answer.vsm", "ja": "M3 で problems/challenge/20.fizzbuzz/answer.vsm"},
          res=["mncore/fpga/top_m3/logs/nextpnr_m3.log"]),
+    dict(name="M4", wp="WP47", table="mncore/fpga/top_m4/logs/hw_m4_m2_all.tsv", rtl="results_m4.tsv",
+         topo="m4", rule="zero", pes="64", lm="2,048",
+         units={"en": "64 virtual PEs, every unit with the matrix (VMAT), L2BM in the SDRAM, L1BM 2,048; one 27 MHz clock",
+                "ja": "仮想 PE 64、行列（VMAT）を含む全ユニット、L2BM を SDRAM に、L1BM 2,048。27 MHz の 1 クロック"},
+         res=["mncore/fpga/top_m4/logs/nextpnr_m4.log"]),
+    dict(name="M4 (mnist_train_step)", wp="WP47", table="mncore/fpga/top_m4/logs/hw_m4_mnist.tsv", rtl="results_m4.tsv",
+         topo="m4", rule="zero", pes="64", lm="2,048",
+         units={"en": "M4, viz/core/benchmarks/mnist_train_step.vsm (1,395 words)",
+                "ja": "M4 で viz/core/benchmarks/mnist_train_step.vsm（1,395 語）"},
+         res=["mncore/fpga/top_m4/logs/nextpnr_m4.log"]),
 ]
 # Committed hardware logs that are not counted (superseded runs, partial runs merged into another table).
 HW_NOT_COUNTED = [
