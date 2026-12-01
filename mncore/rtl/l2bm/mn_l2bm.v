@@ -48,6 +48,12 @@
 //   dropped. With RRN = 2 a reduction of the n members of the set among its inputs is that of n
 //   copies of L1B 0's value (n = 2**popcount(immode) for l2bmr; 0, 1 or 2 for l2bmr2): fadd / iadd
 //   scale it by n exactly, the other operations keep it (and / or: 0 or 1), no member: identities.
+// SD = 1 (WP45): the L2BM is in the SDRAM at SD_BASE | address (long words; SD_BASE aligned to 2**15), on the
+//   master port sd_* (contract section 6 bus, read answers in order; mn_core shares it with the MV unit and the
+//   virtual PEs). Only the long words a word accesses go to the SDRAM (no cache): the sequencer's L2BM reads
+//   and writes wait for the bus; port B (MV, host) goes straight through to the SDRAM when the sequencer does
+//   not use the bus. The clear after reset is then the DAR's only (the core's SDCLR clears the SDRAM region).
+//   AW = 15 is the chip's L2BM: its addresses wrap at 2**15 like the official's (no E_RANGE for the L2BM).
 `default_nettype none
 module mn_l2bm #(
     parameter N_L1B = 1,    // L1Bs of the L2B (1..8), L1B 0 .. N_L1B-1 exist (contract N_L1B)
@@ -59,7 +65,9 @@ module mn_l2bm #(
                             // (WP39, port rx_*, when red_ok)
     parameter DAR   = 1,    // 1: DAR (1024 x 32) and DAR buffer (512 x 32); 0: none (E_UNSUPPORTED)
     parameter CLEAR = 1,    // 1: after reset, clear the L2BM, the DAR and its buffer (idle = 0)
-    parameter REPLICA = 0   // 1: absent L1Bs are copies of the implemented ones (WP37, see above)
+    parameter REPLICA = 0,  // 1: absent L1Bs are copies of the implemented ones (WP37, see above)
+    parameter SD    = 0,    // 1: the L2BM in the SDRAM (WP45, port sd_*); 0: in the BSRAM
+    parameter [19:0] SD_BASE = 20'hB0000   // SD: the L2BM region of the SDRAM (long words, aligned to 2**15)
 ) (
     input  wire         clk,
     input  wire         rst,
@@ -114,7 +122,7 @@ module mn_l2bm #(
     input  wire [63:0]  b_req_wdata,
     input  wire [7:0]   b_req_wmask, // a 32-bit half is written when its 4 bits are all 1
     output wire         b_req_err,   // with the accept: address at or beyond 2**AW (dropped)
-    output reg          b_rsp_valid,
+    output wire         b_rsp_valid,
     output wire [63:0]  b_rsp_rdata,
     // ---- DAR read port (MV indirect transfers, WP33): dar_rdata = DAR[dar_raddr] of the clock
     //      where dar_re = 1, valid from the next clock, held while dar_re = 0
@@ -129,7 +137,16 @@ module mn_l2bm #(
     output wire [22:0]  rx_job,
     input  wire         rx_done,
     input  wire [63:0]  rx_res,
-    output wire [63:0]  rx_val
+    output wire [63:0]  rx_val,
+    // ---- SD = 1 (WP45): the SDRAM bus of the L2BM (contract section 6; SD = 0: no request, inputs not used)
+    output wire         sd_req_valid,
+    input  wire         sd_req_ready,
+    output wire         sd_req_we,
+    output wire [22:0]  sd_req_addr,
+    output wire [63:0]  sd_req_wdata,
+    output wire [7:0]   sd_req_wmask,
+    input  wire         sd_rsp_valid,
+    input  wire [63:0]  sd_rsp_rdata
 );
 `include "mn_jfields.vh"
 
@@ -278,7 +295,8 @@ module mn_l2bm #(
     end
     // l2bmi destination: 16 ladr does not wrap at the chip's 8192 (probed)
     wire [16:0] idmax = {2'b00, ac} + 17'd63;
-    wire t_l2 = l2acc & (l2max >= (17'd1 << AW));
+    // (AW = 15, the chip's L2BM: the addresses wrap at 2**15 like the official's, nothing is beyond it; WP45)
+    wire t_l2 = l2acc & (AW < 15) & (l2max >= (17'd1 << AW));
     wire t_l1 = l1acc & ({1'b0, l1max} >= (17'd1 << L1AW));
     wire t_id = o_imc & (|pd) & (idmax >= (17'd1 << L1AW));
     assign chk_trap = t_l2 | t_l1 | t_id;
@@ -385,13 +403,16 @@ module mn_l2bm #(
     wire [12:0] q_adr = (job == J_GATH) ? l_8 : l_16;
 
     // ------------------------------------------------------------------ L2BM memory
-    wire [1:0]    m_we;
-    wire [AW-1:0] m_waddr;
-    wire [63:0]   m_wdata;
-    wire          m_re;
-    wire [AW-1:0] m_raddr;
-    wire [63:0]   m_rdata;
-    mn_ram_1r1w #(.W(64), .AW(AW), .NWE(2), .OREG(0)) u_mem (
+    // SD = 0: the L2BM in the BSRAM (u_mem). SD = 1 (WP45): in the SDRAM (sd_*); u_mem stays with one entry and
+    // no port in use (the same hierarchy), so it is not built
+    localparam integer MAW = (SD != 0) ? 1 : AW;
+    wire [1:0]     m_we;
+    wire [MAW-1:0] m_waddr;
+    wire [63:0]    m_wdata;
+    wire           m_re;
+    wire [MAW-1:0] m_raddr;
+    wire [63:0]    m_rdata;
+    mn_ram_1r1w #(.W(64), .AW(MAW), .NWE(2), .OREG(0)) u_mem (
         .clk(clk), .we(m_we), .waddr(m_waddr), .wdata(m_wdata),
         .re(m_re), .raddr(m_raddr), .rdata(m_rdata));
 
@@ -402,27 +423,90 @@ module mn_l2bm #(
     wire seq_re  = run & (st == S_ITEM) & (((job == J_DARS) & ~dl2b_run) |
                                            ((job == J_L2L1) & ~it_skip & ~it_late));
     wire seq_we  = run & (st == S_L2W);
+    // the sequencer's L2BM access: sq_ok = the read (S_ITEM) / write (S_L2W) is taken in this clock, sq_rv = the
+    // read data sq_rd is there (S_L2R); always with the BSRAM
+    wire        sq_ok;
+    wire        sq_rv;
+    wire [63:0] sq_rd;
 
     // ------------------------------------------------------------------ port B
     wire b_ok  = (b_req_addr < (23'd1 << AW));
-    assign b_req_ready = b_req_we ? ~(seq_we | clr_on) : ~seq_re;
     wire b_go  = b_req_valid & b_req_ready & b_ok;
     wire b_wgo = b_go & b_req_we;
     wire b_rgo = b_go & ~b_req_we;
     assign b_req_err = b_req_valid & b_req_ready & ~b_ok;
-    assign b_rsp_rdata = m_rdata;
+    reg  b_rsp_q;           // SD = 0: the read answer of port B, one clock after its accept
 
     /* verilator lint_off UNUSEDSIGNAL */
     // chip addresses (15 bits); only the low AW bits index the L2BM (chk_trap checked the rest)
     wire [14:0] a2r_c = a2r;
     wire [14:0] a2w_c = a2w;
     /* verilator lint_on UNUSEDSIGNAL */
-    assign m_re    = seq_re | b_rgo;
-    assign m_raddr = seq_re ? a2r_c[AW-1:0] : b_req_addr[AW-1:0];
-    assign m_we    = clr_on ? 2'b11 : seq_we ? 2'b11 :
-                     b_wgo ? {&b_req_wmask[7:4], &b_req_wmask[3:0]} : 2'b00;
-    assign m_waddr = clr_on ? clr_a[AW-1:0] : seq_we ? a2w_c[AW-1:0] : b_req_addr[AW-1:0];
-    assign m_wdata = (clr_on | seq_we) ? wbuf : b_req_wdata;     // wbuf = 0 while clearing
+    generate
+        if (SD == 0) begin : g_bsram
+            assign b_req_ready = b_req_we ? ~(seq_we | clr_on) : ~seq_re;
+            assign b_rsp_valid = b_rsp_q;
+            assign b_rsp_rdata = m_rdata;
+            assign m_re    = seq_re | b_rgo;
+            assign m_raddr = seq_re ? a2r_c[AW-1:0] : b_req_addr[AW-1:0];
+            assign m_we    = clr_on ? 2'b11 : seq_we ? 2'b11 :
+                             b_wgo ? {&b_req_wmask[7:4], &b_req_wmask[3:0]} : 2'b00;
+            assign m_waddr = clr_on ? clr_a[AW-1:0] : seq_we ? a2w_c[AW-1:0] : b_req_addr[AW-1:0];
+            assign m_wdata = (clr_on | seq_we) ? wbuf : b_req_wdata;     // wbuf = 0 while clearing
+            assign sq_ok   = 1'b1;
+            assign sq_rv   = 1'b1;
+            assign sq_rd   = m_rdata;
+            assign sd_req_valid = 1'b0;
+            assign sd_req_we    = 1'b0;
+            assign sd_req_addr  = 23'd0;
+            assign sd_req_wdata = 64'd0;
+            assign sd_req_wmask = 8'd0;
+            /* verilator lint_off UNUSEDSIGNAL */
+            wire unused_sd = ^{sd_req_ready, sd_rsp_valid, sd_rsp_rdata};
+            /* verilator lint_on UNUSEDSIGNAL */
+        end else begin : g_sd
+            // The sequencer has the bus first. Its read goes out when no read of port B is in flight, and port B
+            // waits while the sequencer requests or waits for its read (S_L2R): the reads in flight are always
+            // of one owner, and the answers (in order) go back to it.
+            reg  [5:0] b_nrd;                           // port B reads in flight
+            wire       b_out  = (b_nrd != 6'd0);
+            wire       sq_out = run & (st == S_L2R);    // the sequencer's read is in flight
+            wire       b_free = ~seq_re & ~seq_we & ~sq_out;
+            wire [14:0] sa    = seq_re ? a2r_c : seq_we ? a2w_c : b_req_addr[14:0];
+            assign b_req_ready  = b_free & sd_req_ready;
+            assign b_rsp_valid  = sd_rsp_valid & ~sq_out & b_out;
+            assign b_rsp_rdata  = sd_rsp_rdata;
+            assign sd_req_valid = (seq_re & ~b_out) | seq_we | (b_free & b_req_valid & b_ok);
+            assign sd_req_we    = seq_we | (b_free & b_req_we);
+            assign sd_req_addr  = {3'd0, SD_BASE | {5'd0, sa}};
+            assign sd_req_wdata = seq_we ? wbuf : b_req_wdata;
+            assign sd_req_wmask = seq_we ? 8'hff : {{4{&b_req_wmask[7:4]}}, {4{&b_req_wmask[3:0]}}};
+            assign sq_ok   = sd_req_ready & ((st == S_L2W) | ~b_out);
+            assign sq_rv   = sd_rsp_valid;
+            assign sq_rd   = sd_rsp_rdata;
+            assign m_re    = 1'b0;
+            assign m_raddr = {MAW{1'b0}};
+            assign m_we    = 2'b00;
+            assign m_waddr = {MAW{1'b0}};
+            assign m_wdata = 64'd0;
+            always @(posedge clk) begin
+                if (rst) b_nrd <= 6'd0;
+                else     b_nrd <= b_nrd + {5'd0, b_rgo} - {5'd0, b_rsp_valid};
+            end
+            /* verilator lint_off UNUSEDSIGNAL */
+            // the BSRAM's answer and the BSRAM version's port B answer are not used; the clear is the DAR's only
+            wire unused_sd = ^{m_rdata, b_rsp_q, b_wgo, clr_on};
+            /* verilator lint_on UNUSEDSIGNAL */
+`ifndef SYNTHESIS
+            always @(posedge clk) begin
+                if (!rst && sd_rsp_valid && !sq_out && !b_out)
+                    $display("mn_l2bm: ERROR an SDRAM read answer without a read in flight");
+                if (!rst && b_rgo && (b_nrd == 6'd63))
+                    $display("mn_l2bm: ERROR more than 63 port B reads in flight");
+            end
+`endif
+        end
+    endgenerate
 
     // ------------------------------------------------------------------ L1BM master port
     assign lb_req_valid = run & ((st == S_L1Q) | (st == S_L1W));
@@ -692,19 +776,21 @@ module mn_l2bm #(
 
     // ------------------------------------------------------------------ sequencer
     wire [9:0]  dar_a   = {l2bm_l1adr, l2bm_immode, l2bm_dmode, l2bm_opcode[3:2]};
-    localparam integer CLR_N = (AW > 10) ? (1 << AW) : 1024;
+    // (SD = 1: the DAR and its buffer only, when there is a DAR; the core's SDCLR clears the L2BM in the SDRAM)
+    localparam integer CLR_N = ((AW > 10) && (SD == 0)) ? (1 << AW) : 1024;
     localparam integer CLR_LI = CLR_N - 1;
     localparam [15:0]  CLR_LAST = CLR_LI[15:0];
+    localparam         CLR_ON = (CLEAR != 0) && ((SD == 0) || (DAR != 0));
 
     always @(posedge clk) begin
         if (rst) begin
-            ph          <= (CLEAR != 0) ? P_CLR : P_IDLE;
+            ph          <= CLR_ON ? P_CLR : P_IDLE;
             st          <= S_ITEM;
             job         <= J_DARS;
             cpend       <= 1'b0;
             clr_a       <= 16'd0;
             done        <= 1'b0;
-            b_rsp_valid <= 1'b0;
+            b_rsp_q     <= 1'b0;
             dw_a        <= 10'd0;
             db_r        <= 9'd0;
             ds_prev     <= 1'b0;
@@ -715,7 +801,7 @@ module mn_l2bm #(
             rep_got <= 1'b0;
         end else begin
             done        <= 1'b0;
-            b_rsp_valid <= b_rgo;
+            b_rsp_q     <= b_rgo;
             case (ph)
                 P_CLR: begin
                     clr_a <= clr_a + 16'd1;
@@ -749,22 +835,22 @@ module mn_l2bm #(
                         S_ITEM: begin
                             case (job)
                                 J_DARS: if (dl2b_run) begin wbuf <= 64'd0; st <= S_DB0; end
-                                        else st <= S_L2R;
+                                        else if (sq_ok) st <= S_L2R;          // (SD: the read is taken)
                                 J_DARW: st <= S_DW;
                                 J_GATH: if (prd[u]) st <= S_L1Q;
                                         else begin wbuf <= 64'd0; st <= S_L2W; end
                                 J_RED:  begin fq <= 4'd0; wbuf <= 64'd0; rep_got <= 1'b0; st <= S_FET; end
                                 J_L2L1: if (it_skip) next_u;
                                         else if (it_late) next_k;
-                                        else st <= S_L2R;
+                                        else if (sq_ok) st <= S_L2R;
                                 default: if (it_skip) next_u;                 // J_IMC
                                         else if (it_late) next_k;
                                         else if (prd[i_src]) st <= S_L1Q;
                                         else begin wbuf <= 64'd0; st <= S_L1W; end
                             endcase
                         end
-                        S_L2R: begin
-                            wbuf <= m_rdata;
+                        S_L2R: if (sq_rv) begin                       // (SD: the answer is there)
+                            wbuf <= sq_rd;
                             st   <= (job == J_DARS) ? S_DB0 : S_L1W;
                         end
                         S_L1Q: if (lb_req_ready) begin
@@ -790,7 +876,7 @@ module mn_l2bm #(
                             end
                         end
                         S_L1W: if (lb_req_ready) next_k;
-                        S_L2W: next_k;
+                        S_L2W: if (sq_ok) next_k;                      // (SD: the write is taken)
                         S_DB0: st <= S_DB1;
                         S_DB1: next_k;
                         S_DW: begin

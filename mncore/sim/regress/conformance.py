@@ -5,7 +5,7 @@ usage: python mncore/sim/regress/conformance.py [--check] [--hw NAME=TABLE ...]
        python mncore/sim/regress/conformance.py --collect [--config NAME,...]
 
 Default: reads only committed files and writes the two documents.
-  - the regression tables of the 8 simulation configurations of all.py (mncore/sim/regress/results*.tsv) and the
+  - the regression tables of the simulation configurations of all.py (mncore/sim/regress/results*.tsv) and the
     RTL tables of the board configurations (results_m2_board*.tsv, results_vpe16_v64*.tsv);
   - the hardware tables under mncore/fpga/*/logs/ (HW below; --hw NAME=TABLE replaces the table of one entry,
     e.g. --hw M3=mncore/fpga/top_m3/logs/<new run>.tsv after WP44), the nextpnr logs / summaries of their
@@ -105,6 +105,15 @@ SIM = [
          sel={"en": "the programs the official emulator ran that have the matrix group",
               "ja": "公式エミュレータが実行できた本のうち行列の群を持つもの"},
          fit={"en": "M4 (WP47): not placed yet", "ja": "M4（WP47）: 配置はまだ"}),
+    dict(name="m4l2", table="results_m4l2.tsv",
+         args=["--vpe", "16", "--define", "TB_UX=3", "--define", "TB_L2SD=1", "--define", "TB_L1AW=11"], rule="zero",
+         wp="WP45", pes="64 (16 MABs)", lm="2,048",
+         units={"en": "m3 with the L2BM in the SDRAM (L2SD 1, the chip's 32,768 long words) and the L1BM of 2,048 "
+                      "long words",
+                "ja": "m3 の L2BM を SDRAM に（L2SD 1、チップと同じ 32,768 長語）、L1BM を 2,048 長語に"},
+         sel={"en": "every program the official emulator ran", "ja": "公式エミュレータが実行できた全本"},
+         fit={"en": "the memories of M4 (WP47's board design; yosys estimate in mncore/status/WP-45.md)",
+              "ja": "M4 の記憶（実機は WP47。yosys の見積もりは mncore/status/WP-45.md）"}),
 ]
 
 # The hardware runs (committed tables). rtl: the committed RTL table of the same configuration (the board's
@@ -251,6 +260,7 @@ CLASSES = [
     ("reduced", "reduced Rust", "縮小 Rust と一致"),
     ("mm_rule", "mismatch: replica rule", "不一致: 複製規則"),
     ("mm_rust", "mismatch: zero rule + Rust divergence", "不一致: ゼロ規則 + Rust の食い違い"),
+    ("mm_zero", "mismatch: zero rule, no reduced Rust", "不一致: ゼロ規則（縮小 Rust なし）"),
     ("mm_unknown", "mismatch: unknown", "不一致: 未知"),
     ("unsup", "E_UNSUPPORTED", "E_UNSUPPORTED"),
     ("range_rust", "E_RANGE as Rust", "E_RANGE（Rust と同じ）"),
@@ -262,7 +272,7 @@ CLASSES = [
 CLASS_KEYS = [c[0] for c in CLASSES]
 PASS = {"official", "official_replica", "official_rustdiff", "reduced"}
 OFFICIAL = {"official", "official_replica", "official_rustdiff"}
-EXPLAINED_MM = {"mm_rule", "mm_rust"}
+EXPLAINED_MM = {"mm_rule", "mm_rust", "mm_zero"}
 
 
 # ------------------------------------------------------------------------------------------- reading
@@ -332,6 +342,13 @@ def classify(r: dict, rule: str, ev: dict, zero_cls) -> tuple:
             pairs = [tuple(p.split("/")) for p in ev["rust_pairs"].split(";")]
             if all(p in KNOWN_RUST for p in pairs):
                 return "mm_rust", {k: "; ".join(sorted({KNOWN_RUST[p][k] for p in pairs})) for k in ("en", "ja")}
+        if rule == "zero" and ev and ev.get("cause") == ZERO_ONLY:
+            # WP45: no reduced-Rust reference (the Rust simulator cannot parse the program)
+            return "mm_zero", {"en": "no reduced-Rust run (the Rust simulator cannot parse the program); every long "
+                                     "word where the RTL differs from the official is 0 in the RTL and not 0 in the "
+                                     "official, in the DRAM / L2BM / L1BM: the data of the missing units (zero rule)",
+                               "ja": "縮小 Rust の実行がない（Rust Sim が .vsm を読めない）。RTL が公式と違う長語はすべて "
+                                     "DRAM / L2BM / L1BM で、RTL が 0、公式が 0 以外: 存在しないユニットのデータ（ゼロ規則）"}
         return "mm_unknown", None
     if c.startswith("E_UNSUPPORTED"):
         return "unsup", None
@@ -628,14 +645,14 @@ def render_headline(model, lang) -> list:
     hw_same = sum(1 for h in model["hws"] for r in h["rows"] if r["same"])
     hw_unknown = sum(1 for h in model["hws"] for r in h["rows"] if r["cls"] == "mm_unknown")
     hw_progs = len({r["path"] for h in model["hws"] for r in h["rows"] if r["cls"] in PASS})
-    nmm = c["mm_rule"] + c["mm_rust"] + unknown
+    nmm = c["mm_rule"] + c["mm_rust"] + c["mm_zero"] + unknown
     # board runs that differ from the RTL only because the RTL compared is the all-unit one (mnrun set):
     # the board stops where mnplan.py predicted (no member of the set has the unit combination)
     differ = [(h, r) for h in model["hws"] for r in h["rows"] if not r["same"]]
     planned = sum(1 for h, r in differ if h["cfg"].get("planned") and r["planned"] and r["cls"] == "unsup")
     if J:
         lines = ["**要約**", "",
-                 f"- シミュレーション: 8 構成で計 {n(total)} 本（構成ごとの本の数の和）。そのうち {n(ok)} 本"
+                 f"- シミュレーション: {len(SIM)} 構成で計 {n(total)} 本（構成ごとの本の数の和）。そのうち {n(ok)} 本"
                  f"（{pct(ok, total)}）が正解（公式、または存在しないユニットが関わるときは縮小トポロジの Rust Sim）と一致した。"
                  f"不一致は {n(nmm)} 本で、" + ("すべて既知の理由で説明できる。" if not unknown else
                                            f"そのうち {unknown} 本は既知の理由で説明できない。") +
@@ -650,7 +667,7 @@ def render_headline(model, lang) -> list:
                  f"。実機で正解と一致した本は、重複を除いて {n(hw_progs)} 本。未知の不一致は {hw_unknown} 本。"]
     else:
         lines = ["**Summary**", "",
-                 f"- Simulation: {n(total)} program runs over the 8 configurations (the sum of the per-configuration "
+                 f"- Simulation: {n(total)} program runs over the {len(SIM)} configurations (the sum of the per-configuration "
                  f"sets). {n(ok)} ({pct(ok, total)}) match their reference (the official emulator, or the "
                  f"reduced-topology Rust simulator when missing units are involved). {n(nmm)} mismatch, " +
                  ("all for known reasons. " if not unknown else f"{unknown} of them without a known reason. ") +
@@ -696,6 +713,7 @@ def render_reference(lang) -> list:
             (cl("reduced", lang), "RTL = 縮小 Rust ≠ 公式（存在しないユニットが関わる。ゼロ規則）", "pass c"),
             (cl("mm_rule", lang), "複製規則で RTL ≠ 公式。同じ本のゼロ規則の実行は pass c（公式は存在しないユニットのデータに依存し、それが複製でない）", "mismatch"),
             (cl("mm_rust", lang), "ゼロ規則で RTL ≠ 公式・縮小 Rust。RTL が公式と違う長語は公式 ≠ 縮小 Rust の長語だけ（ゼロ規則）、縮小 Rust と違う長語は既知の食い違いの値の組だけ", "mismatch"),
+            (cl("mm_zero", lang), "ゼロ規則で RTL ≠ 公式、縮小 Rust の実行がない（Rust Sim が読めない）。違う長語はすべて DRAM / L2BM / L1BM で、RTL が 0、公式が 0 以外（存在しないユニットのデータ）", "mismatch (rust parse_error)"),
             (cl("mm_unknown", lang), "上のどれでも説明できない不一致", "mismatch"),
             (cl("unsup", lang), "その構成にない命令・欄・使い方で止まった（欄の名前は `j_flat.yaml` / `m.yaml`）", "E_UNSUPPORTED <欄>"),
             (cl("range_rust", lang), "縮小した容量の外へのアクセスで止まった。縮小 Rust も同じ語で範囲外", "E_RANGE as rust"),
@@ -737,6 +755,9 @@ def render_reference(lang) -> list:
             (cl("mm_rust", lang), "zero rule: RTL ≠ official and ≠ reduced Rust; the RTL differs from the official "
              "only where the official differs from the reduced Rust (zero rule), and from the reduced Rust only in "
              "known divergence value pairs", "mismatch"),
+            (cl("mm_zero", lang), "zero rule: RTL ≠ official, no reduced-Rust run (the Rust simulator cannot parse "
+             "the program); every differing long word is in the DRAM / L2BM / L1BM, 0 in the RTL and not 0 in the "
+             "official (the data of the missing units)", "mismatch (rust parse_error)"),
             (cl("mm_unknown", lang), "a mismatch that none of the above explains", "mismatch"),
             (cl("unsup", lang), "stopped at an instruction, field or form that the configuration lacks (field names "
              "of `j_flat.yaml` / `m.yaml`)", "E_UNSUPPORTED <field>"),
@@ -753,8 +774,8 @@ def render_reference(lang) -> list:
 def render_configs(model, lang) -> list:
     J = lang == "ja"
     out = [f"## {t('s_cfg', lang)}", ""]
-    out += ["**シミュレーション**（`mncore/sim/regress/all.py` の 8 構成。RTL のテストベンチ `tb_core`）" if J else
-            "**Simulation** (the 8 configurations of `mncore/sim/regress/all.py`; RTL testbench `tb_core`)", ""]
+    out += [f"**シミュレーション**（`mncore/sim/regress/all.py` の {len(SIM)} 構成。RTL のテストベンチ `tb_core`）" if J else
+            f"**Simulation** (the {len(SIM)} configurations of `mncore/sim/regress/all.py`; RTL testbench `tb_core`)", ""]
     rows = []
     for s in model["sims"]:
         c = s["cfg"]
@@ -922,7 +943,7 @@ def render_groups(model, lang) -> list:
 
 def best_per_program(model) -> dict:
     order = {k: i for i, k in enumerate(["official", "official_replica", "official_rustdiff", "reduced", "mm_rule",
-                                          "mm_rust", "mm_unknown", "unsup", "range_rust", "range", "decode",
+                                          "mm_rust", "mm_zero", "mm_unknown", "unsup", "range_rust", "range", "decode",
                                           "timeout", "error"])}
     best = {}
     for s in model["sims"]:
@@ -1018,9 +1039,10 @@ def render_unsupported(model, lang) -> list:
                 "`mat` の選び方（4 PE、LM 256 長語）に入らない。" if len(mw) > len(with_m2) else "")
         head_ = f"{len(mw)} 本はどれも" if len(mw) == len(with_m2) else f"{len(mw)} 本のうち {len(with_m2)} 本は"
         out += [f"- `?mwrite` で止まる {head_}行列と L1BM / L2BM / MV の両方を使う。行列と M2 の"
-                "ユニットを両方持つ構成は 8 構成にない（M3 にも行列はない。`run.py --m2 --matrix --define TB_MAT=1` は RTL にあるが "
+                f"ユニットを両方持つ構成は {len(SIM)} 構成にない（M3 にも行列はない。`run.py --m2 --matrix --define TB_MAT=1` は RTL にあるが "
                 "`all.py` の構成ではなく、表もない）。" + rest,
-                "- E_RANGE の本は、縮小した容量（L1BM 1,024 / L2BM 2,048 長語など）を超える。チップの容量を持つ構成はない。", ""]
+                "- E_RANGE の本は、縮小した容量（L1BM 1,024 / L2BM 2,048 長語など。`m4l2` は L1BM 2,048、L2BM はチップと同じ "
+                "32,768 長語）を超える。", ""]
     else:
         rest = (f" The other {len(mw) - len(with_m2)} use the matrix only, but their LM use (`pe1_reason` in "
                 f"`corpus.tsv`: {lmt}) keeps them out of the `mat` set (4 PEs, LM 256 long words)."
@@ -1028,11 +1050,11 @@ def render_unsupported(model, lang) -> list:
         head_ = (f"All {len(mw)} programs that stop at `?mwrite`" if len(mw) == len(with_m2) else
                  f"Of the {len(mw)} programs that stop at `?mwrite`, {len(with_m2)}")
         out += [f"- {head_} use the matrix together with "
-                "L1BM / L2BM / MV; none of the 8 configurations has both the matrix and the M2 units (M3 has no matrix; "
+                f"L1BM / L2BM / MV; none of the {len(SIM)} configurations has both the matrix and the M2 units (M3 has no matrix; "
                 "`run.py --m2 --matrix --define TB_MAT=1` exists in the RTL flow but is not an `all.py` configuration "
                 "and has no table)." + rest,
-                "- The E_RANGE programs exceed a reduced capacity (L1BM 1,024 / L2BM 2,048 long words, ...). No "
-                "configuration has the chip's capacities.", ""]
+                "- The E_RANGE programs exceed a reduced capacity (L1BM 1,024 / L2BM 2,048 long words, ...; `m4l2` has "
+                "L1BM 2,048 and the chip's L2BM of 32,768 long words).", ""]
     lines = []
     for k, v in sorted(by.items(), key=lambda kv: (-len(kv[1]), kv[0])):
         lines += [f"- {k}: " + ", ".join(f"`{p}`" for p in v)]
@@ -1189,8 +1211,8 @@ def render_repro(lang) -> list:
     J = lang == "ja"
     out = [f"## {t('s_rep', lang)}", ""]
     lines = [
-        ("# 全構成の回帰（Verilator、8 構成 3,005 本、約 15 分）。表は build/all/results_<構成>.tsv"
-         if J else "# every configuration (Verilator, 8 configurations, 3,005 programs, about 15 min); tables in "
+        ("# 全構成の回帰（Verilator、9 構成 3,816 本、約 25 分）。表は build/all/results_<構成>.tsv"
+         if J else "# every configuration (Verilator, 9 configurations, 3,816 programs, about 25 min); tables in "
                    "build/all/results_<config>.tsv"),
         "python mncore/sim/regress/all.py",
         ("# コミット済みの表との比較（構成ごと）" if J else "# compare with a committed table (per configuration)"),
@@ -1222,6 +1244,7 @@ def render_repro(lang) -> list:
 # ------------------------------------------------------------------------------------------- --collect
 RANGE_RE = re.compile(r"E_RANGE: (\S+) (\S+) (long word|word) address (\d+)(?: \(\d+ words\))? is outside the "
                       r"capacity of (\d+) (long words|words)")
+ZERO_ONLY = "rtl 0 where it differs (units)"   # WP45: see mismatch_evidence / classify
 EV_COLS = ["config", "path", "result", "rust", "cause", "n_off", "n_rust", "n_off_rust", "n_off_only", "rust_pairs",
            "spaces"]
 
@@ -1301,6 +1324,9 @@ def mismatch_evidence(rg, job: Path, ftag: str, e: dict, pairs: bool) -> None:
     e["n_off"] = str(len(d_off))
     e["spaces"] = ",".join(sorted({k[0] for k in d_off}))
     if rust is None:
+        # WP45: the zero rule without a reduced-Rust run: the RTL has 0 where it differs, the official not, in the units
+        if d_off and all(not rtl.get(k) and off.get(k) and k[0] in ("DRAM", "L2BM", "L1BM") for k in d_off):
+            e["cause"] = ZERO_ONLY
         return
     d_rust = {k for k in keys if rust.get(k) != rtl.get(k)}
     d_or = {k for k in keys if off.get(k) != rust.get(k)}
