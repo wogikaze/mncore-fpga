@@ -254,5 +254,196 @@ class RunProgram(unittest.TestCase):
         self.assertEqual((r.stop.reason, r.stop_entry, r.stats["e_range_word"]), (1, 5, 5))
 
 
+class HashAndBatch(unittest.TestCase):
+    """WP44: HASH_MEM, the batched d set / d get commands and the planned reads."""
+
+    SD = {0x00: 64 * 8, 0x01: 512, 0x02: 512, 0x03: 256, 0x04: 256, 0x05: 8, 0x06: 1024, 0x07: 2048,
+          0x08: 4096, 0x09: 65536, 0x10: 16}
+
+    def prog_text(self):
+        lines = ["r 0 000000010 002 " + "0123456789abcdef" + "fedcba9876543210",
+                 "d set $lm0 2 0123456789ABCDEFFEDCBA9876543210"]
+        lines += [f"d set $m{2 * i}n0c0b0m0p1 1 {i:08X}00000000" for i in range(40)]      # one word each
+        lines += [f"d set $m{2 * i + 1}n0c0b0m0p1 1 {i + 7:08X}00000000" for i in range(40)]
+        lines += [J0, J0,
+                  "d get $lm0n0c0b0m0p0 4",                 # replaced by the probe below: not fetched
+                  "d getf $m0n0c0b0m0p1 80",                # words: long words 0..39 (both halves)
+                  "d getf $m81n0c0b0m0p1 1",                # one half of long word 40: read
+                  "d get $omr1n0c0b0m0p0 15",
+                  "d get $lb0n0c0b0 8",
+                  J0,
+                  "d set $lm8n0c0b0m0p1 1 1111111111111111",
+                  "d get $lm0n0c0b0m0p1 16",                # after the d set (another window)
+                  J0,
+                  "d get $lm0 64",                          # the probe: every implemented PE
+                  "d get $lltn0c0b0m0p0 4",
+                  "d get $d0n0 32"]
+        return "\n".join(lines)
+
+    def run_mode(self, hash=True, **kw):
+        dev, fd = dev_on_fake(topo=(1, 1, 1, 1, 2), space_depth=self.SD, hash=hash)
+        fd.mem[(0x10, 1, 3)] = 0x8421
+        fd.mem[(0x05, 0, 5)] = 0x55
+        fd.mem[(0x06, 0, 2)] = 0x2222
+
+        def hook(start, count):                     # RUN changes the state: the windows must see it
+            fd.mem[(0x01, 1, 9)] += 1
+            fd.mem[(0x06, 0, 3)] += 3
+        fd.run_hook = hook
+        prog = mh.parse_asm(self.prog_text())
+        plan = kw.pop("plan_from", None)
+        if plan is not None:
+            depth = mh.space_depths(mh.SpaceMap(dev.info()))
+            kw["plan"] = mh.plan_reads(prog, mh.Topology(dev.info().topo), depth, plan)
+        r = mh.execute_program(dev, prog, mh.Topology(dev.info().topo), **kw)
+        return r, fd, kw.get("plan")
+
+    def test_crc64(self):
+        self.assertEqual(mh.crc64(b"123456789"), 0xB90956C775A41001)
+        saved, mh._crc64_fast = mh._crc64_fast, None             # the pure Python form gives the same
+        try:
+            data = bytes(range(256)) * 9
+            slow = mh.crc64(data)
+        finally:
+            mh._crc64_fast = saved
+        self.assertEqual(mh.crc64(data), slow)
+        self.assertEqual(mh.words_hash([0x0706050403020100]), mh.crc64(bytes(range(8))))
+
+    def test_info_caps_and_hash(self):
+        dev, fd = dev_on_fake()
+        self.assertEqual((dev.info().caps, dev.info().has_hash), (0, False))          # 88-byte INFO
+        dev, fd = dev_on_fake(hash=True)
+        self.assertEqual((dev.info().caps, dev.info().has_hash), (1, True))
+        words = [(i * 0x9E3779B97F4A7C15) & mh.MASK64 for i in range(300)]
+        dev.write(0x0F, 0, 10, words)
+        self.assertEqual(dev.hash(0x0F, 0, 10, 300), [mh.words_hash(words[:256]), mh.words_hash(words[256:])])
+        self.assertEqual(dev.hash(0x0F, 0, 10, 300, window=4096), dev.hash(0x0F, 0, 10, 300))
+        before = dev.hash(0x0F, 0, 100, 1)[0]
+        dev.write(0x0F, 0, 100, [words[90] ^ 1])                                     # one bit
+        self.assertNotEqual(dev.hash(0x0F, 0, 100, 1)[0], before)
+
+    def test_batched_equals_simple(self):
+        ref, fd0, _ = self.run_mode(hash=False)
+        r, fd, _ = self.run_mode(hash=False, window=4096)
+        self.assertEqual(r.records, ref.records)
+        self.assertEqual(r.stats, ref.stats)
+        self.assertEqual(r.records[("LM0W", "n0c0b0m0p1", 19)], 16 + 1)            # after the first RUN
+        self.assertEqual(r.records[("LM0", "n0c0b0m0p1", 9)], (9 << 32 | 16) + 3)  # after the third
+        self.assertEqual(r.records[("LM0", "n0c0b0m0p1", 4)], 0x1111111111111111)
+        self.assertEqual(r.records[("LM0W", "n0c0b0m0p1", 3)], 8)
+        self.assertEqual(r.records[("L1BM", "n0c0b0", 3)], 3)
+        self.assertEqual(sorted(fd.mem.items()), sorted(fd0.mem.items()))
+        # the 80 one-word d sets of PE 1 are one WR_MEM; the frames of before are one per d set and location
+        wr = sum(1 for c, _ in fd.cmds if c == mh.CMD["WR_MEM"])
+        wr0 = sum(1 for c, _ in fd0.cmds if c == mh.CMD["WR_MEM"])
+        self.assertLess(wr, 8)
+        self.assertGreater(wr0, 80)
+
+    def test_plan_all_match(self):
+        ref, _, _ = self.run_mode(hash=False)
+        r, fd, plan = self.run_mode(plan_from=[("official", ref.records)], window=4096)
+        self.assertEqual(r.records, ref.records)
+        h = r.stats["hash"]
+        self.assertEqual(h["miss"], 0)
+        self.assertEqual(h["by"].get("official"), h["cmds"])
+        # read: only long word 40 of PE 1 (one half known) and nothing of the replaced d get
+        self.assertEqual(r.stats["read_words"], 1)
+        self.assertEqual(sum(1 for c, _ in fd.cmds if c == mh.CMD["RD_MEM"]), 1)
+        self.assertGreater(h["words"], 64 * 2 + 40 + 15)
+        # stop-and-wait gives the same
+        r0, _, _ = self.run_mode(plan_from=[("official", ref.records)])
+        self.assertEqual(r0.records, ref.records)
+
+    def test_plan_mismatch_is_read(self):
+        ref, _, _ = self.run_mode(hash=False)
+        bad = dict(ref.records)
+        bad[("LM0", "n0c0b0m0p0", 33)] ^= 0x10                                    # one value differs
+        bad[("OMR", "n0c0b0m0p0", 4 * 3 + 1)] ^= 1
+        r, _, _ = self.run_mode(plan_from=[("wrong", bad)], window=4096)
+        self.assertEqual(r.records, ref.records)                                  # read where it differs
+        self.assertEqual(r.stats["hash"]["miss"], 2)
+        # a second source that is right takes those ranges
+        r2, _, _ = self.run_mode(plan_from=[("wrong", bad), ("right", ref.records)], window=4096)
+        self.assertEqual(r2.records, ref.records)
+        self.assertEqual(r2.stats["hash"]["miss"], 0)
+        self.assertEqual(r2.stats["hash"]["by"]["right"], r2.stats["hash"]["cmds"])
+        self.assertEqual(r2.stats["hash"]["by"]["wrong"], r2.stats["hash"]["cmds"] - 2)
+        # a missing record: that range is read, the records are still those of the full read
+        part = {k: v for k, v in ref.records.items() if k != ("L1BM", "n0c0b0", 5)}
+        r3, _, _ = self.run_mode(plan_from=[("part", part)], window=4096)
+        self.assertEqual(r3.records, ref.records)
+
+    def test_plan_outcome_rebuild(self):
+        ref, _, _ = self.run_mode(hash=False)
+        dev, fd = dev_on_fake(topo=(1, 1, 1, 1, 2), space_depth=self.SD, hash=True)
+        prog = mh.parse_asm(self.prog_text())
+        topo = mh.Topology(dev.info().topo)
+        depth = mh.space_depths(mh.SpaceMap(dev.info()))
+        ok, _, _ = self.run_mode(plan_from=[("official", ref.records)], window=4096, records=False)
+        self.assertEqual(ok.records, {})
+        plan = mh.plan_reads(prog, topo, depth, [("official", ref.records)])
+        self.assertEqual(mh.rebuild_records(prog, topo, depth, plan, ok.outcome), ref.records)
+        with self.assertRaises(ValueError):          # records need the values
+            self.run_mode(plan_from=None, window=4096, plan=plan.stripped())
+
+    def test_plan_without_hash_device(self):
+        ref, _, _ = self.run_mode(hash=False)
+        r, fd, _ = self.run_mode(hash=False, plan_from=[("official", ref.records)], window=4096)
+        self.assertEqual(r.stats["hash"], "unsupported")
+        self.assertEqual(r.records, ref.records)
+        self.assertFalse(any(c == mh.CMD["HASH_MEM"] for c, _ in fd.cmds))
+
+    def test_cli_expect_and_hash(self):
+        import io
+        import tempfile
+        from contextlib import redirect_stdout, redirect_stderr
+        with tempfile.TemporaryDirectory() as td:
+            asm = os.path.join(td, "t.asm")
+            exp = os.path.join(td, "t.ndmp")
+            with open(asm, "w") as fh:
+                fh.write("d set $lb4n0c0b0 2 11112222333344445555666677778888\n" + J0 + "\nd get $lb0n0c0b0 8\n")
+            with open(exp, "w") as fh:
+                fh.write("# ndmp v1\n" + "".join(f"L1BM n0c0b0 0x{a:04x} {v:016x}\n" for a, v in
+                                                  [(0, 0), (1, 0), (2, 0), (3, 0), (4, 0x1111222233334444),
+                                                   (5, 0x5555666677778888), (6, 0), (7, 0)]))
+            for port in ("fake", "fakehash"):
+                err = io.StringIO()
+                out = os.path.join(td, port + ".ndmp")
+                with redirect_stdout(io.StringIO()), redirect_stderr(err):
+                    mh.main(["--port", port, "run", asm, "-o", out, "--expect", exp, "--window", "4096"])
+                with open(out) as fh:
+                    lines = [l for l in fh.read().splitlines() if not l.startswith("#")]
+                self.assertEqual(len(lines), 8)
+                self.assertIn("L1BM n0c0b0 0x0005 5555666677778888", lines)
+                if port == "fake":
+                    self.assertIn("no HASH_MEM", err.getvalue())
+                else:
+                    self.assertIn("1 HASH_MEM of 8 long words", err.getvalue())
+                    self.assertIn("0 matched none; 0 long words read", err.getvalue())
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                mh.main(["--port", "fakehash", "hash", "TEST", "0", "0", "300", "--check"])
+            self.assertEqual(len(buf.getvalue().splitlines()), 2)
+            self.assertIn("read: same", buf.getvalue())
+
+    def test_wait_stop(self):
+        """After a WAIT the d gets still read (the official dump shows that state), in every mode."""
+        text = "\n".join(["d set $lm0n0c0b0m0p0 1 00000000000000AA", J0, J0, "d get $lm0n0c0b0m0p0 1", J0,
+                          "d set $lm0n0c0b0m0p0 1 00000000000000BB", J0, "d get $lm0n0c0b0m0p0 2"])
+        res = []
+        for kw in ({}, {"window": 4096}, "plan"):
+            dev, fd = dev_on_fake(hash=True)
+            fd.stop_rule = lambda start, count: (4, start + 1, 3) if fd.runs[-1:] == [(2, 1)] else None
+            prog = mh.parse_asm(text)
+            if kw == "plan":
+                kw = {"window": 4096, "plan": mh.plan_reads(prog, mh.Topology(), mh.space_depths(
+                    mh.SpaceMap(dev.info())), [("ref", res[0].records)])}
+            res.append(mh.execute_program(dev, prog, mh.Topology(), **kw))
+        for r in res:
+            self.assertEqual(r.stop.reason, 4)
+            self.assertEqual(r.records, {("LM0", "n0c0b0m0p0", 0): 0xAA, ("LM0", "n0c0b0m0p0", 1): 0})
+        self.assertEqual(res[2].stats["hash"]["miss"], 0)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

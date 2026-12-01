@@ -23,6 +23,10 @@
 // mn_top_vpe (FPALU / MAU / BFN), which do not fit with M2 = 1 (UX = 1: FP ALU / MAU / bfn on mn_ux, 2: also
 // the integer ALU, 3: also the L1BM reductions).
 //
+// HASH = 1 (WP44, the default): brd_host_if's HASH_MEM command (0x0A, PROTOCOL.md): the CRC-64 of a range
+// read like RD_MEM, so that the host compares the probe without reading it; INFO is then 92 bytes (the
+// capability word at offset 88). HASH = 0 is WP39's M3.
+//
 // LED: only LED 0, steadily on at the lowest brightness (contract 06 section 7). Button S1 (pin 88) resets
 // the whole design, including the baud rate.
 `default_nettype none
@@ -60,6 +64,7 @@ module mn_top_m3 #(
     parameter integer PSDA      = 11,         // the PLL phase of the SDRAM clock (rtl/sdram/README.md)
     parameter integer CL        = 2,
     parameter integer RDX       = 1,
+    parameter HASH          = 1,            // brd_host_if HASH_MEM (WP44)
     parameter LED_DIM_BITS  = 10            // LED 0 duty = 1 / 2**LED_DIM_BITS
 ) (
     input  wire        clk,
@@ -145,7 +150,7 @@ module mn_top_m3 #(
     brd_host_if #(
         .CLK_HZ(CLK_HZ), .BAUD(BAUD), .TIMEOUT_CYC(TIMEOUT_CYC), .PROBATION_CYC(PROBATION_CYC),
         .DESIGN_ID(8'h07), .INFO_FLAGS(INFO_FL), .IMEM_DEPTH(IMEM_DEPTH),
-        .TOPO(TOPO), .SPACE_DEPTH(SPACE_DEPTH)
+        .TOPO(TOPO), .SPACE_DEPTH(SPACE_DEPTH), .HASH(HASH)
     ) u_host (
         .clk(clk), .rst(rst),
         .uart_rxd(uart_rx), .uart_txd(uart_tx),

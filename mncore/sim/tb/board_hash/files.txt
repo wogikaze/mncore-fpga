@@ -1,0 +1,11 @@
+# WP44: the HASH_MEM command of brd_host_if (HASH = 1) next to the default (HASH = 0), through the UART pin
+top: tb_board_hash
+rtl_top: brd_host_if
+mncore/rtl/board/brd_ram_1r1w.v
+mncore/rtl/board/brd_fifo.v
+mncore/rtl/board/brd_uart_rx.v
+mncore/rtl/board/brd_uart_tx.v
+mncore/rtl/board/brd_host_if.v
+mncore/fpga/board_test/brd_run_stub.v
+mncore/sim/tb/board_hash/tb_hash_mem.v
+mncore/sim/tb/board_hash/tb_board_hash.v

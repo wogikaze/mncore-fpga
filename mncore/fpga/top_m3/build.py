@@ -5,6 +5,7 @@
                                                           # every ALU / MAU / bfn instruction and the L1BM
                                                           # reductions on the shared unit mn_ux (UX = 3)
   python mncore/fpga/top_m3/build.py --param L2MV=0       # ... without the L2BM / MV units
+  python mncore/fpga/top_m3/build.py --param HASH=0       # ... without HASH_MEM (WP39's M3; WP44 default 1)
   python mncore/fpga/top_m3/build.py --no-pnr             # synthesis only (resources)
   python mncore/fpga/top_m3/build.py --program            # ... and load it into the FPGA SRAM
   python mncore/fpga/top_m3/build.py --fs <file.fs>       # only load it
@@ -40,7 +41,7 @@ DEVICE = "GW2AR-LV18QN88C8/I7"
 FAMILY = "GW2A-18C"
 TOP = "mn_top_m3"
 DEFAULTS = {"FPALU": "1", "MAU": "1", "BFN": "1", "M2": "1", "L2MV": "1", "N_MAB": "16", "LM_AW": "11",
-            "REPLICA": "0", "UX": "3"}
+            "REPLICA": "0", "UX": "3", "HASH": "1"}
 m2build.TOP = TOP          # synth_cells reads the top's statistics
 run = m2build.run
 parse_pnr = m2build.parse_pnr

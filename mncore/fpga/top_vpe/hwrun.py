@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Run corpus programs on the board (mn_top_vpe, the virtual PEs) and compare them like run.py --vpe (WP34).
 
-usage: python mncore/fpga/top_vpe/hwrun.py [--list FILE | PROGRAM ...] [--only TEXT] [--baud 2000000]
-           [--port COMx] [-o results.tsv] [--log FILE] [--no-lock-check]
+usage: python mncore/fpga/top_vpe/hwrun.py [--list FILE | PROGRAM ...] [--only TEXT] [--quick] [--baud 2000000]
+           [--port COMx] [-o results.tsv] [--log FILE] [--no-lock-check] [--window N] [--full-read] [-j N]
 
 The configuration comes from INFO (design 0x06): the topology 1/1/1/N_MAB/4, the LM depth 2**LM_AW, the
 units (the depths of the L1BM / L2BM spaces: all, the L1BM only, none) and the flags (bits 3..2 FPALU,
@@ -16,11 +16,26 @@ units) and with the Rust run: pass b, pass c, mismatch or the stop, as run.py. "
 RTL simulation of the same configuration (build/vpe<N>_lm<A>/results<tag>.tsv of run.py --vpe N --lm-aw A
 [--vpe-units 0|2] [--define TB_FPALU=<n>] [--define TB_MAU=0] [--define TB_BFN=0] [--define TB_REPLICA=1]).
 The board must be locked first (contract 06 section 9): C:\\wgkz\\nano20k\\mncore\\.board.lock.
+
+WP44 (the regression in minutes):
+  - The commands between two RUNs go out as one batch (--window, response bytes in flight, default 4096;
+    0 = one request at a time as before): the d sets merged into long writes, the d gets after them.
+  - On a design with HASH_MEM (INFO capability bit 0, M3 with HASH = 1) the d gets are not read: the device
+    hashes each range (CRC-64) and the host compares it with the hash of the official dump's and the Rust
+    run's values; only a range that matches neither is read (mnhost.plan_reads / execute_program plan=). The
+    records are then those of the full read, and the classification is the same function (hwcheck.py).
+    --full-read reads everything as before (also what a design without HASH_MEM gets).
+  - The plans and the comparisons run in -j worker processes while the board runs (the plans are cached in
+    the job directories: hwplan<tag>.pkl); the console shows the programs in order.
+  - --quick: of the listed programs, the shortest of each corpus group and each class of the committed RTL
+    table (simexec.quick_rows, the selection of `all.py --quick`).
 """
 from __future__ import annotations
 
 import argparse
+import concurrent.futures as cf
 import csv
+import os
 import sys
 import time
 from pathlib import Path
@@ -29,13 +44,16 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "mncore" / "sim" / "regress"))
 sys.path.insert(0, str(ROOT / "mncore" / "tools" / "host"))
+sys.path.insert(0, str(HERE))
 import run as regress  # noqa: E402  (also: goldenlib, ndmp, mnhost)
 import mnhost  # noqa: E402
-import ndmp  # noqa: E402
+import simexec  # noqa: E402
+import hwcheck  # noqa: E402
 
 LOCK = Path(r"C:\wgkz\nano20k\mncore\.board.lock")
-WINDOW = [0]                    # --window (WP43)
+WINDOW = [4096]                 # --window (WP43; WP44: the batches, default 4096)
 DESIGN_ID = 0x06
+COLS = ["path", "groups", "words", "steps", "compared", "result", "cls", "vs_rtl", "seconds", "detail"]
 
 
 def rtl_tag(units: int, fpalu: int, mau: int, bfn: int, replica: int) -> str:
@@ -67,21 +85,31 @@ def corpus_rows() -> dict:
         return {r["path"]: r for r in csv.DictReader(f, delimiter="\t") if r.get("official") == "ok"}
 
 
-def run_one(dev, path: str, row: dict, replica: bool) -> dict:
-    job = regress.BUILD / regress.prog_name(path)
-    res = {"path": path, "groups": row.get("groups", ""), "words": "", "steps": 0, "compared": 0,
-           "result": "", "cls": "", "detail": "", "seconds": 0.0}
-    if regress.gl.read_status(job) != "ok":
+def new_res(path: str, row: dict) -> dict:
+    return {"path": path, "groups": row.get("groups", ""), "words": "", "steps": 0, "compared": 0,
+            "result": "", "cls": "", "detail": "", "seconds": 0.0}
+
+
+def board_run(dev, prep: dict, row: dict, replica: bool, plan) -> tuple[dict, object]:
+    """Executes the program on the board. Returns (res, r); res is complete when the program stopped (no
+    records to compare), else r (the RunResult) is to be classified."""
+    path = prep["path"]
+    res = new_res(path, row)
+    if prep["official"] != "ok":
         res["result"] = res["cls"] = "official_fail"
-        res["detail"] = regress.gl.read_status(job)
-        return res
-    prog = mnhost.parse_asm((job / "official.asm").read_text(encoding="utf-8"))
+        res["detail"] = prep["official"]
+        return res, None
+    prog = prep["prog"]
+    job = hwcheck.job_dir(path)
     res["words"] = len(prog.entries)
     t0 = time.monotonic()
     r = mnhost.execute_program(dev, prog, mnhost.Topology(dev.info().topo), run_timeout=600.0,
-                               window=WINDOW[0])
+                               window=WINDOW[0], plan=plan, records=plan is None)
     res["seconds"] = round(time.monotonic() - t0, 2)
     res["steps"] = r.stats["steps"]
+    h = r.stats.get("hash")
+    if isinstance(h, dict):
+        res["hash"] = h
     rst = (job / "rust.status").read_text().strip() if (job / "rust.status").exists() else "missing"
     if r.stop is not None and r.stop.reason != 4:
         st = r.stop
@@ -91,32 +119,10 @@ def run_one(dev, path: str, row: dict, replica: bool) -> dict:
         word = r.stats.get("e_range_word", idx)
         res["detail"] = (what + " " if what else "") + f"at word {word}"
         res["cls"] = "E_RANGE as rust" if (st.reason == 1 and rst == f"range {word}" and not replica) else res["result"]
-        return res
+        return res, None
     if r.stop is not None:
         res["detail"] = f"WAIT at word {r.stats.get('wait_word')}; "
-    hw = ndmp.canonical((s, l, a, v) for (s, l, a), v in r.records.items())
-    off, _ = ndmp.read(str(job / "official.ndmp"))
-    a = {k: v for k, v in off.items() if regress.keep_record(k)}
-    b = {k: v for k, v in hw.items() if regress.keep_record(k)}
-    mism, only_a, only_b = regress.diff(a, b)
-    res["compared"] = len(a.keys() & b.keys())
-    if mism or only_a or only_b:
-        sp = sorted({k[0] for k in mism + only_a + only_b})
-        res["result"] = "mismatch(" + ",".join(sp) + ")"
-        res["detail"] += f"{len(mism)} differ, {len(only_a)} only official, {len(only_b)} only board"
-    else:
-        res["result"] = "pass"
-    if replica:
-        res["cls"] = res["result"]
-        return res
-    tmp = {}
-    regress.m2_compare(tmp, job, a, b, "_hw")
-    res["cls"] = tmp.get("cls", res["result"])
-    if not res["cls"].startswith("pass"):
-        (job / "hw.ndmp").write_text(ndmp.dumps(hw, {"producer": "board mn_top_vpe", "src": path}),
-                                     encoding="utf-8")
-    res["detail"] += f" rust {tmp.get('rust')} off_rust {tmp.get('off_rust')} vs_rust {tmp.get('vs_rust')}"
-    return res
+    return res, r
 
 
 def main(argv=None) -> int:
@@ -124,13 +130,21 @@ def main(argv=None) -> int:
     ap.add_argument("programs", nargs="*")
     ap.add_argument("--list", help="file with one corpus path per line ('#' comments)")
     ap.add_argument("--only", help="only paths that contain this text")
+    ap.add_argument("--quick", action="store_true",
+                    help="WP44: per corpus group and RTL class the shortest program (as all.py --quick)")
     ap.add_argument("--port", default="auto")
     ap.add_argument("--baud", type=int, default=2000000, help="switch to this baud rate first (0: stay at 1M)")
     ap.add_argument("-o", "--output", help="results table (TSV)")
     ap.add_argument("--log", help="also append the console lines to this file")
     ap.add_argument("--no-lock-check", action="store_true")
-    ap.add_argument("--window", type=int, default=0,
-                    help="WP43: pipeline the d set / d get frames (response bytes in flight, e.g. 4096; 0: one at a time)")
+    ap.add_argument("--window", type=int, default=4096,
+                    help="the batches of the requests between RUNs: response bytes in flight (WP43 / WP44; "
+                         "0: one request at a time, as before)")
+    ap.add_argument("--full-read", action="store_true",
+                    help="WP44: read every d get (no HASH_MEM), as before")
+    ap.add_argument("-j", "--jobs", type=int, default=max(2, min(10, (os.cpu_count() or 4) - 4)),
+                    help="worker processes for the plans and the comparisons")
+    ap.add_argument("--no-cache", action="store_true", help="do not use / write the plan caches (hwplan*.pkl)")
     a = ap.parse_args(argv)
     WINDOW[0] = a.window
 
@@ -142,6 +156,7 @@ def main(argv=None) -> int:
             logf.write(s + "\n")
             logf.flush()
 
+    t_start = time.monotonic()
     if not a.no_lock_check and not LOCK.exists():
         raise SystemExit(f"take the board lock first: {LOCK} (WP number, start time)")
     rows = corpus_rows()
@@ -160,7 +175,7 @@ def main(argv=None) -> int:
     dev = mnhost.Device(link)
     inf = dev.info()
     if inf.design_id != DESIGN_ID:
-        raise SystemExit(f"design id 0x{inf.design_id:02x}, expected 0x{DESIGN_ID:02x} (mn_top_vpe)")
+        raise SystemExit(f"design id 0x{inf.design_id:02x}, expected 0x{DESIGN_ID:02x}")
     n_mab = inf.topo[3]
     lm_lw = inf.space_depth.get(mnhost.SPACES["LM0"], 0)
     lm_aw = lm_lw.bit_length() - 1
@@ -170,24 +185,41 @@ def main(argv=None) -> int:
     regress.configure_vpe(n_mab, lm_aw, units)
     tag = rtl_tag(units, fpalu, mau, bfn, replica)
     exp = rtl_expectation(tag)
+    if a.quick:
+        committed = simexec.committed_table(regress.BUILD, tag)
+        prev = simexec.read_table(committed) if committed and committed.exists() else exp
+        sel = simexec.quick_rows([{"path": p, "groups": rows.get(p, {}).get("groups", "")} for p in paths], prev, {})
+        paths = [r["path"] for r in sel]
+    use_hash = inf.has_hash and not a.full_read
+    cfg = {"n_mab": n_mab, "lm_aw": lm_aw, "units": units, "topo": list(inf.topo),
+           "depth": mnhost.space_depths(mnhost.SpaceMap(inf)), "max_n": inf.pbuf // 8, "replica": bool(replica),
+           "tag": tag}
     if a.baud and a.baud != 1000000:
         dev.set_baud(a.baud)
     inf = dev.info(refresh=True)
+    mode = ("hash (HASH_MEM: the d gets compared on the board, ranges that differ read)" if use_hash else
+            "full read" + ("" if a.full_read else " (the design has no HASH_MEM)"))
     log(f"# hwrun vpe {time.strftime('%Y-%m-%d %H:%M:%S')}: design 0x{inf.design_id:02x}, {inf.clk_hz} Hz, "
         f"{inf.baud:.0f} baud, imem {inf.imem_depth}, topo {inf.topo}, LM {lm_lw}, "
         f"units {['none', 'L1BM / L2BM / MV', 'L1BM'][units]}, "
         f"FPALU={fpalu} MAU={mau} BFN={bfn} REPLICA={replica}, rtl table {regress.BUILD.name}/results{tag}.tsv "
-        f"({len(exp)} rows), {len(paths)} programs")
-    results = []
-    t0 = time.monotonic()
-    for i, p in enumerate(paths, 1):
-        try:
-            res = run_one(dev, p, rows.get(p, {}), bool(replica))
-        except (mnhost.ProtocolError, mnhost.DeviceError) as e:
-            res = {"path": p, "groups": rows.get(p, {}).get("groups", ""), "words": "", "steps": 0,
-                   "compared": 0, "result": "error", "cls": "error", "detail": str(e), "seconds": 0.0}
-            dev.link.flush_input(0.1)
-        e = exp.get(p)
+        f"({len(exp)} rows), {len(paths)} programs{' (--quick)' if a.quick else ''}; {mode}; window {a.window}, "
+        f"{a.jobs} workers")
+
+    pool = cf.ProcessPoolExecutor(max_workers=a.jobs)
+    ahead = max(4, 2 * a.jobs)
+    preps: dict = {}
+    pending: dict = {}           # index -> future of the classification, or the finished res
+    results: list = [None] * len(paths)
+    nxt_log = [0]
+    totals = {"cmds": 0, "words": 0, "miss": 0, "read_words": 0, "cached": 0, "board": 0.0}
+
+    def submit_prep(i):
+        if i < len(paths) and i not in preps:
+            preps[i] = pool.submit(hwcheck.prepare, paths[i], cfg, not a.no_cache, use_hash)
+
+    def finish(i, res):
+        e = exp.get(res["path"])
         if e is None:
             res["vs_rtl"] = "no rtl result"
         else:
@@ -195,27 +227,91 @@ def main(argv=None) -> int:
             same = res["cls"] == ecls and (res["cls"].startswith("pass") or
                                            res["detail"].split(" at word")[-1][:12] == e["detail"].split(" at word")[-1][:12])
             res["vs_rtl"] = "as rtl" if same else f"rtl: {ecls} {e['detail']}".strip()
-        results.append(res)
-        log(f"[{i}/{len(paths)}] {res['cls']:<24} {res['vs_rtl']:<8} {res['words']!s:>4} words "
-            f"{res['steps']:>5} steps {res['compared']:>6} lw {res['seconds']:>7.2f} s  {p} {res['detail']}")
+        results[i] = res
+
+    def flush_log(block=False):
+        while nxt_log[0] < len(paths):
+            i = nxt_log[0]
+            p = pending.get(i)
+            if p is None:
+                return
+            if isinstance(p, cf.Future):
+                if not block and not p.done():
+                    return
+                try:
+                    res = p.result()
+                except Exception as ex:                       # noqa: BLE001
+                    res = dict(pending_res[i], result="error", cls="error", detail=f"compare: {ex!r}")
+                finish(i, res)
+            res = results[i]
+            h = res.get("hash")
+            hx = (f" hash {h['cmds']} cmds {h['miss']} miss {h['read_words']} lw read" if isinstance(h, dict)
+                  else "")
+            log(f"[{i + 1}/{len(paths)}] {res['cls']:<24} {res['vs_rtl']:<8} {res['words']!s:>4} words "
+                f"{res['steps']:>5} steps {res['compared']:>6} lw {res['seconds']:>7.2f} s  {res['path']} "
+                f"{res['detail']}{hx}")
+            nxt_log[0] += 1
+
+    pending_res: dict = {}
+    t0 = time.monotonic()
+    for i in range(min(len(paths), ahead)):
+        submit_prep(i)
+    for i, p in enumerate(paths):
+        submit_prep(i + ahead)
+        row = rows.get(p, {})
+        try:
+            prep = preps.pop(i).result()
+        except Exception as ex:                                 # noqa: BLE001
+            res = dict(new_res(p, row), result="error", cls="error", detail=f"prepare: {ex!r}")
+            finish(i, res)
+            pending[i] = res
+            flush_log()
+            continue
+        totals["cached"] += bool(prep.get("cached"))
+        try:
+            res, r = board_run(dev, prep, row, bool(replica), prep.get("plan"))
+        except (mnhost.ProtocolError, mnhost.DeviceError) as ex:
+            res, r = dict(new_res(p, row), result="error", cls="error", detail=str(ex)), None
+            dev.link.flush_input(0.1)
+        totals["board"] += res["seconds"]
+        h = res.get("hash")
+        if isinstance(h, dict):
+            for k in ("cmds", "words", "miss", "read_words"):
+                totals[k] += h[k]
+        if r is None:
+            finish(i, res)
+            pending[i] = res
+        elif use_hash and r.stats.get("hash") != "unsupported":
+            pending_res[i] = res
+            # hwcheck (an importable module: the workers are spawned processes)
+            pending[i] = pool.submit(hwcheck.classify, p, res, cfg, r.outcome, None, not a.no_cache)
+        else:
+            finish(i, hwcheck.classify(p, res, cfg, records=r.records))
+            pending[i] = results[i]
+        flush_log()
     st = dev.status()
-    log(f"# {len(paths)} programs in {time.monotonic() - t0:.0f} s; link: crc_err {st.crc_err} frame_err "
-        f"{st.frame_err} overrun {st.overrun} timeout {st.timeout}, host retries {dev.link.stats['retries']}")
-    npass = sum(1 for r in results if r["cls"].startswith("pass"))
-    nas = sum(1 for r in results if r["vs_rtl"] == "as rtl")
-    log(f"# pass {npass}/{len(results)} (official or the zero-rule Rust run); as the RTL simulation "
-        f"{nas}/{len(results)}")
-    if a.output:
-        cols = ["path", "groups", "words", "steps", "compared", "result", "cls", "vs_rtl", "seconds", "detail"]
-        with open(a.output, "w", encoding="utf-8", newline="\n") as f:
-            f.write("\t".join(cols) + "\n")
-            for r in results:
-                f.write("\t".join(str(r.get(c, "")) for c in cols) + "\n")
     if a.baud and a.baud != 1000000:
         try:
             dev.set_baud(1000000)
         except mnhost.ProtocolError:
             pass
+    t_board = time.monotonic() - t0
+    flush_log(block=True)
+    pool.shutdown()
+    log(f"# {len(paths)} programs in {time.monotonic() - t0:.0f} s (the board loop {t_board:.0f} s, the board "
+        f"{totals['board']:.0f} s); link: crc_err {st.crc_err} frame_err {st.frame_err} overrun {st.overrun} "
+        f"timeout {st.timeout}, host retries {dev.link.stats['retries']}"
+        + (f"; hashes: {totals['cmds']} HASH_MEM of {totals['words']} long words, {totals['miss']} not matched, "
+           f"{totals['read_words']} long words read, {totals['cached']} plans cached" if use_hash else ""))
+    npass = sum(1 for r in results if r["cls"].startswith("pass"))
+    nas = sum(1 for r in results if r["vs_rtl"] == "as rtl")
+    log(f"# pass {npass}/{len(results)} (official or the zero-rule Rust run); as the RTL simulation "
+        f"{nas}/{len(results)}; total {time.monotonic() - t_start:.0f} s")
+    if a.output:
+        with open(a.output, "w", encoding="utf-8", newline="\n") as f:
+            f.write("\t".join(COLS) + "\n")
+            for r in results:
+                f.write("\t".join(str(r.get(c, "")) for c in COLS) + "\n")
     return 0 if nas == len(results) else 1
 
 
