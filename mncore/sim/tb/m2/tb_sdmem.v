@@ -38,8 +38,40 @@ module tb_sdmem #(
     endtask
     initial clear;
 
+`ifdef VERILATOR
+    // WP43: iverilog's $random(seed) (IEEE 1364 rtl_dist_uniform, the seed 69069 * seed + 1): Verilator's
+    // $random(seed) is another generator, and the ready / latency pattern sets the clocks of a run, which the
+    // regression compares between the simulators. iverilog keeps its own $random (the define below).
+    function automatic integer iv_random(inout integer s);
+        reg [31:0] u;
+        reg [22:0] m;
+        reg signed [63:0] x;
+        begin
+            if (s == 0) s = 259341593;
+            s = 69069 * s + 1;
+            u = s;
+            m = u[31:9];
+            // the float 1.m, times 1 + 2^-23, minus 1, times 2^32, minus 2^31: x + m / 2^14, rounded down
+            // (ceil - 1 below 0 like the (long) (r - 1) of the C code); x >= 0 or x <= -512, so r < 0 iff x < 0
+            x = $signed({41'd0, m} + 64'd1) * 64'sd512 - 64'sd2147483648;
+            if (x >= 0) begin
+                x = x + {55'd0, m[22:14]};
+                if (x > 64'sd2147483647) x = 64'sd2147483648;     // m = 7fffff: iverilog gives 80000000
+            end else begin
+                x = x - 64'sd1 + {55'd0, m[22:14]} + ((m[13:0] != 14'd0) ? 64'sd1 : 64'sd0);
+            end
+            iv_random = x[31:0];
+        end
+    endfunction
+`define TB_SDMEM_RANDOM(s) iv_random(s)
+`else
+`define TB_SDMEM_RANDOM(s) $random(s)
+`endif
+
     reg rdy;
+`ifndef VERILATOR
     always @(posedge clk) rdy <= (RAND != 0) ? (($random(seed) & 3) != 0) : 1'b1;
+`endif
     assign req_ready = rdy & ~rst;
 
     // pending reads: (due clock, data), in order
@@ -50,6 +82,11 @@ module tb_sdmem #(
     wire       go = req_valid & req_ready;
     wire [AW-1:0] a = req_addr[AW-1:0];
     always @(posedge clk) begin
+`ifdef VERILATOR
+        // iverilog runs the two blocks on the clock in turn: the ready block first on the odd clocks (now),
+        // this block first on the even ones (the order of the two $random calls of a clock)
+        if (now[0]) rdy <= (RAND != 0) ? ((iv_random(seed) & 3) != 0) : 1'b1;
+`endif
         now <= now + 1;
         rsp_valid <= 1'b0;
         if (rst) begin
@@ -63,7 +100,7 @@ module tb_sdmem #(
                     if (|req_wmask[7:4]) mem[a][63:32] <= req_wdata[63:32];
                     if (|req_wmask[3:0]) mem[a][31:0]  <= req_wdata[31:0];
                 end else begin
-                    due = now + LAT + ((RAND != 0) ? ($random(seed) & 3) : 0);
+                    due = now + LAT + ((RAND != 0) ? (`TB_SDMEM_RANDOM(seed) & 3) : 0);
                     if (due < last_due) due = last_due;
                     last_due = due;
                     q_data[q_tail % QN] <= mem[a];
@@ -77,5 +114,8 @@ module tb_sdmem #(
                 q_head    <= q_head + 1;
             end
         end
+`ifdef VERILATOR
+        if (!now[0]) rdy <= (RAND != 0) ? ((iv_random(seed) & 3) != 0) : 1'b1;
+`endif
     end
 endmodule
