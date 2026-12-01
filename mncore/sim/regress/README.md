@@ -15,6 +15,7 @@
 | M2、複製規則 | `--m2 --define TB_REPLICA=1` | 247 | `results_m2_replica.tsv` |
 | 仮想 PE、1 MAB（WP34） | `--vpe 1 --m2` | 247 | `results_vpe1.tsv` |
 | 仮想 PE、64 PE | `--vpe 16` | 811 | `results_vpe16.tsv` |
+| M3: 仮想 PE 64 + 共有の演算器（WP39、`all.py` の `m3`） | `--vpe 16 --define TB_UX=3` | 811 | `results_vpe16_ux3.tsv` |
 
 - **全構成をまとめて**: `python mncore/sim/regress/all.py`（7 構成のモデルを先に同時にビルドし、7 構成を順に全部の並列で回し、構成ごとの本数・合格・壁時計・CPU 時間・最長の本を表にする）。`--quick` で各構成の代表だけ、`--config pes1,m2` で一部だけ、`--compare DIR` で別の実行の表（`DIR/results_<名前>.tsv`）と比べる。
 - **RTL を変えるたび**: `python mncore/sim/regress/all.py --quick`（全構成の代表、ビルドを含めて 2 分以内が目安）。
@@ -60,6 +61,8 @@ WP39 の iverilog の回帰と同時に、16 並列で測った値（空いた P
 | `--vpe 1 --m2` | 247 | 47 s | 16 本 | 890 s |
 | `--vpe 16` | 811 | 289 s | 41 本 | 約 6,000 s（10 並列） |
 | `all.py`（7 構成） | 2,194 | 492 s | 32 s（RTL を 1 行変えた後 68 s） | |
+| `--vpe 16 --define TB_UX=3`（M3。WP39 の測定、16 並列） | 811 | 431 s | 41 本 | 17,170 s（18 並列） |
+| `all.py`（m3 を足した 8 構成。WP39 の測定、16 並列） | 3,005 | 1,029 s | 152 s（ビルドを含む） | |
 
 - ビルド: 1 構成 約 20 秒（単独、22 並列）。`all.py` は 7 構成を同時にビルドする（ccache ありで約 45 秒、ccache もキャッシュもない最初の 1 回は約 90 秒）。
 - unit テスト（`simrun.py <unit>`）: iverilog で 10 分を超える `vpe/m64`（21 分）、`mv`、`top_1pe`、`mat`、`l1bm` も、`--sim verilator` なら 1.5 分以内。
