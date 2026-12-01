@@ -2487,10 +2487,122 @@ def gen_bfn(g: Gen):
     g.or_(EV, RS, IH(0x7FF0), cond="RET")
 
 
+# ------------------------------------------------------------------------------------------ matrix rounding
+# MRND (kind 6, WP46): the final step of one output element of the matrix MAU (?mfma / ?mmul f / g / h) of the
+# matrix unit on the virtual PEs (mn_mab_mat VMAT), in place of mn_mab_mrnd: round(D + c) once, bit for bit as
+# mn_mab_mrnd (whose rules WP36 measured on the official emulator): c aligned to the adder grid 2^G0 (jam below it,
+# dropped two or more places below), the dot product dropped for h when lead(c) - Ep >= 30, c placed exactly when
+# the block is zero or c is far above the grid (lead(c) - G0 >= 70), one rounding to single or half (overflow:
+# signed infinity, underflow / zero: +0). The client (the matrix unit) writes before the start:
+#   R0 = D[31:0], R1 = D[63:32] (D the exact dot product on the grid, 48 bits sign-extended), R2 = G0 = Ep - K,
+#   R3 = Ep (both signed), R4 = c (single, after e / sign / zeroc), R5 = flags: [0] the block is zero (ca or cb
+#   0), [1] the result is +inf (ca or cb all ones, the block not zero), [2] h (the drop rule), [3] half output.
+# Result: ZM word 0 (single, or the half in bits 15:0); nothing else (ZA, FA, FM and R8 .. R19 are kept).
+MR_DL, MR_DH, MR_G0, MR_EP, MR_C, MR_FL = 0, 1, 2, 3, 4, 5
+
+
+def gen_mrnd(g: Gen):
+    EC, UC, USE, UCG, OFF, MC, T2 = 6, 7, 8, 9, 10, 11, 12
+    t = R_T
+    SG, EG, FO, RES = R_SG, R_EG, R_FO, R_RES
+    W0, W1, W2 = W[0], W[1], W[2]
+    DL, DH, G0, EP, C, FL = MR_DL, MR_DH, MR_G0, MR_EP, MR_C, MR_FL
+    g.L("MRND")
+    g.mov(W0, I(0))
+    g.mov(W1, I(0))
+    g.mov(W2, I(0))
+    g.and_(t, FL, I(2), fe=1, cond="NZ", tgt="MR_BINF")      # the block gives +inf
+    g.shr(EC, C, 23)
+    g.and_(EC, EC, I(0xFF), fe=1, cond="Z", tgt="MR_CZ")      # c = 0
+    g.sub(t, EC, I(255), fe=1, cond="Z", tgt="MR_CINF")
+    g.sub(UC, EC, I(127))                                     # lead(c)
+    g.mov(USE, I(1))                                          # add D
+    g.and_(t, FL, I(4), fe=1, cond="Z", tgt="MR_ND")          # h: drop D when uc - ep >= 30
+    g.sub(t, UC, EP)
+    g.sub(t, t, I(30), fe=1, cond="N", tgt="MR_ND")
+    g.mov(USE, I(0))
+    g.L("MR_ND")
+    g.and_(t, FL, I(1), fe=1, cond="NZ", tgt="MR_EX")         # the block is zero: c exactly
+    g.sub(UCG, UC, G0)                                        # lead(c) on the grid
+    g.sub(t, UCG, I(70), fe=1, cond="NN", tgt="MR_EX")        # c far above the grid: exactly
+    g.mov(EG, G0)
+    g.add(t, UCG, I(1), fe=1, cond="N", tgt="MR_ADD")         # ucg <= -2: c dropped (W = 0)
+    g.sub(OFF, UCG, I(23), cond="JMP", tgt="MR_PL")           # c's LSB on the grid
+    g.L("MR_EX")
+    g.sub(EG, UC, I(48))
+    g.mov(OFF, I(25))
+    g.mov(USE, I(0))
+    g.L("MR_PL")
+    g.andn(MC, C, IH(0xFF80))
+    g.or_(MC, MC, IH(0x0080))                                 # the significand (24 bits)
+    g.mov(t, OFF, we=0, fe=1, cond="N", tgt="MR_PR")
+    g.sub(T2, OFF, I(32), fe=1, cond="NN", tgt="MR_P2")
+    g.setk(OFF)                                               # 0 .. 31: W1:W0 = MC << off
+    g.fsl(W0, MC, ZR, "K")
+    g.fsl(W1, ZR, MC, "K", cond="JMP", tgt="MR_SG")
+    g.L("MR_P2")                                              # 32 .. 46: W2:W1 = MC << (off - 32)
+    g.setk(T2)
+    g.fsl(W1, MC, ZR, "K")
+    g.fsl(W2, ZR, MC, "K", cond="JMP", tgt="MR_SG")
+    g.L("MR_PR")                                              # -24 .. -1: W0 = MC >> -off, jam
+    g.rsb(t, OFF, I(0))
+    g.setk(t)
+    g.fsr(W0, ZR, MC, "K")
+    g.fsr(t, MC, ZR, "K", so=2, cond="NS", tgt="MR_SG")
+    g.or_(W0, W0, I(1))
+    g.L("MR_SG")                                              # c < 0: W = -W
+    g.mov(t, C, we=0, fe=1, cond="NN", tgt="MR_ADD")
+    g.rsb(W0, W0, I(0), fe=1)
+    g.rsc(W1, W1, I(0), fe=1)
+    g.rsc(W2, W2, I(0))
+    g.L("MR_ADD")                                             # W += D (sign-extended)
+    g.mov(t, USE, we=0, fe=1, cond="Z", tgt="MR_ABS")
+    g.shr(T2, DH, 31)
+    g.rsb(T2, T2, I(0))
+    g.add(W0, W0, DL, fe=1)
+    g.adc(W1, W1, DH, fe=1)
+    g.adc(W2, W2, T2)
+    g.L("MR_ABS")
+    g.mov(SG, W2)
+    g.mov(t, W2, we=0, fe=1, cond="NN", tgt="MR_RND")
+    g.rsb(W0, W0, I(0), fe=1)
+    g.rsc(W1, W1, I(0), fe=1)
+    g.rsc(W2, W2, I(0))
+    g.L("MR_RND")
+    g.mov(FO, I(1))
+    g.and_(t, FL, I(8), fe=1, cond="Z", tgt="MR_R1")
+    g.mov(FO, I(2))
+    g.L("MR_R1")
+    g.call("ROUND3")
+    g.L("MR_OUT")
+    g.wz(0, RES)
+    g.done()
+    g.L("MR_CZ")                                              # c = 0: D alone (none if the block is zero)
+    g.mov(EG, G0)
+    g.and_(t, FL, I(1), fe=1, cond="Z", tgt="MR_ADD1")
+    g.mov(USE, I(0), cond="JMP", tgt="MR_ADD")
+    g.L("MR_ADD1")
+    g.mov(USE, I(1), cond="JMP", tgt="MR_ADD")
+    # (RES is R5 = FL: the flags are read before RES is written)
+    g.L("MR_BINF")                                            # +inf
+    g.and_(t, FL, I(8), fe=1, cond="NZ", tgt="MR_BH")
+    g.mov(RES, IH(0x7F80), cond="JMP", tgt="MR_OUT")
+    g.L("MR_BH")
+    g.mov(RES, I(0x7E00), cond="JMP", tgt="MR_OUT")
+    g.L("MR_CINF")                                            # c = +-inf
+    g.and_(T2, C, IH(0x8000))
+    g.and_(t, FL, I(8), fe=1, cond="NZ", tgt="MR_CH")
+    g.or_(RES, T2, IH(0x7F80), cond="JMP", tgt="MR_OUT")
+    g.L("MR_CH")
+    g.shr(T2, T2, 16)
+    g.or_(RES, T2, I(0x7E00), cond="JMP", tgt="MR_OUT")
+
+
 def build():
     g = Gen()
-    # entry table: kind k at address k
-    for k, lab in enumerate(["MAU", "FPALU", "BFN", "IMMS", "IMMU", "RRN", "BAD", "BAD"]):
+    # entry table: kind k at address k (WP46: 6 the matrix rounding, appended after the WP39 code, which keeps its
+    # addresses)
+    for k, lab in enumerate(["MAU", "FPALU", "BFN", "IMMS", "IMMU", "RRN", "MRND", "BAD"]):
         g.mov(ZR, I(0), cond="JMP", tgt=lab)
     g.L("BAD")
     g.done()
@@ -2504,4 +2616,5 @@ def build():
         if lab not in g.a.labels:
             g.L(lab)
             g.done()
+    gen_mrnd(g)
     return g
