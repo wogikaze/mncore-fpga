@@ -54,6 +54,7 @@ module mn_vpe #(
     parameter [19:0] CTX_BASE = 20'hA8000,
     parameter [19:0] LM_BASE  = 20'hC0000,
     parameter CXALL  = 0,          // 1: load / save T, BAR, $aluf, $mauf around every MAB pass (a check)
+    parameter L1BS   = 0,          // 1: $lbf in the L1BM unit's BSRAM also with one MAB (mn_core L1BS, WP45)
     parameter UX     = 0,          // 1: the FP ALU, the MAU and bfn / bfe on the shared unit mn_ux (WP39;
                                    // 2: also the integer ALU; 3: also the L1BM reductions, rx_*)
     parameter VMAT   = 0,          // 1: the matrix register of every MAB in the SDRAM (WP46, see above; needs MAU)
@@ -171,7 +172,7 @@ module mn_vpe #(
     wire [63:0] mx_q;
     // with more than one MAB the L1BM unit keeps $lbf in BSRAM (mn_core: mn_l1bm BS = 1)
     mn_mab #(.LM_AW(LM_AW), .GRF_AW(GRF_AW), .FPALU(FPALU), .MAU(MAU), .N_PE(4), .BFN(BFN), .MAT(MATU ? 1 : 0),
-             .BM(BM), .VPE(1), .LBS((N_MAB > 1) ? 1 : 0), .UX(UX), .VMAT(VMAT), .LM_BASE(LM_BASE),
+             .BM(BM), .VPE(1), .LBS(((N_MAB > 1) || (L1BS != 0)) ? 1 : 0), .UX(UX), .VMAT(VMAT), .LM_BASE(LM_BASE),
              .GRF_BASE(GRF_BASE), .POS_N(POS_N), .POS_C(POS_C), .POS_B(POS_B), .POS_M(POS_M), .POS_P(0)) u_mab (
         .clk(clk), .rst(rst),
         .mx_used(mx_used), .mx_we(mx_we), .mx_wa(mx_wa), .mx_wd(sd_rsp_rdata), .mx_re(mx_re), .mx_ra(mx_ra),

@@ -11,7 +11,8 @@ module mn_m4l2_harness #(
     parameter L2_AW   = 15,
     parameter L1_AW   = 11,
     parameter L2_DAR  = 0,
-    parameter SDCLR   = 1
+    parameter SDCLR   = 1,
+    parameter L1BS    = 0            // 1: the L1BM unit's buffers in BSRAM also with one MAB (N_MAB = 1)
 ) (
     input  wire         clk,
     input  wire         rst,
@@ -54,7 +55,8 @@ module mn_m4l2_harness #(
 );
     mn_core #(.IMEM_AW(9), .IMEM_RD(0), .LM_AW(LM_AW), .GRF_AW(8), .CLEAR(1), .FPALU(1), .MAU(1),
               .N_PE(4), .BFN(1), .MAT(0), .M2(1), .L1_RRN(2), .L2_RRN(2), .L2_DAR(L2_DAR), .REPLICA(0),
-              .SDCLR(SDCLR), .VPE(1), .N_MAB(N_MAB), .UX(UX), .L2SD(L2SD), .L2_AW(L2_AW), .L1_AW(L1_AW)) u_core (
+              .SDCLR(SDCLR), .VPE(1), .N_MAB(N_MAB), .UX(UX), .L2SD(L2SD), .L2_AW(L2_AW), .L1_AW(L1_AW),
+              .L1BS(L1BS)) u_core (
         .clk(clk), .rst(rst),
         .mw_valid(mw_valid), .mw_ready(mw_ready), .mw_err(mw_err), .mw_space(mw_space),
         .mw_loc(mw_loc), .mw_addr(mw_addr), .mw_data(mw_data), .mw_mask(mw_mask),
