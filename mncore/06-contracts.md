@@ -25,7 +25,7 @@
      - ?mwrite の e で、公式は −0 の符号を残す。
      - h の 2 行書き込みの奇数行: 公式は偶数に切り捨てる。
      - h の拡張表現の積: 公式はシフトして丸める。
-   - 縮小トポロジの Rust Sim だけの誤り（WP34）: y に `e` を付けた `fvfma` で 1 ULP ずれる（公式は RTL と同じ）。FizzBuzz 系 13 本の差はこれによる。
+   - Rust Sim の誤り（MAU の演算。WP34 が縮小トポロジの回帰で見つけ、WP42b が全チップの `golden_dump` でも同じことを確かめた）: y に `e` を付けた `fvfma` で 1 ULP ずれる（公式は RTL と同じ）。FizzBuzz 系 13 本の差はこれによる。`docs/divergences.md` の 27 番。
    - `$lbf` の暗黙の更新: 公式は L1BM の欄がない語でも `$lbf` を更新するが、RTL は合わせない。assemble3 はその後の `$lbf` の読み出しを拒否するため、アセンブルしたプログラムでは結果に差が出ない（lead の判断）。
    - `$mreadf` は、公式では nop / noforward 以外の全ステップで更新される（WP20）。Rust Sim は ?mread のないステップで 0 にする。
    - ユニット単位の演算では食い違いが 4 種ある（§5、WP03）。
@@ -40,7 +40,7 @@
 - FPGA が受け取る機械語は **flat 形式で、パック前のもの**とする。
   `assemble3 --instruction-mode flat --disable-packer` の出力で、`j`（426bit）、`m`（82bit）、`d`（デバッグ）の行からなる。
   auto_stride（`i` 292bit）と q 形式は対象外。
-- 基準のアセンブラは WSL の `~/wgkz/mncore/judge/judge-py/mncore2_emuenv/assemble3`（2024 年配布版）。
+- 基準のアセンブラは WSL にある公式の `assemble3`（2024 年配布版）。場所は `MNCORE_EMUENV` で指定し、なければ WSL のホームを探す（`mncore/tools/sitepaths.py`、`docs/tools.md`）。開発のマシンでの場所は `CLAUDE.md` にある。
   SDK 0.9 版とは L1BM の欄（187..194）が異なる（Scrapbox 参照）。
 - **フィールドの定義は `mncore/spec/isa/j_flat.yaml` と `m.yaml`（WP01 で確定）。**
   - `assemble3 --print-csv` の値の列を順に連結すると `j`/`m` 語と一致する。
@@ -161,7 +161,7 @@ L1BM n0c0b0 0x0010 0000000000000000
 - iverilog の経路（`--sim iverilog`）は公開版の標準として残す。テストベンチの Verilator 用の部分は `TB_VERILATOR` で分け、iverilog での動作を変えない。
 - 両方の結果（`result`、`steps`、`clocks`、`compared`、`detail`、`cls`）は全本で同じでなければならない。違ったら RTL の X の扱いかテストベンチの問題として報告する。
 - unit テストも `simrun.py <unit> --sim verilator` で回せる（iverilog で 10 分を超えるものも 1.5 分以内）。
-- `all.py` は公式と Rust の結果のキャッシュ（`sim/regress/build/`）を前提にする。新しい worktree ではまず `run.py` を `--skip-official` なしで回してキャッシュを作る。
+- `all.py` は公式と Rust の結果のキャッシュ（`sim/regress/build/`）を前提にする。ないときは、足りない本の一覧と作り方（`run.py <構成> --official-only`）を出して終了コード 3 で止まる（`run.py --check-cache`）。新しい worktree では、メインのチェックアウトの `build/` を写すか、キャッシュを作ってから回す。
 - 構成を足すときは `run.py` の `setup()` に足し、`all.py` の `CONFIGS` と `simexec.COMMITTED` に 1 行ずつ足す。
   - あわせて `conformance.py` の `SIM` にも足す（足さないとスクリプトが止まる）。実機の表は `conformance.HW` に足す。
 - 回帰の表（`results*.tsv`）や実機の表を変えたら、`conformance.py --collect`、`conformance.py` の順に実行し、`conformance.py --check` が通る状態でコミットする（`docs/conformance.md` は生成物。手で直さない）。
@@ -341,7 +341,7 @@ nano20k/                    （git リポジトリ。公開予定）
 - 公式バイナリ（`assemble3`、`gpfn3_package_main`）とその配布物をコミットしたり再配布したりしない。
   WSL から呼び出すだけにする（`wsl -d Ubuntu -- bash -lc '...'`）。
 - **実機（Tang Nano 20K）を使う WP は排他にする。**
-  - `C:\wgkz\nano20k\mncore\.board.lock`（メインのチェックアウト側の絶対パス）に、WP 番号と開始時刻を書いてから使う。終わったら消す。
+  - メインのチェックアウトの `mncore/.board.lock`（`sitepaths.board_lock()`。worktree からも同じファイルになる。`NANO20K_BOARD_LOCK` で変えられる）に、WP 番号と開始時刻を書いてから使う。終わったら消す。
   - ロックが 2 時間以上前のものなら、古いロックとして扱ってよい。
   - ロックがあるときや、`openFPGALoader --detect` で見つからないときは、実機テストを「保留」として報告する。失敗扱いにはしない。
 - 作業の最後に、報告書 `mncore/status/WP-xx.md` を次の章立てで書く。
@@ -350,4 +350,5 @@ nano20k/                    （git リポジトリ。公開予定）
   - 未解決の点
   - 契約変更の要望
   - 次の WP への申し送り
+- 配置配線などのログをコミットする前に `python mncore/tools/scrub_paths.py <ログ>` を通し、マシン固有のパスの先頭を置き換える。
 - テストが通らないまま「完了」と書かない。部分的に終わった場合は、その範囲をはっきり書く。
