@@ -681,7 +681,7 @@ E_UNSUPPORTED は止まった欄（`j_flat.yaml` / `m.yaml` の名前）と命�
 <details>
 <summary><code>vpe1</code>: 13 本</summary>
 
-- y に e を付けた fvfma: 縮小 Rust が 1 ULP ずれる（契約 §1、WP34）: 13
+- y に e を付けた fvfma: 縮小 Rust が 1 ULP ずれる（divergences.md の 27、契約 §1、WP34）: 13
 
 | 本 | 分類 | 証拠（長語の数） |
 | --- | --- | --- |

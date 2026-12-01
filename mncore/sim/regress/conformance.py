@@ -188,8 +188,8 @@ HW_NOT_COUNTED = [
 # Value pairs (RTL / reduced Rust, 64-bit long words) of known divergences of the reduced-topology Rust run.
 KNOWN_RUST = {
     ("ceb145a2cec7ef10", "ceb145a3cec7ef10"): {
-        "en": "fvfma with e on y: the reduced Rust is 1 ULP off (contract 06 §1, WP34)",
-        "ja": "y に e を付けた fvfma: 縮小 Rust が 1 ULP ずれる（契約 §1、WP34）"},
+        "en": "fvfma with e on y: the reduced Rust is 1 ULP off (divergences.md entry 27; contract 06 §1, WP34)",
+        "ja": "y に e を付けた fvfma: 縮小 Rust が 1 ULP ずれる（divergences.md の 27、契約 §1、WP34）"},
 }
 
 # What an E_UNSUPPORTED field means when the table's detail does not say (j_flat.yaml / m.yaml names).

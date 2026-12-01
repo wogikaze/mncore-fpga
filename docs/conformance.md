@@ -681,7 +681,7 @@ Unknown mismatches: **0**. Every mismatch has a known reason.
 <details>
 <summary><code>vpe1</code>: 13 programs</summary>
 
-- fvfma with e on y: the reduced Rust is 1 ULP off (contract 06 §1, WP34): 13
+- fvfma with e on y: the reduced Rust is 1 ULP off (divergences.md entry 27; contract 06 §1, WP34): 13
 
 | Program | Class | Evidence (long words) |
 | --- | --- | --- |

@@ -6,6 +6,10 @@
 
 公式と Rust の結果は `build/<構成>/<本>/` にキャッシュされる。初回だけ公式ツール（WSL）と Rust のビルドが要る。2 回目からは `--skip-official --skip-rust` でよい（キーが合わないものは初回と同じく作り直す）。
 
+- **キャッシュがないとき（WP42b）**: `--skip-official` / `--skip-rust` を付けた `run.py` と `all.py` は、キャッシュのない本を黙って不合格にしない。ない本を一覧にし、作り方（`run.py <構成の引数> --official-only`。公式ツールと Rust を回してキャッシュを作り、RTL の前で止まる）を表示して、終了コード 3 で止まる。
+  - `all.py` は、ビルドとシミュレーションの前に全構成を `run.py --check-cache` で確かめる（数秒）。
+  - キャッシュは、ほかのチェックアウトの `mncore/sim/regress/build/` を写してもよい（新しい worktree では `cp -rn`）。
+
 | 構成 | コマンド（`python mncore/sim/regress/run.py ...`） | 本 | 表（コミット済み） |
 | --- | --- | ---: | --- |
 | 1 PE（WP20） | （引数なし） | 260 | `results.tsv` |
@@ -17,7 +21,7 @@
 | 仮想 PE、64 PE | `--vpe 16` | 811 | `results_vpe16.tsv` |
 | M3: 仮想 PE 64 + 共有の演算器（WP39、`all.py` の `m3`） | `--vpe 16 --define TB_UX=3` | 811 | `results_vpe16_ux3.tsv` |
 
-- **全構成をまとめて**: `python mncore/sim/regress/all.py`（7 構成のモデルを先に同時にビルドし、7 構成を順に全部の並列で回し、構成ごとの本数・合格・壁時計・CPU 時間・最長の本を表にする）。`--quick` で各構成の代表だけ、`--config pes1,m2` で一部だけ、`--compare DIR` で別の実行の表（`DIR/results_<名前>.tsv`）と比べる。
+- **全構成をまとめて**: `python mncore/sim/regress/all.py`（まず全構成のキャッシュを確かめ、構成のモデルを先に同時にビルドし、構成を順に全部の並列で回し、構成ごとの本数・合格・壁時計・CPU 時間・最長の本を表にする）。`--quick` で各構成の代表だけ、`--config pes1,m2` で一部だけ、`--compare DIR` で別の実行の表（`DIR/results_<名前>.tsv`）と比べる。
 - **RTL を変えるたび**: `python mncore/sim/regress/all.py --quick`（全構成の代表、ビルドを含めて 2 分以内が目安）。
 - **全件**: `python mncore/sim/regress/all.py`（ビルドを含めて 1 構成 10 分以内が目安）。
 - 表の比較: `python mncore/sim/regress/cmp_tables.py A.tsv B.tsv`（`result`、`steps`、`clocks`、`compared`、`detail`、`cls` が本ごとに同じかを見る）。
