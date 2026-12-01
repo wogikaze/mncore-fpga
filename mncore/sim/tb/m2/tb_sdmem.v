@@ -38,10 +38,11 @@ module tb_sdmem #(
     endtask
     initial clear;
 
-`ifdef VERILATOR
-    // WP43: iverilog's $random(seed) (IEEE 1364 rtl_dist_uniform, the seed 69069 * seed + 1): Verilator's
-    // $random(seed) is another generator, and the ready / latency pattern sets the clocks of a run, which the
-    // regression compares between the simulators. iverilog keeps its own $random (the define below).
+`ifdef TB_VERILATOR
+    // WP43 (TB_VERILATOR: the Verilator builds of mncore/sim/verilator/vl.py): iverilog's $random(seed) (IEEE 1364
+    // rtl_dist_uniform, the seed 69069 * seed + 1). Verilator's $random(seed) is another generator, and the ready /
+    // latency pattern sets the clocks of a run, which the regression compares between the simulators. iverilog
+    // keeps its own $random (the define below).
     function automatic integer iv_random(inout integer s);
         reg [31:0] u;
         reg [22:0] m;
@@ -69,7 +70,7 @@ module tb_sdmem #(
 `endif
 
     reg rdy;
-`ifndef VERILATOR
+`ifndef TB_VERILATOR
     always @(posedge clk) rdy <= (RAND != 0) ? (($random(seed) & 3) != 0) : 1'b1;
 `endif
     assign req_ready = rdy & ~rst;
@@ -82,7 +83,7 @@ module tb_sdmem #(
     wire       go = req_valid & req_ready;
     wire [AW-1:0] a = req_addr[AW-1:0];
     always @(posedge clk) begin
-`ifdef VERILATOR
+`ifdef TB_VERILATOR
         // iverilog runs the two blocks on the clock in turn: the ready block first on the odd clocks (now),
         // this block first on the even ones (the order of the two $random calls of a clock)
         if (now[0]) rdy <= (RAND != 0) ? ((iv_random(seed) & 3) != 0) : 1'b1;
@@ -114,7 +115,7 @@ module tb_sdmem #(
                 q_head    <= q_head + 1;
             end
         end
-`ifdef VERILATOR
+`ifdef TB_VERILATOR
         if (!now[0]) rdy <= (RAND != 0) ? ((iv_random(seed) & 3) != 0) : 1'b1;
 `endif
     end

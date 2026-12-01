@@ -26,6 +26,7 @@
 - `--sim auto`（既定）: Verilator が使えれば Verilator、なければ iverilog。
 - `--sim verilator`: `mncore/sim/verilator/vl.py`。Windows では WSL の中で動かす。用意のしかたは `docs/tools.md`。
   - `tb_core` を `verilator --binary --timing` でビルドし、ソースと define のハッシュで WSL 側にキャッシュする。RTL を変えたときだけビルドし直す（1 構成 約 50 秒）。
+  - ビルドでは `VERILATOR` を消し（`-UVERILATOR`）、ソースは iverilog と同じ枝を通る（RTL の `` `ifdef VERILATOR `` は lint 用の形のため）。テストベンチの Verilator 用の部分は `TB_VERILATOR` で分ける。
   - シミュレーションは、ワーカーごとに 1 本の WSL のプロセス（`vlpool.py`）の中で行う。1 本ごとに WSL を起動しない（1 本あたり約 5 ms）。
 - `--sim iverilog`: 従来の iverilog + vvp。Verilator を用意しなくても回せる（公開版の標準）。`--vvp FILE`（変異の RTL など、コンパイル済みの tb_core）は iverilog になる。Verilator のビルド済みの tb_core は `--sim-bin <Linux のパス>`。
 - 結果は両方で同じになるようにしてある（下の「一致」）。

@@ -50,8 +50,12 @@ LIB_GLOBS = ["mncore/rtl/*", "mncore/fpga/recipes"]
 SRC_EXT = (".v", ".vh", ".sv", ".svh")
 # Verilator flags (part of the key). 2-state: the regs that no reset sets start at 0 (--x-initial unique with
 # the default +verilator+rand+reset+0); +verilator+rand+reset+2 +verilator+seed+N randomises them instead.
+# -UVERILATOR: the sources take the branches that iverilog simulates (the `VERILATOR branches of the RTL are lint
+# views: sdr_gw_pll has plain wires there, and the SDRAM chip model then sees hold violations); TB_VERILATOR marks
+# the Verilator-only code of the testbenches (tb_sdmem's iverilog-equal $random).
 FLAGS = ["--binary", "--timing", "-O3", "--x-assign", "unique", "--x-initial", "unique", "-Wno-fatal",
-         "-Wno-lint", "-Wno-style", "-Wno-TIMESCALEMOD", "--output-split", "4000", "--output-split-cfuncs", "4000"]
+         "-Wno-lint", "-Wno-style", "-Wno-TIMESCALEMOD", "--output-split", "4000", "--output-split-cfuncs", "4000",
+         "-UVERILATOR", "-DTB_VERILATOR=1"]
 
 
 def native() -> bool:
