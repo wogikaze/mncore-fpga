@@ -199,7 +199,7 @@ def main(argv=None) -> int:
     lines.append(f"nextpnr: {time.time() - t_pnr:.0f} s for seeds {','.join(seeds)}")
     if best is None:
         lines.append("no seed met timing")
-        (d / "summary.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        (d / f"summary{a.pnr_tag}.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
         print(lines[-1])
         return 1
     fs = d / f"top_m4{a.pnr_tag}.fs"
