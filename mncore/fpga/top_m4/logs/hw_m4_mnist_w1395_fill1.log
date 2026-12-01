@@ -1,0 +1,6 @@
+# hwprefix 2026-12-02 04:17:32: design 0x08, topo (1, 1, 1, 16, 4), vpe16_lm11_l1aw11_l2aw15/viz__core__benchmarks__mnist_train_step: words 0 .. 1394 of 1395, 292 fill r lines, 393 events
+# board: 1395 steps, 3 RUNs, 3 windows, 138688 long words read, stop none, 20.3 s
+# vs rust (rust_w1395_fill1.ndmp): 141568 long words compared, 0 differ, 0 only rust, 0 only board -> SAME
+# vs rtl (rtl_TB_UX3_TB_L2SD1_TB_L1AW11_TB_VMAT1_w1395_fill1.ndmp): 141568 long words compared, 0 differ, 0 only rtl, 0 only board -> SAME
+# not 0 on the board: DRAM 8192, GRF0 2016, GRF1 512, L1BM 719, L2BM 8455, LM0 3080, LM1 248, T 512
+PASS

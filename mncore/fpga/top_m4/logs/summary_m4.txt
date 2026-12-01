@@ -1,0 +1,18 @@
+WP47 M4 bitstreams (nextpnr-himbaechel, GW2AR-LV18QN88C8/I7, --freq 27, router1; logs nextpnr_<name>.log)
+
+m4 (the board design: M3 + WP45 L2SD / L1_AW 11 + WP46 VMAT + WP47 board part; mn_top_m4 defaults)
+  RTL: main e92f221 (= WP46 c4cacee) for the core, the committed mn_top_m4.v (VMAT 1, SDR_SYNC 1, SDR_WIN 1, HOST_DIVW 16)
+  yosys synth_gowin -nowidelut: LUT 12786, ALU 1582, FF 5000, SSRAM 245, BSRAM 44, DSP 2, LUT_eq 16328 (78.7 % of 20736)
+  nextpnr seed 1: LUT4 16606/20736 (80.1 %), BSRAM 44/46, Fmax cclk 31.69 MHz (PASS at 27 MHz; 29.15 MHz before routing)
+    HeAP 741 s, SA 181 s, router1 2928 s
+  bitstream: mncore/fpga/top_m4/build/trial_wp46a/top_m4.fs (not committed)
+
+m4l2 (M4 without the matrix: VMAT 0 / M3 + WP45 + WP47 board part, WIN 1, DIVW 24)
+  yosys LUT_eq 14326 (69.1 %), BSRAM 42
+  nextpnr seed 1: LUT4 14577/20736 (70.3 %), BSRAM 42/46, Fmax cclk 32.42 MHz (PASS at 27 MHz); router1 about 4,000 s
+  bitstream: mncore/fpga/top_m4/build/trial_wp45a/top_m4.fs (not committed)
+
+m4base (M3 + HASH + WP47 board part, SDR_WIN 2: the first single-clock design)
+  yosys LUT_eq 14658 (70.7 %), BSRAM 46
+  nextpnr seed 2: LUT4 14914/20736 (71.9 %), BSRAM 46/46, Fmax cclk 39.19 MHz (PASS at 27 MHz); 3,654 s in all
+  bitstream: mncore/fpga/top_m4/build/m4_base_sync/top_m4.fs (not committed)

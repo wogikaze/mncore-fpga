@@ -1,0 +1,17 @@
+path	groups	words	steps	compared	result	cls	vs_rtl	seconds	detail
+docs/mnist-golf/submissions/24.dram-dl-16.vsm	l1bm,l2bm,mv	4	4	141568	pass	pass b	as rtl	0.88	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/30.dram-dl-256.vsm	alu_int,fp,mau,l1bm,l2bm,mv	10	10	141568	pass	pass b	as rtl	0.74	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/11.square-sum/kernel.vsm	alu_int,mau,l1bm,l2bm	21	21	141568	mismatch(L1BM,L2BM,LM1)	pass c	as rtl	1.85	72 differ, 0 only official, 0 only board rust ok off_rust differ(L1BM,L2BM,LM1) vs_rust pass
+mncompile/benchmarks/results/25.dram-ul-16/kernel.vsm	l1bm,l2bm,mv	5	5	141568	mismatch(DRAM,L2BM)	pass c	as rtl	0.83	280 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+mncompile/benchmarks/results/8.sumcol/kernel.vsm	alu_int,mau,l1bm,l2bm,mv	12	12	141568	mismatch(DRAM,L2BM)	pass c	as rtl	1.12	16 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+problems/8.sumcol/main.vsm	mau,l1bm,l2bm,mv	11	11	141568	mismatch(DRAM,L2BM)	pass c	as rtl	0.79	32 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+problems/challenge/16.count-up/answer.vsm	alu_int,mau,l1bm,l2bm,mv	21	6	0	E_UNSUPPORTED l2bm_darsend	E_UNSUPPORTED l2bm_darsend	as rtl	0.15	at word 6
+problems/challenge/17.transpose-mab/answer.vsm	alu_int,mau,l1bm	15	15	141568	pass	pass b	as rtl	1.26	 rust ok off_rust same vs_rust pass
+problems/challenge/20.fizzbuzz/lpha100.vsm	alu_int,fp,mau,l1bm,l2bm,mv	100	100	141568	mismatch(DRAM,L2BM)	mismatch (rust parse_error)	as rtl	1.67	4480 differ, 0 only official, 0 only board rust parse_error off_rust - vs_rust -
+problems/challenge/7.mul2/answer.vsm	fp,mau,l1bm	9	9	141568	pass	pass b	as rtl	1.16	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/lbf-encoded/01-disabled-discard/template.vsm	alu_int,l1bm	4	4	141568	pass	pass b	as rtl	1.03	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/lbf-encoded/09-noforward-producer-new/driver.vsm	l1bm	1	1	141568	pass	pass b	as rtl	0.89	 rust ok off_rust same vs_rust pass
+research/experiments/isa-analyst/progs/b_base.vsm	mv	1	1	141568	pass	pass b	as rtl	0.88	 rust ok off_rust same vs_rust pass
+research/experiments/isa-analyst/progs/e2_multiwrite.vsm	alu_int,l1bm,l2bm	5	5	141568	pass	pass b	as rtl	0.91	 rust ok off_rust same vs_rust pass
+research/experiments/resched/27.dram-ul-16-1024/v_t1.vsm	alu_int,l1bm,l2bm,mv	12	12	141568	mismatch(DRAM,L2BM)	pass c	as rtl	1.34	2816 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/resched/6.subrow-vec/cand23.vsm	alu_int,fp,mau,l1bm	23	23	141568	pass	pass b	as rtl	1.77	 rust ok off_rust same vs_rust pass
