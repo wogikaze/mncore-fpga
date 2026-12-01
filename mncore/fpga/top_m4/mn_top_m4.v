@@ -27,6 +27,10 @@
 // 0x07 L2BM 2**L2_AW, 0x08 PDM, 0x09 DRAM; HASH_MEM (capability bit 0). OMR (0x10), BAR (0x11), $aluf (0x12)
 // and $mauf (0x13) are served at every PE location.
 //
+// N_MAB: 16 (the target: the 64 virtual PEs of one L1B) or 1 (the fallback: one virtual MAB of 4 PEs, the
+// topology l2b=1,l1b=1,mab=1); MAT = 1 the matrix of mn_core (WP36's matrix registers; the virtual-PE matrix of
+// WP46 when it lands).
+//
 // LED: only LED 0, steadily on at the lowest brightness (contract 06 section 7). Button S1 (pin 88) resets
 // the whole design, including the baud rate.
 `default_nettype none
@@ -42,6 +46,7 @@ module mn_top_m4 #(
     parameter FPALU         = 1,
     parameter MAU           = 1,
     parameter BFN           = 1,
+    parameter MAT           = 0,          // 1: the matrix registers, ?mwrite / ?mread / the matrix MAU (INFO bit 6)
     parameter UX            = 3,
     parameter M2            = 1,
     parameter L2MV          = 1,
@@ -97,6 +102,7 @@ module mn_top_m4 #(
     localparam [31:0]  D_D    = (M2 != 0 && L2MV != 0) ? (32'd1 << DRAM_AW) : 32'd0;
     localparam [511:0] SPACE_DEPTH = {192'd0, D_D, D_P, D_L2, D_L1, D_T, D_GRF, D_GRF, D_LM, D_LM, D_IMEM};
     localparam [31:0]  FLAGS32 = 32'h01 + ((FPALU % 4) * 4) + ((MAU != 0) ? 16 : 0) + ((BFN != 0) ? 32 : 0) +
+                                 ((MAT != 0) ? 64 : 0) +
                                  ((REPLICA != 0) ? 128 : 0);
     localparam [7:0]   INFO_FL = FLAGS32[7:0];
     localparam [31:0]  NM32 = N_MAB;
@@ -198,7 +204,7 @@ module mn_top_m4 #(
     wire        unit_busy, unit_err;
     mn_core #(
         .IMEM_AW(IMEM_AW), .IMEM_RD(0), .LM_AW(LM_AW), .GRF_AW(GRF_AW), .CLEAR(1),
-        .FPALU(FPALU), .MAU(MAU), .N_PE(4), .BFN(BFN), .MAT(0), .M2(M2),
+        .FPALU(FPALU), .MAU(MAU), .N_PE(4), .BFN(BFN), .MAT(MAT), .M2(M2),
         .L1_RRN(L1_RRN), .L2_RRN(L2_RRN), .L2_DAR(L2_DAR), .REPLICA(REPLICA), .L1_AW(L1_AW), .L2_AW(L2_AW),
         .PDM_AW(PDM_AW), .DRAM_AW(DRAM_AW), .PDM_BASE(PDM_BASE), .DRAM_BASE(DRAM_BASE), .SDCLR(SDCLR),
         .VPE(1), .N_MAB(N_MAB), .L2MV(L2MV), .UX(UX), .L2SD(L2SD), .PE_LOC(16'h0000)
