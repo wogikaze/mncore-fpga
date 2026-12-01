@@ -52,9 +52,9 @@ parse_pnr = m2build.parse_pnr
 synth_cells = m2build.synth_cells
 
 
-def rtl_files():
+def rtl_files(path=None):
     files, cfg = [], {"incdir": []}
-    for raw in (HERE / "files.txt").read_text(encoding="utf-8").splitlines():
+    for raw in Path(path or HERE / "files.txt").read_text(encoding="utf-8").splitlines():
         line = raw.split("#", 1)[0].strip()
         if not line:
             continue
@@ -94,6 +94,7 @@ def main(argv=None) -> int:
     ap.add_argument("--reuse-synth", action="store_true")
     ap.add_argument("--program", action="store_true")
     ap.add_argument("--fs")
+    ap.add_argument("--files", help="another file list (default files.txt; e.g. a trial with other RTL)")
     a = ap.parse_args(argv)
 
     if a.fs:
@@ -108,7 +109,7 @@ def main(argv=None) -> int:
     tag = a.tag or "_".join(f"{k}{v}" for k, v in sorted(prm.items()))
     d = HERE / "build" / tag
     d.mkdir(parents=True, exist_ok=True)
-    files, cfg = rtl_files()
+    files, cfg = rtl_files(a.files)
     inc = " ".join(f"-I{x}" for x in cfg["incdir"])
     reads = " ".join(f"read_verilog {inc} {f};" for f in files)
     chp = "".join(f" chparam -set {k} {v} {TOP};" for k, v in prm.items())
