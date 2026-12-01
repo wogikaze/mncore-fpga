@@ -98,12 +98,25 @@
 `ifndef TB_UX
 `define TB_UX 0
 `endif
+// -DTB_L2SD=1 (WP45, with TB_M2=1, TB_VPE=1 and TB_SDMEM): the L2BM in the SDRAM (mn_core L2SD = 1) at 0xB0000, of
+// 2**TB_L2AW long words (default 15, the chip's; else 11); -DTB_L1AW=11: the L1BM of 2,048 long words (default 10).
+// W / R of the L2BM (space 7) at long word 64 and above go straight into / out of tb_sdmem's array, like the DRAM.
+`ifndef TB_L2SD
+`define TB_L2SD 0
+`endif
+`ifndef TB_L2AW
+`define TB_L2AW ((`TB_L2SD != 0) ? 15 : 11)
+`endif
+`ifndef TB_L1AW
+`define TB_L1AW 10
+`endif
 module tb_core;
     localparam IMEM_AW = 9, LM_AW = `TB_LMAW, GRF_AW = 8, NPE = `TB_NPE;
     localparam VPE = `TB_VPE, NMAB = (`TB_VPE != 0) ? `TB_NMAB : 1;
     localparam NPES = NPE * NMAB;   // the PEs (loc 0 .. NPES-1)
     // the VPE region of the SDRAM (mn_core / mn_vpe defaults)
     localparam [19:0] V_GRF = 20'hA0000, V_CTX = 20'hA8000, V_LM = 20'hC0000;
+    localparam [19:0] V_L2 = 20'hB0000;     // WP45: the L2BM (mn_core L2_BASE) with TB_L2SD
 
     reg clk = 1'b0;
     always #5 clk = ~clk;
@@ -141,7 +154,8 @@ module tb_core;
               .FPALU(`TB_FPALU), .MAU(`TB_MAU), .N_PE(NPE), .BFN(`TB_BFN), .MAT(`TB_MAT),
               .M2(`TB_M2), .REPLICA(`TB_REPLICA), .SDCLR(`TB_SDCLR), .DRAM_AW(`TB_DRAM_AW),
               .PDM_AW(`TB_PDM_AW), .VPE(`TB_VPE), .N_MAB(`TB_NMAB), .VPE_CXALL(`TB_CXALL),
-              .L2MV(`TB_L2MV), .UX(`TB_UX)) dut (
+              .L2MV(`TB_L2MV), .UX(`TB_UX),
+              .L2SD(`TB_L2SD), .L2_AW(`TB_L2AW), .L1_AW(`TB_L1AW)) dut (
         .clk(clk), .rst(rst),
         .mw_valid(mw_valid), .mw_ready(mw_ready), .mw_err(mw_err), .mw_space(mw_space),
         .mw_loc(mw_loc), .mw_addr(mw_addr), .mw_data(mw_data), .mw_mask(mw_mask),
@@ -245,6 +259,10 @@ module tb_core;
         if (!nobd && is_vpe_sp(sp, loc, a) &&
             (allbd || (loc >= 16'd4) || ((sp >= 8'h01) && (sp <= 8'h04) && (a >= 23'd8))))
             bd_ok = 1'b1;
+        // WP45 (TB_L2SD): the L2BM of n0c0 in the SDRAM, like the DRAM: long words 64 and above
+        if (!nobd && (`TB_L2SD != 0) && (sp == 8'h07) && (loc == 16'd0) && (allbd || (a >= 23'd64)) &&
+            (a < (23'd1 << `TB_L2AW)))
+            bd_ok = 1'b1;
 `endif
     endfunction
     // the long word of a PE space in the SDRAM (mn_vpe's host engine)
@@ -272,6 +290,10 @@ module tb_core;
             if (sp == 8'h08 || sp == 8'h09) begin
                 sa = (sp == 8'h08) ? (20'h80000 | a[19:0]) : a[19:0];
                 m  = {{4{|mask[7:4]}}, {4{|mask[3:0]}}};
+            end else if (sp == 8'h07) begin
+                // WP45: the L2BM (mn_l2bm port B writes a 32-bit half when its 4 mask bits are all 1)
+                sa = V_L2 | {5'd0, a[14:0]};
+                m  = {{4{&mask[7:4]}}, {4{&mask[3:0]}}};
             end else begin
                 // the masks of mn_pe_lsu's host port (mn_vpe's host engine)
                 sa = vpe_sa(sp, loc, a);
@@ -298,6 +320,7 @@ module tb_core;
             err = 1'b0;
             d   = 64'd0;
             if (sp == 8'h08 || sp == 8'h09) sa = (sp == 8'h08) ? (20'h80000 | a[19:0]) : a[19:0];
+            else if (sp == 8'h07) sa = V_L2 | {5'd0, a[14:0]};      // WP45: the L2BM in the SDRAM
             else sa = vpe_sa(sp, loc, a);
 `ifdef TB_SDMEM
             d = u_sdmem.mem[sa];

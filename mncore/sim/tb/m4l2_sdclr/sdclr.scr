@@ -1,0 +1,45 @@
+# WP45: mn_core SDCLR (the board's clear of the SDRAM after RESET) with the L2BM in the SDRAM (L2SD = 1, 0xB0000 ..
+# 0xB7FFF, inside the VPE region that SDCLR clears) on a small DRAM / PDM (TB_DRAM_AW 10, TB_PDM_AW 8): L2BM data
+# written before a reset reads 0 after it. Q always reads through the host port (mn_mv -> mn_l2bm port B -> SDRAM);
+# W of long words 0..63 goes through the host port, the others through the backdoor. Also the 32-bit halves of a
+# masked write (port B writes a half when its 4 mask bits are all 1) and the L2BM / DRAM / PE spaces side by side.
+C
+W 7 0 0 ff 1111111111111111
+W 7 0 3f ff 1212121212121212
+W 7 0 40 ff 1313131313131313
+W 7 0 4000 ff 1414141414141414
+W 7 0 7fff ff 2222222222222222
+W 9 0 0 ff 3333333333333333
+W 9 0 3ff ff 4444444444444444
+W 1 0 7ff ff 5555555555555555
+Q 7 0 0 1111111111111111
+Q 7 0 3f 1212121212121212
+Q 7 0 40 1313131313131313
+Q 7 0 4000 1414141414141414
+Q 7 0 7fff 2222222222222222
+Q 9 0 0 3333333333333333
+Q 9 0 3ff 4444444444444444
+Q 1 0 7ff 5555555555555555
+# masked writes through port B (long word 1): low half only, then high half only, then a mask without a whole half
+W 7 0 1 ff aaaaaaaaaaaaaaaa
+W 7 0 1 0f 0000000011111111
+Q 7 0 1 aaaaaaaa11111111
+W 7 0 1 f0 2222222200000000
+Q 7 0 1 2222222211111111
+W 7 0 1 77 3333333333333333
+Q 7 0 1 2222222211111111
+C
+Q 7 0 0 0
+Q 7 0 1 0
+Q 7 0 3f 0
+Q 7 0 40 0
+Q 7 0 4000 0
+Q 7 0 7fff 0
+Q 9 0 0 0
+Q 9 0 3ff 0
+Q 1 0 7ff 0
+W 7 0 5 ff 5555555555555555
+Q 7 0 5 5555555555555555
+W 7 0 6000 ff 6666666666666666
+Q 7 0 6000 6666666666666666
+E

@@ -277,3 +277,5 @@ m3	research/experiments/resched/48.matmul/p1.vsm	E_RANGE as rust	range 15	L1BM b
 m3	research/experiments/resched/dram-sweep/23.dram-dl-256-1024/base.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
 m3	research/experiments/resched/dram-sweep/26.dram-dl-16-1024/base.vsm	E_RANGE as rust	range 4	L2BM beyond 2,048 long words						
 m3	viz/core/benchmarks/mnist_train_step.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m4l2	problems/challenge/20.fizzbuzz/lpha100.vsm	mismatch (rust parse_error)	parse_error	rtl 0 where it differs (units)	4480					DRAM,L2BM
+m4l2	research/experiments/resched/48.matmul/p1.vsm	E_RANGE as rust	range 15	L1BM beyond 2,048 long words						
