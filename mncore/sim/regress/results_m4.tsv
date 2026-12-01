@@ -1,0 +1,812 @@
+path	kind	groups	words	steps	clocks	compared	result	detail	rust	off_rust	vs_rust	cls	vpe	seconds
+docs/mnist-golf/submissions/1.a-b.vsm	solution	alu_int,mau	3	3	144807	141568	pass		ok	same	pass	pass b	1598/48/138548/2670/0/5020	9.32
+docs/mnist-golf/submissions/10.sumrow.vsm	solution	alu_int,fp,matrix,l1bm	16	16	492839	141568	pass		ok	same	pass	pass b	51172/256/415367/23446/0/58772	20.57
+docs/mnist-golf/submissions/11.maxrow.vsm	solution	alu_int,fp,matrix,l1bm	20	20	225810	141568	pass		ok	same	pass	pass b	14398/304/197531/11021/0/23572	10.36
+docs/mnist-golf/submissions/12.divrow-vec.vsm	solution	alu_int,fp,mau,l1bm	29	29	719023	141568	pass		ok	same	pass	pass b	14349/432/683270/17677/0/39004	15.5
+docs/mnist-golf/submissions/13.exp-low-prec.vsm	solution	alu_int,fp,mau	9	9	696599	141568	pass		ok	same	pass	pass b	11089/144/671409/12084/0/18588	26.39
+docs/mnist-golf/submissions/14.exp.vsm	solution	alu_int,fp,mau,l1bm	16	16	1202859	141568	pass		ok	same	pass	pass b	19645/256/877203/20833/0/32460	21.13
+docs/mnist-golf/submissions/15.onehot-mini.vsm	solution	alu_int,mau,l1bm	7	7	261754	141568	pass		ok	same	pass	pass b	5883/112/243585/9151/0/12468	10.96
+docs/mnist-golf/submissions/16.onehot.vsm	solution	alu_int,mau,l1bm	24	24	465253	141568	pass		ok	same	pass	pass b	16322/384/429775/14404/0/37052	11.66
+docs/mnist-golf/submissions/17.dram-dl-256-16.vsm	solution	l1bm,l2bm,mv	5	5	6801	141568	pass		ok	same	pass	pass b	366/32/3480/96/0/892	4.43
+docs/mnist-golf/submissions/18.dram-ul-256-16.vsm	solution	l1bm,l2bm,mv	6	6	7520	141568	mismatch(DRAM,L2BM)	704 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	351/32/3809/96/0/924	3.96
+docs/mnist-golf/submissions/19.dram-dl-256-16p.vsm	solution	l1bm,l2bm,mv	19	19	52172	141568	pass		ok	same	pass	pass b	4984/288/39069/864/0/10492	5.71
+docs/mnist-golf/submissions/2.fmul7.vsm	solution	alu_int,mau	5	5	224233	141568	pass		ok	same	pass	pass b	4775/80/212055/5398/0/8476	10.57
+docs/mnist-golf/submissions/20.dram-ul-256-16p.vsm	solution	alu_int,l1bm,l2bm,mv	10	10	36416	141568	mismatch(DRAM,L2BM)	896 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	3634/96/25897/3112/0/5180	7.8
+docs/mnist-golf/submissions/21.dram-dl-256-16-l2b.vsm	solution	l1bm,l2bm,mv	12	12	28333	141568	pass		ok	same	pass	pass b	2517/160/20771/480/0/5372	5.65
+docs/mnist-golf/submissions/22.dram-dl-1024-16.vsm	solution	l1bm,l2bm,mv	8	8	19489	141568	pass		ok	same	pass	pass b	1302/96/11573/288/0/2812	4.75
+docs/mnist-golf/submissions/23.dram-dl-256-1024.vsm	solution	l1bm,l2bm,mv	68	68	163954	141568	pass		ok	same	pass	pass b	5220/1056/81666/3168/0/3324	40.21
+docs/mnist-golf/submissions/24.dram-dl-16.vsm	solution	l1bm,l2bm,mv	4	4	5977	141568	pass		ok	same	pass	pass b	346/32/3149/96/0/484	3.93
+docs/mnist-golf/submissions/25.dram-ul-16.vsm	solution	l1bm,l2bm,mv	4	4	6549	141568	mismatch(DRAM,L2BM)	112 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	351/32/3809/96/0/900	5.24
+docs/mnist-golf/submissions/26.dram-dl-16-1024.vsm	solution	l1bm,l2bm,mv	39	39	98523	141568	mismatch(L1BM,L2BM,LM0)	7680 differ, 0 only official, 0 only rtl	ok	differ(L1BM,L2BM,LM0)	pass	pass c	2654/544/41987/1632/0/1788	10.56
+docs/mnist-golf/submissions/27.dram-ul-16-1024.vsm	solution	alu_int,l1bm,l2bm,mv	13	13	38516	141568	mismatch(DRAM,L2BM)	2816 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	2733/112/25186/3160/0/3724	13.41
+docs/mnist-golf/submissions/28.dram-dl-16-16.vsm	solution	l1bm,l2bm,mv	7	7	16113	141568	mismatch(L1BM,L2BM,LM0)	1728 differ, 0 only official, 0 only rtl	ok	differ(L1BM,L2BM,LM0)	pass	pass c	1302/96/11549/288/0/2812	5.05
+docs/mnist-golf/submissions/29.dram-ul-16-16.vsm	solution	alu_int,l1bm,l2bm,mv	8	8	37805	141568	pass		ok	same	pass	pass b	2587/64/22050/3016/0/3996	7.07
+docs/mnist-golf/submissions/3.relu.vsm	solution	fp	2	2	40447	141568	pass		ok	same	pass	pass b	615/32/36081/1768/0/2588	7.65
+docs/mnist-golf/submissions/30.dram-dl-256.vsm	solution	alu_int,fp,mau,l1bm,l2bm,mv	10	10	173374	141568	pass		ok	same	pass	pass b	3849/144/158203/8774/0/15412	5.7
+docs/mnist-golf/submissions/31.dram-ul-256.vsm	solution	alu_int,l1bm,l2bm,mv	7	7	34953	141568	pass		ok	same	pass	pass b	2023/48/20228/2095/0/3084	6.73
+docs/mnist-golf/submissions/32.matmul-trb-mab-lm-4-8-8.vsm	solution	fp,matrix	4	4	182563	141568	pass		ok	same	pass	pass b	11598/64/157828/11138/0/17804	6.65
+docs/mnist-golf/submissions/33.matmul-trb-mab-lm-4-8-16.vsm	solution	fp,matrix	6	6	572606	141568	pass		ok	same	pass	pass b	19399/96/531426/19773/0/30620	12.99
+docs/mnist-golf/submissions/34.matmul-trb-mab-lm-4-16-8.vsm	solution	fp,matrix	6	6	629490	141568	pass		ok	same	pass	pass b	19448/96/588164/19870/0/32908	11.34
+docs/mnist-golf/submissions/35.matmul-trb-mab-lm-4-16-16.vsm	solution	fp,matrix	6	6	629773	141568	pass		ok	same	pass	pass b	19365/96/588350/20050/0/33180	17.52
+docs/mnist-golf/submissions/36.matmul-trb-pkg-lm-256-16-16.vsm	solution	fp,matrix	6	6	625083	141568	pass		ok	same	pass	pass b	19301/96/583979/19795/0/33180	13.48
+docs/mnist-golf/submissions/37.matmul-trb-mab-lm-32-8-16.vsm	solution	alu_int,fp,matrix,l1bm	17	17	415521	141568	pass		ok	same	pass	pass b	51839/272/329182/31892/0/67676	10.04
+docs/mnist-golf/submissions/38.matmul-trb-pkg-lm-256-128-16.vsm	solution	fp,matrix,l1bm	23	23	2565638	141568	pass		ok	same	pass	pass b	94991/368/1432708/60626/0/115100	41.06
+docs/mnist-golf/submissions/39.matmul-trb-pkg-lmdram-256-1024-16.vsm	solution	fp,matrix,l1bm,l2bm,mv	29	29	2744235	141568	mismatch(DRAM,L2BM)	768 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	87951/400/1467612/62117/0/118428	64.23
+docs/mnist-golf/submissions/4.relu-grad.vsm	solution	alu_int,mau	2	2	101268	141568	pass		ok	same	pass	pass b	685/32/95888/2712/0/3628	8.1
+docs/mnist-golf/submissions/40.matmul-notr-mab-lm-4-8-8.vsm	solution	fp,matrix	7	7	216083	141568	pass		ok	same	pass	pass b	24713/112/169659/19699/0/32652	5.69
+docs/mnist-golf/submissions/41.matmul-notr-mab-lm-4-16-16.vsm	solution	alu_int,fp,matrix,l1bm	13	13	434024	141568	pass		ok	same	pass	pass b	45264/208/347589/39059/0/62620	10.43
+docs/mnist-golf/submissions/42.matmul-notr-pkg-lm-256-16-16.vsm	solution	alu_int,fp,matrix	10	10	675723	141568	pass		ok	same	pass	pass b	33949/160/609546/30203/0/50588	18.49
+docs/mnist-golf/submissions/43.matmul-tra-mab-lm-8-8-8.vsm	solution	fp,matrix	8	8	327541	141568	pass		ok	same	pass	pass b	30228/128/267696/27604/0/42652	12.14
+docs/mnist-golf/submissions/44.matmul-tra-mab-lm-16-8-16.vsm	solution	alu_int,fp,matrix,l1bm	15	15	609722	141568	pass		ok	same	pass	pass b	54060/240/504275/49161/0/82908	11.58
+docs/mnist-golf/submissions/45.matmul-tra-mab-lm-16-4-16.vsm	solution	alu_int,fp,matrix,l1bm	14	14	542609	141568	pass		ok	same	pass	pass b	52780/224/450946/36659/0/71068	17.13
+docs/mnist-golf/submissions/46.matmul-tra-pkg-lmdram-16-256-16.vsm	solution	alu_int,fp,matrix,l1bm,l2bm,mv	22	22	669943	141568	mismatch(DRAM,L2BM)	160 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	64572/304/488331/53442/0/93596	19.82
+docs/mnist-golf/submissions/47.matmul-tra-mab-lm-16-32-8.vsm	solution	alu_int,fp,mau,matrix,l1bm	17	17	685571	141568	pass		ok	same	pass	pass b	51436/256/486105/39753/0/66460	15.23
+docs/mnist-golf/submissions/48.matmul-tra-pkg-lmdram-16-256-1024.vsm	solution	alu_int,fp,matrix,l1bm,l2bm,mv	61	61	2045924	141568	mismatch(DRAM,L2BM)	9216 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	187305/880/1679007/139383/0/255756	51.24
+docs/mnist-golf/submissions/5.addcol-vec.vsm	solution	alu_int,mau	2	2	128649	141568	pass		ok	same	pass	pass b	1962/32/121836/2868/0/4636	7.71
+docs/mnist-golf/submissions/6.subrow-vec.vsm	solution	alu_int,fp,mau,l1bm	24	24	503427	141568	pass		ok	same	pass	pass b	12829/384/473411/14113/0/36188	16.47
+docs/mnist-golf/submissions/7.sumcol-mini.vsm	solution	fp,mau	4	4	195481	141568	pass		ok	same	pass	pass b	3263/64/186706/3513/0/5636	5.35
+docs/mnist-golf/submissions/8.sumcol.vsm	solution	alu_int,l1bm,l2bm,mv	8	8	138911	141568	mismatch(DRAM,L2BM)	24 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	2542/64/21600/2976/0/3996	5.59
+docs/mnist-golf/submissions/9.sumrow-mini.vsm	solution	alu_int,fp,mau,matrix	6	6	247384	141568	pass		ok	same	pass	pass b	16707/96/214388/14281/0/22654	5.56
+mncompile/benchmarks/results/1.a-b/kernel.vsm	solution	alu_int,mau	4	4	150529	141568	pass		ok	same	pass	pass b	2603/64/142514/3413/0/5404	6.03
+mncompile/benchmarks/results/1.plus-one/kernel.vsm	solution	alu_int	2	2	40067	141568	pass		ok	same	pass	pass b	619/32/35703/1762/0/2564	4.07
+mncompile/benchmarks/results/10.gather-easy/kernel.vsm	solution	alu_int	12	12	106806	141568	pass		ok	same	pass	pass b	7837/128/85307/11691/0/14596	30.13
+mncompile/benchmarks/results/10.sumrow/kernel.vsm	solution	alu_int,mau,matrix,l1bm	24	24	342825	141568	pass		ok	same	pass	pass b	13604/272/314745/11957/0/20692	12.27
+mncompile/benchmarks/results/11.maxrow/kernel.vsm	solution	alu_int,fp,matrix,l1bm	24	24	230699	141568	pass		ok	same	pass	pass b	13537/272/202726/11917/0/20692	11.63
+mncompile/benchmarks/results/11.square-sum/kernel.vsm	solution	alu_int,mau,l1bm,l2bm	21	21	190919	141568	mismatch(L1BM,L2BM,LM1)	72 differ, 0 only official, 0 only rtl	ok	differ(L1BM,L2BM,LM1)	pass	pass c	4975/176/139573/7419/0/9744	9.38
+mncompile/benchmarks/results/12.convert-endian/kernel.vsm	solution	alu_int	6	6	149880	141568	pass		ok	same	pass	pass b	2909/96/139608/5288/0/6820	4.99
+mncompile/benchmarks/results/12.divrow-vec/kernel.vsm	solution	alu_int,fp,mau,l1bm	56	56	1739499	141568	pass		ok	same	pass	pass b	34206/832/1663454/38534/0/68028	40.02
+mncompile/benchmarks/results/13.exp-low-prec/kernel.vsm	solution	alu_int,mau	20	20	978387	141568	pass		ok	same	pass	pass b	13420/320/939875/22999/0/34332	15.26
+mncompile/benchmarks/results/13.mod3/kernel.vsm	solution	alu_int,fp,mau	15	15	1008177	141568	pass		ok	same	pass	pass b	15459/240/968005/22653/0/32476	18.97
+mncompile/benchmarks/results/14.exp/kernel.vsm	solution	alu_int,fp,mau	30	30	1622609	141568	pass		ok	same	pass	pass b	19961/480/1566886/33605/0/48668	28.84
+mncompile/benchmarks/results/14.mat-sq/kernel.vsm	solution	fp,matrix	12	12	1435910	141568	pass		ok	same	pass	pass b	38907/192/1355521/39443/0/66204	29.76
+mncompile/benchmarks/results/15.contains/kernel.vsm	solution	alu_int,matrix,l1bm	59	59	500201	141568	pass		ok	same	pass	pass b	33024/784/402676/49708/0/64716	11.25
+mncompile/benchmarks/results/15.onehot-mini/kernel.vsm	solution	alu_int	17	17	207884	141568	pass		ok	same	pass	pass b	2575/272/188226/14953/0/16964	5.46
+mncompile/benchmarks/results/16.count-up/kernel.vsm	solution	alu_int,l1bm,l2bm,mv	43	43	468162	149760	mismatch(DRAM,L2BM)	17920 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	7603/576/351259/24017/0/27372	15.57
+mncompile/benchmarks/results/16.onehot/kernel.vsm	solution	alu_int,l1bm	44	44	429281	141568	pass		ok	same	pass	pass b	16237/640/388311/21508/0/37692	8.06
+mncompile/benchmarks/results/17.dram-dl-256-16/kernel.vsm	solution	l1bm,l2bm,mv	5	5	6801	141568	pass		ok	same	pass	pass b	366/32/3480/96/0/892	3.66
+mncompile/benchmarks/results/17.transpose-mab/kernel.vsm	solution	alu_int,l1bm	45	45	176040	141568	pass		ok	same	pass	pass b	16454/672/147168/8110/0/31620	6.49
+mncompile/benchmarks/results/18.dram-ul-256-16/kernel.vsm	solution	l1bm,l2bm,mv	6	6	7520	141568	mismatch(DRAM,L2BM)	704 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	351/32/3809/96/0/924	4.97
+mncompile/benchmarks/results/18.inversion-small/kernel.vsm	solution	alu_int,l1bm	30	30	266962	141568	pass		ok	same	pass	pass b	11120/368/221506/19770/0/28753	7.7
+mncompile/benchmarks/results/19.dram-dl-256-16p/kernel.vsm	solution	l1bm,l2bm,mv	25	25	59813	141568	pass		ok	same	pass	pass b	5218/384/46124/1152/0/10492	4.76
+mncompile/benchmarks/results/19.inversion/kernel.vsm	solution	alu_int,l1bm,l2bm,mv	76	76	953633	141568	mismatch(L1BM,L2BM,LM1)	192 differ, 0 only official, 0 only rtl	ok	differ(L1BM,L2BM,LM1)	pass	pass c	30203/1008/850181/54219/0/83971	16.23
+mncompile/benchmarks/results/2.fmul7/kernel.vsm	solution	alu_int,mau	5	5	222357	141568	pass		ok	same	pass	pass b	1927/80/214057/4368/0/6748	8.55
+mncompile/benchmarks/results/2.plus-two/kernel.vsm	solution	alu_int	7	7	74168	141568	pass		ok	same	pass	pass b	1569/96/65488/5116/0/7876	6.44
+mncompile/benchmarks/results/20.dram-ul-256-16p/kernel.vsm	solution	alu_int,l1bm,l2bm,mv	16	16	115323	141568	pass		ok	same	pass	pass b	3955/192/39654/3401/0/4700	10.03
+mncompile/benchmarks/results/20.fizzbuzz/kernel.vsm	solution	alu_int,fp,mau,l1bm,l2bm,mv	103	103	4847733	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	59656/1504/4645569/118734/0/158460	70.71
+mncompile/benchmarks/results/21.dram-dl-256-16-l2b/kernel.vsm	solution	l1bm,l2bm,mv	14	14	30912	141568	pass		ok	same	pass	pass b	2615/192/23120/576/0/5372	6.46
+mncompile/benchmarks/results/21.hello-world/kernel.vsm	solution	alu_int,l1bm,l2bm,mv	13	13	46323	141568	mismatch(DRAM,L2BM)	280 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	1847/128/36322/5401/0/5356	5.98
+mncompile/benchmarks/results/22.bit-reverse/kernel.vsm	solution	alu_int,matrix,l1bm	32	32	433189	141568	pass		ok	same	pass	pass b	11626/512/391798/27013/0/34076	8.15
+mncompile/benchmarks/results/22.dram-dl-1024-16/kernel.vsm	solution	l1bm,l2bm,mv	10	10	22025	141568	pass		ok	same	pass	pass b	1404/128/13888/384/0/2812	5.92
+mncompile/benchmarks/results/23.dram-dl-256-1024/kernel.vsm	solution	l1bm,l2bm,mv	74	74	171603	141568	pass		ok	same	pass	pass b	5505/1152/88704/3456/0/3324	27.54
+mncompile/benchmarks/results/23.fizzbuzz-pe/kernel.vsm	solution	alu_int,mau,l1bm	12	12	330297	141568	pass		ok	same	pass	pass b	8661/192/305037/13969/0/17000	8.53
+mncompile/benchmarks/results/24.dram-dl-16/kernel.vsm	solution	l1bm,l2bm,mv	5	5	6264	141568	pass		ok	same	pass	pass b	360/32/3148/96/0/484	3.6
+mncompile/benchmarks/results/24.log2/kernel.vsm	solution	alu_int,mau	15	15	531586	141568	pass		ok	same	pass	pass b	9038/240/504181/16307/0/23260	9.31
+mncompile/benchmarks/results/25.dram-ul-16/kernel.vsm	solution	l1bm,l2bm,mv	5	5	6544	141568	mismatch(DRAM,L2BM)	280 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	351/32/3809/96/0/900	3.94
+mncompile/benchmarks/results/25.hsv2rgb/kernel.vsm	solution	alu_int,fp,mau,l1bm	27	27	1030036	141568	pass		ok	same	pass	pass b	16097/432/975732/28804/0/45052	20.09
+mncompile/benchmarks/results/26.dram-dl-16-1024/kernel.vsm	solution	l1bm,l2bm,mv	44	44	76422	141568	mismatch(L1BM,L2BM,LM0)	7680 differ, 0 only official, 0 only rtl	ok	differ(L1BM,L2BM,LM0)	pass	pass c	2758/576/44297/1728/0/1788	7.28
+mncompile/benchmarks/results/27.dram-ul-16-1024/kernel.vsm	solution	alu_int,l1bm,l2bm,mv	18	18	88792	141568	mismatch(DRAM,L2BM)	3584 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	3752/208/70774/5066/0/5900	8.38
+mncompile/benchmarks/results/28.dram-dl-16-16/kernel.vsm	solution	l1bm,l2bm,mv	12	12	19885	141568	mismatch(L1BM,L2BM,LM0)	1728 differ, 0 only official, 0 only rtl	ok	differ(L1BM,L2BM,LM0)	pass	pass c	1427/128/13939/384/0/2812	4.36
+mncompile/benchmarks/results/29.dram-ul-16-16/kernel.vsm	solution	l1bm,l2bm,mv	13	13	51256	141568	pass		ok	same	pass	pass b	1424/128/15284/384/0/2940	6.03
+mncompile/benchmarks/results/3.a-plus-b/kernel.vsm	solution	alu_int	6	6	97600	141568	pass		ok	same	pass	pass b	1835/96/88672/5168/0/9244	8.51
+mncompile/benchmarks/results/3.relu/kernel.vsm	solution	fp	2	2	40447	141568	pass		ok	same	pass	pass b	615/32/36081/1768/0/2588	9.29
+mncompile/benchmarks/results/30.dram-dl-256/kernel.vsm	solution	l1bm,l2bm,mv	11	11	20314	141568	pass		ok	same	pass	pass b	2534/144/14783/432/0/3300	6.21
+mncompile/benchmarks/results/31.dram-ul-256/kernel.vsm	solution	alu_int,l1bm,l2bm,mv	9	9	37670	141568	pass		ok	same	pass	pass b	2850/64/22519/2169/0/3868	6.2
+mncompile/benchmarks/results/32.matmul-trb-mab-lm-4-8-8/kernel.vsm	solution	fp,matrix	4	4	182563	141568	pass		ok	same	pass	pass b	11598/64/157828/11138/0/17804	9.41
+mncompile/benchmarks/results/33.matmul-trb-mab-lm-4-8-16/kernel.vsm	solution	fp,matrix	7	7	334432	141568	pass		ok	same	pass	pass b	22388/112/288595/21437/0/34588	13.7
+mncompile/benchmarks/results/34.matmul-trb-mab-lm-4-16-8/kernel.vsm	solution	fp,matrix	6	6	629490	141568	pass		ok	same	pass	pass b	19448/96/588164/19870/0/32908	11.27
+mncompile/benchmarks/results/35.matmul-trb-mab-lm-4-16-16/kernel.vsm	solution	fp,matrix	6	6	629773	141568	pass		ok	same	pass	pass b	19365/96/588350/20050/0/33180	14.79
+mncompile/benchmarks/results/36.matmul-trb-pkg-lm-256-16-16/kernel.vsm	solution	fp,matrix	6	6	625083	141568	pass		ok	same	pass	pass b	19301/96/583979/19795/0/33180	19.73
+mncompile/benchmarks/results/37.matmul-trb-mab-lm-32-8-16/kernel.vsm	solution	fp,matrix	21	21	1573362	141568	pass		ok	same	pass	pass b	66542/336/1454853/49871/0/99100	28.22
+mncompile/benchmarks/results/38.matmul-trb-pkg-lm-256-128-16/kernel.vsm	solution	fp,matrix,l1bm	48	48	2708964	141568	pass		ok	same	pass	pass b	139322/704/1524073/68215/0/169372	33.31
+mncompile/benchmarks/results/39.matmul-trb-pkg-lmdram-256-1024-16/kernel.vsm	solution	fp,matrix,l1bm,l2bm,mv	38	38	2794088	141568	mismatch(DRAM,L2BM)	768 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	104049/528/1504227/59176/0/135164	62.21
+mncompile/benchmarks/results/4.mul7/kernel.vsm	solution	alu_int	10	10	129109	141568	pass		ok	same	pass	pass b	5169/144/114134/7798/0/12124	9.28
+mncompile/benchmarks/results/4.relu-grad/kernel.vsm	solution	alu_int,fp	3	3	46175	141568	pass		ok	same	pass	pass b	1336/48/40233/2615/0/3932	6.42
+mncompile/benchmarks/results/40.matmul-notr-mab-lm-4-8-8/kernel.vsm	solution	fp,matrix	7	7	217076	141568	pass		ok	same	pass	pass b	24052/112/171264/19748/0/32908	9.15
+mncompile/benchmarks/results/41.matmul-notr-mab-lm-4-16-16/kernel.vsm	solution	fp,matrix	23	23	852515	141568	pass		ok	same	pass	pass b	80380/368/695166/74858/0/120220	30.5
+mncompile/benchmarks/results/42.matmul-notr-pkg-lm-256-16-16/kernel.vsm	solution	fp,matrix	23	23	847249	141568	pass		ok	same	pass	pass b	80293/368/690051/74794/0/120220	22.52
+mncompile/benchmarks/results/43.matmul-tra-mab-lm-8-8-8/kernel.vsm	solution	fp,matrix	10	10	340844	141568	pass		ok	same	pass	pass b	34472/160/275214/29133/0/48284	13.25
+mncompile/benchmarks/results/44.matmul-tra-mab-lm-16-8-16/kernel.vsm	solution	fp,matrix	26	26	1120106	141568	pass		ok	same	pass	pass b	92583/416/944939/80453/0/131996	18.07
+mncompile/benchmarks/results/45.matmul-tra-mab-lm-16-4-16/kernel.vsm	solution	fp,matrix	20	20	990633	141568	pass		ok	same	pass	pass b	76046/320/852833/59661/0/101660	23.54
+mncompile/benchmarks/results/46.matmul-tra-pkg-lmdram-16-256-16/kernel.vsm	solution	fp,matrix,l1bm,l2bm,mv	31	31	1100779	141568	mismatch(DRAM,L2BM)	160 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	94620/416/878577/64018/0/119676	33.68
+mncompile/benchmarks/results/47.matmul-tra-mab-lm-16-32-8/kernel.vsm	solution	fp,matrix	50	50	2380245	141568	pass		ok	same	pass	pass b	179405/800/2039096/159473/0/265116	46.16
+mncompile/benchmarks/results/48.matmul-tra-pkg-lmdram-16-256-1024/kernel.vsm	solution	fp,matrix,l1bm,l2bm,mv	94	94	2628620	141568	mismatch(DRAM,L2BM)	9216 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	289777/1376/2110051/189366/0/358844	44.05
+mncompile/benchmarks/results/5.abs/kernel.vsm	solution	alu_int,mau,l1bm	15	15	506050	141568	pass		ok	same	pass	pass b	5512/240/470523/22267/0/30434	10.52
+mncompile/benchmarks/results/5.addcol-vec/kernel.vsm	solution	alu_int,mau	4	4	148787	141568	pass		ok	same	pass	pass b	2614/64/140814/3360/0/5404	6.94
+mncompile/benchmarks/results/6.fadd-mul/kernel.vsm	solution	alu_int,mau	18	18	1100032	141568	pass		ok	same	pass	pass b	5646/288/1076687/15615/0/28316	22.9
+mncompile/benchmarks/results/6.subrow-vec/kernel.vsm	solution	alu_int,mau,l1bm	35	35	346418	141568	pass		ok	same	pass	pass b	15796/464/314761/12718/0/30076	12.88
+mncompile/benchmarks/results/7.mul2/kernel.vsm	solution	alu_int,mau	13	13	973631	141568	pass		ok	same	pass	pass b	4360/208/956021/11206/0/18012	18.78
+mncompile/benchmarks/results/7.sumcol-mini/kernel.vsm	solution	alu_int,mau	4	4	200568	141568	pass		ok	same	pass	pass b	3313/64/191846/3410/0/5636	8.45
+mncompile/benchmarks/results/8.fle/kernel.vsm	solution	alu_int,fp,mau	9	9	423687	141568	pass		ok	same	pass	pass b	5658/144/405739/10273/0/15388	12.9
+mncompile/benchmarks/results/8.sumcol/kernel.vsm	solution	alu_int,mau,l1bm,l2bm,mv	12	12	229599	141568	mismatch(DRAM,L2BM)	16 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	3656/96/195673/3510/0/6300	9.76
+mncompile/benchmarks/results/9.sumrow-mini/kernel.vsm	solution	mau,matrix	9	9	276137	141568	pass		ok	same	pass	pass b	7557/144/258748/7815/0/11902	6.11
+mncompile/benchmarks/results/9.transpose-addr/kernel.vsm	solution	alu_int	16	16	175270	141568	pass		ok	same	pass	pass b	4869/256/154551/13780/0/18692	6.82
+problems/1.a-b/answer.vsm	solution	alu_int,mau	3	3	144807	141568	pass		ok	same	pass	pass b	1598/48/138548/2670/0/5020	9.17
+problems/1.a-b/main.vsm	solution	fp,mau	3	3	144807	141568	pass		ok	same	pass	pass b	1598/48/138548/2670/0/5020	7.84
+problems/1.a-b/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	3.32
+problems/10.sumrow/answer.vsm	solution	alu_int,fp,matrix,l1bm	16	16	492839	141568	pass		ok	same	pass	pass b	51172/256/415367/23446/0/58772	10.87
+problems/10.sumrow/main.vsm	solution	mau,matrix	160	160	5134010	141568	pass		ok	same	pass	pass b	109409/2560/4882210/139190/0/223492	57.12
+problems/10.sumrow/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/260	10.51
+problems/11.maxrow/answer.vsm	solution	alu_int,fp,matrix,l1bm	20	20	225810	141568	pass		ok	same	pass	pass b	14398/304/197531/11021/0/23572	9.63
+problems/11.maxrow/main.vsm	solution	fp,mau,matrix	145	145	3596261	141568	pass		ok	same	pass	pass b	104408/2320/3350529/138423/0/221572	45.69
+problems/11.maxrow/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/260	5.74
+problems/12.divrow-vec/answer.vsm	solution	alu_int,fp,mau,l1bm	28	28	705856	141568	pass		ok	same	pass	pass b	13745/416/672637/15756/0/37340	15.49
+problems/12.divrow-vec/main.vsm	solution	alu_int,fp,mau	577	577	21138560	141568	pass		ok	same	pass	pass b	454498/7184/20281957/392739/0/689948	430.27
+problems/12.divrow-vec/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	9.41
+problems/13.exp-low-prec/answer.vsm	solution	alu_int,fp,mau,l1bm	8	8	791398	141568	pass		ok	same	pass	pass b	10411/128/654350/11276/0/17628	26.96
+problems/13.exp-low-prec/main.vsm	solution	alu_int,mau	39	39	1932299	141568	pass		ok	same	pass	pass b	36519/624/1851908/41663/0/69916	24.7
+problems/13.exp-low-prec/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	4.94
+problems/14.exp/answer.vsm	solution	alu_int,mau,l1bm	14	14	814185	141568	pass		ok	same	pass	pass b	17162/224/775810/19091/0/28844	16.54
+problems/14.exp/main.vsm	solution	alu_int,fp,mau	86	86	3110835	141568	pass		ok	same	pass	pass b	54555/1376/2967364/86433/0/131356	56.07
+problems/14.exp/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	4.98
+problems/15.onehot-mini/answer.vsm	solution	alu_int,mau,l1bm	7	7	261754	141568	pass		ok	same	pass	pass b	5883/112/243585/9151/0/12468	6.65
+problems/15.onehot-mini/main.vsm	solution	alu_int	23	23	278232	141568	pass		ok	same	pass	pass b	3624/320/254866/17626/0/21380	9.55
+problems/15.onehot-mini/scratch/test_syntax2.vsm	solution	mau	1	1	25163	141568	pass		ok	same	pass	pass b	300/16/21938/891/0/1412	4.21
+problems/15.onehot-mini/scratch/test_syntax4.vsm	solution	alu_int,fp	21	21	252789	141568	pass		ok	same	pass	pass b	4615/304/229113/16942/0/18948	5.63
+problems/15.onehot-mini/solution.vsm	solution	alu_int	24	24	278218	141568	pass		ok	same	pass	pass b	3624/320/254862/17627/0/21380	7.37
+problems/15.onehot-mini/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/260	4.03
+problems/16.onehot/answer.vsm	solution	alu_int,mau,l1bm	24	24	465253	141568	pass		ok	same	pass	pass b	16322/384/429775/14404/0/37052	12.24
+problems/16.onehot/main.vsm	solution	alu_int,fp	560	560	8942173	141568	pass		ok	same	pass	pass b	188626/8848/8234943/507521/0/599068	133.68
+problems/16.onehot/solution.vsm	solution	alu_int,fp	562	562	8942145	141568	pass		ok	same	pass	pass b	188630/8848/8234997/507429/0/599068	125.68
+problems/16.onehot/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	4.24
+problems/17.dram-dl-256-16/answer.vsm	solution	l1bm,l2bm,mv	5	5	6801	141568	pass		ok	same	pass	pass b	366/32/3480/96/0/892	3.97
+problems/17.dram-dl-256-16/main.vsm	solution	l1bm,l2bm,mv	5	5	6801	141568	pass		ok	same	pass	pass b	366/32/3480/96/0/892	3.05
+problems/17.dram-dl-256-16/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	3.96
+problems/18.dram-ul-256-16/answer.vsm	solution	l1bm,l2bm,mv	6	6	7520	141568	mismatch(DRAM,L2BM)	704 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	351/32/3809/96/0/924	4.46
+problems/18.dram-ul-256-16/main.vsm	solution	l1bm,l2bm,mv	6	6	7520	141568	mismatch(DRAM,L2BM)	704 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	351/32/3809/96/0/924	3.58
+problems/18.dram-ul-256-16/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	3.74
+problems/19.dram-dl-256-16p/answer.vsm	solution	l1bm,l2bm,mv	19	19	52172	141568	pass		ok	same	pass	pass b	4984/288/39069/864/0/10492	5.88
+problems/19.dram-dl-256-16p/main.vsm	solution	l1bm,l2bm,mv	25	25	59813	141568	pass		ok	same	pass	pass b	5218/384/46124/1152/0/10492	5.97
+problems/19.dram-dl-256-16p/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	3.41
+problems/2.fmul7/answer.vsm	solution	alu_int,mau	5	5	224233	141568	pass		ok	same	pass	pass b	4775/80/212055/5398/0/8476	12.3
+problems/2.fmul7/main.vsm	solution	alu_int,mau	5	5	222225	141568	pass		ok	same	pass	pass b	4761/80/210047/5412/0/8476	10.98
+problems/2.fmul7/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	7.24
+problems/20.dram-ul-256-16p/answer.vsm	solution	alu_int,l1bm,l2bm,mv	10	10	36416	141568	mismatch(DRAM,L2BM)	896 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	3634/96/25897/3112/0/5180	8.16
+problems/20.dram-ul-256-16p/main.vsm	solution	l1bm,l2bm,mv	26	26	126521	141568	pass		ok	same	pass	pass b	5279/384/51674/1152/0/11004	8.27
+problems/20.dram-ul-256-16p/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	7.17
+problems/21.dram-dl-256-16-l2b/answer.vsm	solution	l1bm,l2bm,mv	12	12	28333	141568	pass		ok	same	pass	pass b	2517/160/20771/480/0/5372	5.05
+problems/21.dram-dl-256-16-l2b/main.vsm	solution	l1bm,l2bm,mv	14	14	30912	141568	pass		ok	same	pass	pass b	2615/192/23120/576/0/5372	6.86
+problems/21.dram-dl-256-16-l2b/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	5.72
+problems/22.dram-dl-1024-16/answer.vsm	solution	l1bm,l2bm,mv	8	8	19489	141568	pass		ok	same	pass	pass b	1302/96/11573/288/0/2812	5.06
+problems/22.dram-dl-1024-16/main.vsm	solution	l1bm,l2bm,mv	10	10	22025	141568	pass		ok	same	pass	pass b	1404/128/13888/384/0/2812	6.99
+problems/22.dram-dl-1024-16/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	5.76
+problems/23.dram-dl-256-1024/answer.vsm	solution	l1bm,l2bm,mv	68	68	163954	141568	pass		ok	same	pass	pass b	5220/1056/81666/3168/0/3324	49.77
+problems/23.dram-dl-256-1024/main.vsm	solution	l1bm,l2bm,mv	74	74	171603	141568	pass		ok	same	pass	pass b	5505/1152/88704/3456/0/3324	39.72
+problems/23.dram-dl-256-1024/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	27.27
+problems/24.dram-dl-16/answer.vsm	solution	l1bm,l2bm,mv	3	3	6277	141568	pass		ok	same	pass	pass b	338/32/3460/96/0/868	3.53
+problems/24.dram-dl-16/main.vsm	solution	l1bm,l2bm,mv	5	5	6573	141568	pass		ok	same	pass	pass b	349/32/3468/96/0/868	8.25
+problems/24.dram-dl-16/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/228	5.73
+problems/25.dram-ul-16/answer.vsm	solution	l1bm,l2bm,mv	4	4	6549	141568	mismatch(DRAM,L2BM)	112 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	351/32/3809/96/0/900	5.13
+problems/25.dram-ul-16/main.vsm	solution	l1bm,l2bm,mv	5	5	6544	141568	mismatch(DRAM,L2BM)	112 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	351/32/3809/96/0/900	8.27
+problems/25.dram-ul-16/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/228	4.89
+problems/26.dram-dl-16-1024/answer.vsm	solution	l1bm,l2bm,mv	39	39	98523	141568	mismatch(L1BM,L2BM,LM0)	7680 differ, 0 only official, 0 only rtl	ok	differ(L1BM,L2BM,LM0)	pass	pass c	2654/544/41987/1632/0/1788	8.08
+problems/26.dram-dl-16-1024/main.vsm	solution	l1bm,l2bm,mv	41	41	101046	141568	mismatch(L1BM,L2BM,LM0)	7680 differ, 0 only official, 0 only rtl	ok	differ(L1BM,L2BM,LM0)	pass	pass c	2747/576/44329/1728/0/1788	11.3
+problems/26.dram-dl-16-1024/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	7.85
+problems/27.dram-ul-16-1024/answer.vsm	solution	alu_int,l1bm,l2bm,mv	13	13	38516	141568	mismatch(DRAM,L2BM)	2816 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	2733/112/25186/3160/0/3724	12.21
+problems/27.dram-ul-16-1024/main.vsm	solution	l1bm,l2bm,mv	41	41	63555	141568	mismatch(DRAM,L2BM)	8960 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	2752/576/46600/1728/0/1852	9.42
+problems/27.dram-ul-16-1024/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	11.63
+problems/28.dram-dl-16-16/answer.vsm	solution	l1bm,l2bm,mv	7	7	16113	141568	mismatch(L1BM,L2BM,LM0)	1728 differ, 0 only official, 0 only rtl	ok	differ(L1BM,L2BM,LM0)	pass	pass c	1302/96/11549/288/0/2812	5.3
+problems/28.dram-dl-16-16/main.vsm	solution	l1bm,l2bm,mv	13	13	20726	141568	mismatch(L1BM,L2BM,LM0)	1728 differ, 0 only official, 0 only rtl	ok	differ(L1BM,L2BM,LM0)	pass	pass c	1409/128/13898/384/0/2812	4.98
+problems/28.dram-dl-16-16/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	4.35
+problems/29.dram-ul-16-16/answer.vsm	solution	alu_int,l1bm,l2bm,mv	8	8	37805	141568	pass		ok	same	pass	pass b	2587/64/22050/3016/0/3996	6.12
+problems/29.dram-ul-16-16/improved.vsm	solution	alu_int,l1bm,l2bm,mv	8	8	37805	141568	pass		ok	same	pass	pass b	2587/64/22050/3016/0/3996	4.41
+problems/29.dram-ul-16-16/main.vsm	solution	l1bm,l2bm,mv	13	13	51367	141568	pass		ok	same	pass	pass b	1424/128/15284/384/0/2940	5.74
+problems/29.dram-ul-16-16/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	6.78
+problems/3.relu/answer.vsm	solution	fp	2	2	40447	141568	pass		ok	same	pass	pass b	615/32/36081/1768/0/2588	6.13
+problems/3.relu/main.vsm	solution	fp	2	2	40447	141568	pass		ok	same	pass	pass b	615/32/36081/1768/0/2588	6.24
+problems/3.relu/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	7.37
+problems/30.dram-dl-256/answer.vsm	solution	alu_int,fp,mau,l1bm,l2bm,mv	10	10	173374	141568	pass		ok	same	pass	pass b	3849/144/158203/8774/0/15412	6.81
+problems/30.dram-dl-256/main.vsm	solution	l1bm,l2bm,mv	11	11	20314	141568	pass		ok	same	pass	pass b	2534/144/14783/432/0/3300	4.37
+problems/30.dram-dl-256/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/228	2.84
+problems/31.dram-ul-256/answer.vsm	solution	alu_int,l1bm,l2bm,mv	7	7	34953	141568	pass		ok	same	pass	pass b	2023/48/20228/2095/0/3084	5.19
+problems/31.dram-ul-256/main.vsm	solution	matrix,l1bm,l2bm,mv	37	37	206944	141568	pass		ok	same	pass	pass b	74562/400/80424/41548/0/87804	8.26
+problems/31.dram-ul-256/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	5.86
+problems/32.matmul-trb-mab-lm-4-8-8/answer.vsm	solution	fp,matrix	4	4	182563	141568	pass		ok	same	pass	pass b	11598/64/157828/11138/0/17804	8.96
+problems/32.matmul-trb-mab-lm-4-8-8/main.vsm	solution	fp,matrix	6	6	195543	141568	pass		ok	same	pass	pass b	17612/96/163126/12797/0/22924	7.49
+problems/32.matmul-trb-mab-lm-4-8-8/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/268	5.1
+problems/33.matmul-trb-mab-lm-4-8-16/answer.vsm	solution	fp,matrix	6	6	572606	141568	pass		ok	same	pass	pass b	19399/96/531426/19773/0/30620	12.56
+problems/33.matmul-trb-mab-lm-4-8-16/main.vsm	solution	fp,matrix	12	12	395106	141568	pass		ok	same	pass	pass b	38359/192/328271/26437/0/48796	7.29
+problems/33.matmul-trb-mab-lm-4-8-16/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	3.97
+problems/34.matmul-trb-mab-lm-4-16-8/answer.vsm	solution	fp,matrix	6	6	629490	141568	pass		ok	same	pass	pass b	19448/96/588164/19870/0/32908	14.24
+problems/34.matmul-trb-mab-lm-4-16-8/improved.vsm	solution	fp,matrix	6	6	629490	141568	pass		ok	same	pass	pass b	19448/96/588164/19870/0/32908	14.83
+problems/34.matmul-trb-mab-lm-4-16-8/main.vsm	solution	fp,matrix	12	12	403807	141568	pass		ok	same	pass	pass b	38315/192/337105/26348/0/48780	9.89
+problems/34.matmul-trb-mab-lm-4-16-8/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/268	5.74
+problems/35.matmul-trb-mab-lm-4-16-16/answer.vsm	solution	fp,matrix	6	6	629773	141568	pass		ok	same	pass	pass b	19365/96/588350/20050/0/33180	15.97
+problems/35.matmul-trb-mab-lm-4-16-16/improved.vsm	solution	fp,matrix	6	6	629773	141568	pass		ok	same	pass	pass b	19365/96/588350/20050/0/33180	10.65
+problems/35.matmul-trb-mab-lm-4-16-16/main.vsm	solution	fp,matrix	24	24	810961	141568	pass		ok	same	pass	pass b	79503/384/676047/53295/0/99740	13.6
+problems/35.matmul-trb-mab-lm-4-16-16/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	4.43
+problems/36.matmul-trb-pkg-lm-256-16-16/answer.vsm	solution	fp,matrix	6	6	625083	141568	pass		ok	same	pass	pass b	19301/96/583979/19795/0/33180	10.06
+problems/36.matmul-trb-pkg-lm-256-16-16/main.vsm	solution	fp,matrix	24	24	806751	141568	pass		ok	same	pass	pass b	79716/384/671431/53488/0/99740	14.59
+problems/36.matmul-trb-pkg-lm-256-16-16/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	4.88
+problems/37.matmul-trb-mab-lm-32-8-16/answer.vsm	solution	fp,matrix	13	13	2441111	141568	pass		ok	same	pass	pass b	46342/208/2355848/36877/0/67356	62.17
+problems/37.matmul-trb-mab-lm-32-8-16/main.vsm	solution	fp,matrix	96	96	3188540	141568	pass		ok	same	pass	pass b	328073/1536/2641663/216255/0/407196	50.44
+problems/37.matmul-trb-mab-lm-32-8-16/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	4.12
+problems/38.matmul-trb-pkg-lm-256-128-16/answer.vsm	solution	fp,matrix,l1bm	15	15	3430695	141568	pass		ok	same	pass	pass b	58096/240/2356818/38535/0/76828	54.56
+problems/38.matmul-trb-pkg-lm-256-128-16/main.vsm	solution	fp,matrix,l1bm	132	132	4366143	141568	pass		ok	same	pass	pass b	429725/2048/2717341/241180/0/497564	49.34
+problems/38.matmul-trb-pkg-lm-256-128-16/solution.vsm	solution	fp,matrix,l1bm	132	132	4366143	141568	pass		ok	same	pass	pass b	429725/2048/2717341/241180/0/497564	48.03
+problems/38.matmul-trb-pkg-lm-256-128-16/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	7.19
+problems/39.matmul-trb-pkg-lmdram-256-1024-16/answer.vsm	solution	fp,matrix,l1bm,l2bm,mv	29	29	2744235	141568	mismatch(DRAM,L2BM)	768 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	87951/400/1467612/62117/0/118428	59.76
+problems/39.matmul-trb-pkg-lmdram-256-1024-16/main.vsm	solution	fp,matrix,l1bm,l2bm,mv	121	121	4446386	141568	mismatch(DRAM,L2BM)	768 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	390867/1856/2696834/231572/0/460668	66.41
+problems/39.matmul-trb-pkg-lmdram-256-1024-16/solution.vsm	solution	fp,matrix,l1bm,l2bm,mv	123	123	4446358	141568	mismatch(DRAM,L2BM)	768 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	390877/1856/2696834/231560/0/460668	70.77
+problems/39.matmul-trb-pkg-lmdram-256-1024-16/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	22.92
+problems/4.relu-grad/answer.vsm	solution	alu_int,mau	2	2	101268	141568	pass		ok	same	pass	pass b	685/32/95888/2712/0/3628	4.47
+problems/4.relu-grad/main.vsm	solution	alu_int,fp	3	3	48192	141568	pass		ok	same	pass	pass b	2787/48/39711/3703/0/5148	5.5
+problems/4.relu-grad/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	4.18
+problems/40.matmul-notr-mab-lm-4-8-8/answer.vsm	solution	fp,matrix	7	7	216083	141568	pass		ok	same	pass	pass b	24713/112/169659/19699/0/32652	7.54
+problems/40.matmul-notr-mab-lm-4-8-8/main.vsm	solution	fp,matrix	12	12	234495	141568	pass		ok	same	pass	pass b	33193/160/177235/22062/0/41356	6.93
+problems/40.matmul-notr-mab-lm-4-8-8/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/268	2.76
+problems/41.matmul-notr-mab-lm-4-16-16/answer.vsm	solution	alu_int,fp,matrix,l1bm	13	13	434024	141568	pass		ok	same	pass	pass b	45264/208/347589/39059/0/62620	9.96
+problems/41.matmul-notr-mab-lm-4-16-16/main.vsm	solution	fp,matrix	40	40	947461	141568	pass		ok	same	pass	pass b	128741/640/728075/88429/0/163740	16.42
+problems/41.matmul-notr-mab-lm-4-16-16/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	5.56
+problems/42.matmul-notr-pkg-lm-256-16-16/answer.vsm	solution	fp,matrix	9	9	553432	141568	pass		ok	same	pass	pass b	30946/144/493859/26610/0/44444	11.06
+problems/42.matmul-notr-pkg-lm-256-16-16/main.vsm	solution	fp,matrix	40	40	942395	141568	pass		ok	same	pass	pass b	128655/640/722969/88555/0/163740	32.23
+problems/42.matmul-notr-pkg-lm-256-16-16/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	5.99
+problems/43.matmul-tra-mab-lm-8-8-8/answer.vsm	solution	fp,matrix	8	8	327541	141568	pass		ok	same	pass	pass b	30228/128/267696/27604/0/42652	9.5
+problems/43.matmul-tra-mab-lm-8-8-8/main.vsm	solution	fp,matrix	16	16	378313	141568	pass		ok	same	pass	pass b	53351/256/288910/33982/0/62876	16.19
+problems/43.matmul-tra-mab-lm-8-8-8/solution.vsm	solution	fp,matrix	16	16	378313	141568	pass		ok	same	pass	pass b	53351/256/288910/33982/0/62876	8.45
+problems/43.matmul-tra-mab-lm-8-8-8/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	3.73
+problems/44.matmul-tra-mab-lm-16-8-16/answer.vsm	solution	fp,matrix	10	10	1192854	141568	pass		ok	same	pass	pass b	35882/160/1124052/30895/0/53916	16.33
+problems/44.matmul-tra-mab-lm-16-8-16/main.vsm	solution	fp,matrix	40	40	1184398	141568	pass		ok	same	pass	pass b	131442/640/970055/80685/0/156828	15.66
+problems/44.matmul-tra-mab-lm-16-8-16/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	5.52
+problems/45.matmul-tra-mab-lm-16-4-16/answer.vsm	solution	fp,matrix	9	9	1133532	141568	pass		ok	same	pass	pass b	32551/144/1074479/24485/0/45468	34.5
+problems/45.matmul-tra-mab-lm-16-4-16/main.vsm	solution	alu_int,fp,matrix	54	54	1266258	141568	pass		ok	same	pass	pass b	178771/864/977977/107210/0/202652	17.0
+problems/45.matmul-tra-mab-lm-16-4-16/solution.vsm	solution	alu_int,fp,matrix	38	38	1095764	141568	pass		ok	same	pass	pass b	122580/608/900073/70906/0/142492	15.52
+problems/45.matmul-tra-mab-lm-16-4-16/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	4.24
+problems/46.matmul-tra-pkg-lmdram-16-256-16/answer.vsm	solution	alu_int,fp,matrix,l1bm,l2bm,mv	21	21	662121	141568	mismatch(DRAM,L2BM)	160 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	61466/288/484528/52592/0/90492	11.59
+problems/46.matmul-tra-pkg-lmdram-16-256-16/main.vsm	solution	alu_int,fp,matrix,l1bm,l2bm,mv	44	44	1192413	141568	mismatch(DRAM,L2BM)	288 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	111087/528/893839/65190/0/132476	15.99
+problems/46.matmul-tra-pkg-lmdram-16-256-16/solution.vsm	solution	alu_int,fp,matrix,l1bm,l2bm,mv	44	44	1192413	141568	mismatch(DRAM,L2BM)	288 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	111087/528/893839/65190/0/132476	32.56
+problems/46.matmul-tra-pkg-lmdram-16-256-16/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	4.54
+problems/47.matmul-tra-mab-lm-16-32-8/answer.vsm	solution	alu_int,fp,matrix,l1bm	14	14	1337187	141568	pass		ok	same	pass	pass b	42870/192/1035284/28498/0/53916	21.02
+problems/47.matmul-tra-mab-lm-16-32-8/main.vsm	solution	fp,matrix	96	96	2665721	141568	pass		ok	same	pass	pass b	322813/1536/2144028/196331/0/378012	36.01
+problems/47.matmul-tra-mab-lm-16-32-8/solution.vsm	solution	fp,matrix	96	96	2665721	141568	pass		ok	same	pass	pass b	322813/1536/2144028/196331/0/378012	31.98
+problems/47.matmul-tra-mab-lm-16-32-8/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	7.91
+problems/48.matmul-tra-pkg-lmdram-16-256-1024/answer.vsm	solution	alu_int,fp,matrix,l1bm,l2bm,mv	58	18	932354	0	E_RANGE	word 18 at word 18	range 18	-	-	E_RANGE as rust	71447/288/773859/84477/0/128636	33.68
+problems/48.matmul-tra-pkg-lmdram-16-256-1024/main.vsm	solution	alu_int,fp,matrix,l1bm,l2bm,mv	61	61	2045924	141568	mismatch(DRAM,L2BM)	9216 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	187305/880/1679007/139383/0/255756	45.62
+problems/48.matmul-tra-pkg-lmdram-16-256-1024/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	21.05
+problems/5.addcol-vec/answer.vsm	solution	alu_int,mau	2	2	128649	141568	pass		ok	same	pass	pass b	1962/32/121836/2868/0/4636	7.54
+problems/5.addcol-vec/main.vsm	solution	mau	5	5	220097	141568	pass		ok	same	pass	pass b	2209/80/211488/4395/0/7324	7.49
+problems/5.addcol-vec/scratch/5lines.vsm	solution	mau	5	5	220097	141568	pass		ok	same	pass	pass b	2209/80/211488/4395/0/7324	8.08
+problems/5.addcol-vec/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	4.11
+problems/6.subrow-vec/answer.vsm	solution	alu_int,fp,mau,l1bm	22	22	629358	141568	pass		ok	same	pass	pass b	11325/352/600169/14868/0/35932	19.73
+problems/6.subrow-vec/main.vsm	solution	mau	64	64	3177296	141568	pass		ok	same	pass	pass b	19604/1024/3099443/55893/0/90396	36.1
+problems/6.subrow-vec/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	5.61
+problems/7.sumcol-mini/answer.vsm	solution	fp,mau	4	4	195481	141568	pass		ok	same	pass	pass b	3263/64/186706/3513/0/5636	4.64
+problems/7.sumcol-mini/main.vsm	solution	mau	4	4	238442	141568	pass		ok	same	pass	pass b	3247/64/229717/3479/0/5636	5.33
+problems/7.sumcol-mini/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/260	3.11
+problems/8.sumcol/answer.vsm	solution	alu_int,l1bm,l2bm,mv	6	6	131901	141568	mismatch(DRAM,L2BM)	16 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	1863/48/16913/2128/0/2972	5.97
+problems/8.sumcol/main.vsm	solution	mau,l1bm,l2bm,mv	11	11	267649	141568	mismatch(DRAM,L2BM)	32 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	3343/96/233183/3565/0/5900	7.65
+problems/8.sumcol/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	3.45
+problems/9.sumrow-mini/answer.vsm	solution	alu_int,fp,mau,matrix	5	5	196043	141568	pass		ok	same	pass	pass b	15091/80/168816/10131/0/18430	6.8
+problems/9.sumrow-mini/main.vsm	solution	mau,matrix	8	8	351140	141568	pass		ok	same	pass	pass b	8745/128/330936/9446/0/12926	11.31
+problems/9.sumrow-mini/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/254	2.96
+problems/challenge/1.plus-one/answer.vsm	solution	alu_int	2	2	40067	141568	pass		ok	same	pass	pass b	619/32/35703/1762/0/2564	3.31
+problems/challenge/1.plus-one/main.vsm	solution	alu_int	2	2	40067	141568	pass		ok	same	pass	pass b	619/32/35703/1762/0/2564	3.2
+problems/challenge/1.plus-one/official.vsm	solution	alu_int	2	2	40067	141568	pass		ok	same	pass	pass b	619/32/35703/1762/0/2564	3.97
+problems/challenge/1.plus-one/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/260	4.44
+problems/challenge/10.gather-easy/answer.vsm	solution	alu_int,mau,matrix	6	6	125173	141568	pass		ok	same	pass	pass b	5960/96/108867/8338/0/10756	22.76
+problems/challenge/10.gather-easy/main.vsm	solution	alu_int,mau,matrix	6	6	125173	141568	pass		ok	same	pass	pass b	5960/96/108867/8338/0/10756	24.48
+problems/challenge/10.gather-easy/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/260	26.91
+problems/challenge/11.square-sum/answer.vsm	solution	alu_int,mau,l1bm	11	11	342385	141568	pass		ok	same	pass	pass b	9511/160/291861/8165/0/13760	8.71
+problems/challenge/11.square-sum/main.vsm	solution	alu_int,mau,l1bm	11	11	342385	141568	pass		ok	same	pass	pass b	9511/160/291861/8165/0/13760	8.81
+problems/challenge/11.square-sum/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/256	5.69
+problems/challenge/12.convert-endian/answer.vsm	solution	alu_int,mau	3	3	186745	141568	pass		ok	same	pass	pass b	2727/48/178577/3384/0/5348	8.37
+problems/challenge/12.convert-endian/main.vsm	solution	alu_int,mau	3	3	186745	141568	pass		ok	same	pass	pass b	2727/48/178577/3384/0/5348	6.78
+problems/challenge/12.convert-endian/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/228	4.33
+problems/challenge/13.mod3/answer.vsm	solution	alu_int,mau,l1bm	8	8	523336	141568	pass		ok	same	pass	pass b	10392/128/497735/12132/0/20300	12.15
+problems/challenge/13.mod3/main.vsm	solution	alu_int,mau,l1bm	8	8	523336	141568	pass		ok	same	pass	pass b	10392/128/497735/12132/0/20300	14.31
+problems/challenge/13.mod3/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	5.81
+problems/challenge/14.mat-sq/answer.vsm	solution	fp,matrix	10	10	1415688	141568	pass		ok	same	pass	pass b	33017/160/1348264/32382/0/56988	18.99
+problems/challenge/14.mat-sq/main.vsm	solution	fp,matrix	10	10	1415688	141568	pass		ok	same	pass	pass b	33017/160/1348264/32382/0/56988	20.62
+problems/challenge/14.mat-sq/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	5.15
+problems/challenge/15.contains/answer.vsm	solution	alu_int,fp,mau,matrix,l1bm	20	20	1263193	141568	pass		ok	same	pass	pass b	49097/288/1102361/36254/0/69388	18.21
+problems/challenge/15.contains/main.vsm	solution	alu_int,fp,mau,matrix,l1bm	20	20	1263193	141568	pass		ok	same	pass	pass b	49097/288/1102361/36254/0/69388	35.5
+problems/challenge/15.contains/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	4.15
+problems/challenge/16.count-up/answer.vsm	solution	alu_int,mau,l1bm,l2bm,mv	21	6	388223	0	E_UNSUPPORTED l2bm_darsend	at word 6	ok	-	-	E_UNSUPPORTED l2bm_darsend	7298/97/301804/9959/0/12544	13.1
+problems/challenge/16.count-up/main.vsm	solution	alu_int,mau,l1bm,l2bm,mv	21	6	388223	0	E_UNSUPPORTED l2bm_darsend	at word 6	ok	-	-	E_UNSUPPORTED l2bm_darsend	7298/97/301804/9959/0/12544	12.27
+problems/challenge/16.count-up/testcase.vsm	testcase	-	0	0	0	149760	pass		ok	same	pass	pass b	0/0/0/0/0/220	8.28
+problems/challenge/17.transpose-mab/answer.vsm	solution	alu_int,mau,l1bm	15	15	95448	141568	pass		ok	same	pass	pass b	11072/224/73923/3744/0/13524	4.44
+problems/challenge/17.transpose-mab/main.vsm	solution	alu_int,mau,l1bm	15	15	95448	141568	pass		ok	same	pass	pass b	11072/224/73923/3744/0/13524	4.73
+problems/challenge/17.transpose-mab/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/260	5.31
+problems/challenge/18.inversion-small/answer.vsm	solution	alu_int,mau,matrix,l1bm	9	9	417264	141568	pass		ok	same	pass	pass b	25793/144/346641/16489/0/32445	7.98
+problems/challenge/18.inversion-small/main.vsm	solution	alu_int,mau,matrix,l1bm	9	9	417264	141568	pass		ok	same	pass	pass b	25793/144/346641/16489/0/32445	10.57
+problems/challenge/18.inversion-small/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/253	4.48
+problems/challenge/19.inversion/answer.vsm	solution	alu_int,mau,l1bm,l2bm,mv	31	31	1299546	141568	mismatch(L1BM,L2BM,LM1)	192 differ, 0 only official, 0 only rtl	ok	differ(L1BM,L2BM,LM1)	pass	pass c	17767/368/1233188/28161/0/45435	16.0
+problems/challenge/19.inversion/main.vsm	solution	alu_int,mau,l1bm,l2bm,mv	31	31	1299546	141568	mismatch(L1BM,L2BM,LM1)	192 differ, 0 only official, 0 only rtl	ok	differ(L1BM,L2BM,LM1)	pass	pass c	17767/368/1233188/28161/0/45435	20.65
+problems/challenge/19.inversion/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/256	5.2
+problems/challenge/2.plus-two/answer.vsm	solution	alu_int	5	5	97212	141568	pass		ok	same	pass	pass b	1568/80/89252/4387/0/6788	5.08
+problems/challenge/2.plus-two/main.vsm	solution	alu_int	5	5	97212	141568	pass		ok	same	pass	pass b	1568/80/89252/4387/0/6788	6.5
+problems/challenge/2.plus-two/official.vsm	solution	alu_int	9	9	78564	141568	pass		ok	same	pass	pass b	1620/112/69000/5961/0/8836	3.63
+problems/challenge/2.plus-two/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/260	3.45
+problems/challenge/20.fizzbuzz/answer.vsm	solution	alu_int,fp,mau,l1bm,l2bm,mv	47	47	2781246	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	37045/672/2643451/63907/0/93756	38.9
+problems/challenge/20.fizzbuzz/lpha100.vsm	solution	alu_int,fp,mau,l1bm,l2bm,mv	100	100	4130983	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	parse_error	-	-	mismatch (rust parse_error)	87725/1520/3829099/139167/0/197641	45.84
+problems/challenge/20.fizzbuzz/main.vsm	solution	alu_int,fp,mau,matrix,l1bm,l2bm,mv	98	98	3304226	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	320023/1408/2785162/175360/0/371880	79.03
+problems/challenge/20.fizzbuzz/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/220	4.88
+problems/challenge/21.hello-world/answer.vsm	solution	alu_int,mau,l1bm,l2bm,mv	9	9	294564	141568	mismatch(DRAM,L2BM)	8 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	3560/96/105724/6536/0/7148	7.86
+problems/challenge/21.hello-world/main.vsm	solution	alu_int,mau,l1bm,l2bm,mv	9	9	294564	141568	mismatch(DRAM,L2BM)	8 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	3560/96/105724/6536/0/7148	6.15
+problems/challenge/21.hello-world/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/220	3.45
+problems/challenge/22.bit-reverse/answer.vsm	solution	alu_int,matrix,l1bm	9	9	356816	141568	pass		ok	same	pass	pass b	5708/144/227779/7935/0/10204	7.28
+problems/challenge/22.bit-reverse/main.vsm	solution	alu_int,mau,matrix,l1bm	10	10	505005	141568	pass		ok	same	pass	pass b	7220/160/372828/9619/0/12252	11.62
+problems/challenge/22.bit-reverse/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	4.19
+problems/challenge/23.fizzbuzz-pe/answer.vsm	solution	alu_int,mau,l1bm	9	9	377715	141568	pass		ok	same	pass	pass b	9755/144/351238/14118/0/17832	12.04
+problems/challenge/23.fizzbuzz-pe/main.vsm	solution	alu_int,mau,l1bm	9	9	377715	141568	pass		ok	same	pass	pass b	9755/144/351238/14118/0/17832	11.22
+problems/challenge/23.fizzbuzz-pe/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	6.02
+problems/challenge/24.log2/answer.vsm	solution	alu_int,mau,l1bm	7	7	508811	141568	pass		ok	same	pass	pass b	11049/112/483288/11400/0/20508	9.95
+problems/challenge/24.log2/main.vsm	solution	alu_int,mau,l1bm	7	7	508811	141568	pass		ok	same	pass	pass b	11049/112/483288/11400/0/20508	11.91
+problems/challenge/24.log2/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	4.97
+problems/challenge/25.hsv2rgb/answer.vsm	solution	alu_int,fp,mau,l1bm	12	12	830218	141568	pass		ok	same	pass	pass b	17198/192/789153/20596/0/30124	13.46
+problems/challenge/25.hsv2rgb/main.vsm	solution	alu_int,fp,mau,l1bm	12	12	830218	141568	pass		ok	same	pass	pass b	17198/192/789153/20596/0/30124	13.28
+problems/challenge/25.hsv2rgb/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	3.71
+problems/challenge/3.a-plus-b/answer.vsm	solution	alu_int	6	6	105833	141568	pass		ok	same	pass	pass b	1823/96/96892/5193/0/9244	5.54
+problems/challenge/3.a-plus-b/main.vsm	solution	alu_int	6	6	105833	141568	pass		ok	same	pass	pass b	1823/96/96892/5193/0/9244	5.38
+problems/challenge/3.a-plus-b/official.vsm	solution	alu_int	8	8	134553	141568	pass		ok	same	pass	pass b	2424/128/123197/6998/0/10524	7.19
+problems/challenge/3.a-plus-b/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	4.21
+problems/challenge/4.mul7/answer.vsm	solution	alu_int,mau	6	6	494811	141568	pass		ok	same	pass	pass b	6041/96/478005/8757/0/15004	8.36
+problems/challenge/4.mul7/main.vsm	solution	alu_int,mau	6	6	494811	141568	pass		ok	same	pass	pass b	6041/96/478005/8757/0/15004	10.85
+problems/challenge/4.mul7/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	4.42
+problems/challenge/5.abs/answer.vsm	solution	alu_int,mau,l1bm	13	13	580610	141568	pass		ok	same	pass	pass b	4913/208/547457/20508/0/30882	14.62
+problems/challenge/5.abs/main.vsm	solution	alu_int,mau,l1bm	13	13	580610	141568	pass		ok	same	pass	pass b	4913/208/547457/20508/0/30882	10.53
+problems/challenge/5.abs/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	6.17
+problems/challenge/6.fadd-mul/answer.vsm	solution	alu_int,fp,mau,l1bm	14	14	1186382	141568	pass		ok	same	pass	pass b	14034/224/1147620/22148/0/43932	17.49
+problems/challenge/6.fadd-mul/main.vsm	solution	alu_int,fp,mau,l1bm	14	14	1186382	141568	pass		ok	same	pass	pass b	14034/224/1147620/22148/0/43932	22.84
+problems/challenge/6.fadd-mul/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	5.62
+problems/challenge/7.mul2/answer.vsm	solution	fp,mau,l1bm	9	9	1007242	141568	pass		ok	same	pass	pass b	3435/144/987400/13362/0/22524	16.03
+problems/challenge/7.mul2/main.vsm	solution	fp,mau,l1bm	9	9	1007242	141568	pass		ok	same	pass	pass b	3435/144/987400/13362/0/22524	27.44
+problems/challenge/7.mul2/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	6.43
+problems/challenge/8.fle/answer.vsm	solution	alu_int,mau	4	4	391853	141568	pass		ok	same	pass	pass b	1474/64/382185/6195/0/9581	14.37
+problems/challenge/8.fle/main.vsm	solution	alu_int,mau	4	4	391853	141568	pass		ok	same	pass	pass b	1474/64/382185/6195/0/9581	8.77
+problems/challenge/8.fle/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	3.83
+problems/challenge/9.transpose-addr/answer.vsm	solution	alu_int,fp,mau	10	10	359984	141568	pass		ok	same	pass	pass b	3084/160/341266/13609/0/25092	13.34
+problems/challenge/9.transpose-addr/main.vsm	solution	alu_int,fp,mau	10	10	359984	141568	pass		ok	same	pass	pass b	3084/160/341266/13609/0/25092	10.52
+problems/challenge/9.transpose-addr/testcase.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/260	4.28
+proofs_lean/evidence/empty-baselines/empty.vsm	standalone	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/220	3.7
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/00-alu-valid.vsm	standalone	alu_int	4	4	17098	141568	pass		ok	same	pass	pass b	880/32/12514/1739/0/2300	4.01
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/01-alu-nop.vsm	standalone	alu_int	7	7	17051	141568	pass		ok	same	pass	pass b	873/32/12504/1747/0/2300	3.2
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/02-alu-noforward.vsm	standalone	alu_int	5	5	18287	141568	pass		ok	same	pass	pass b	900/48/13640/1776/0/2300	4.82
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/03-alu-noforward-alu.vsm	standalone	alu_int	5	5	20576	141568	pass		ok	same	pass	pass b	929/48/15873/1803/0/2300	3.64
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/05-alu-disabled-discard.vsm	standalone	alu_int,mau	5	5	54057	141568	pass		ok	same	pass	pass b	913/48/48524/2649/0/2812	4.58
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/06-alu-disabled-mask-off.vsm	standalone	alu_int,mau	5	5	54057	141568	pass		ok	same	pass	pass b	913/48/48524/2649/0/2812	6.21
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/07-alu-disabled-narrow-off.vsm	standalone	alu_int,mau	5	5	54057	141568	pass		ok	same	pass	pass b	913/48/48524/2649/0/2812	4.07
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/11-alu-disabled-register-off.vsm	standalone	alu_int,mau	5	5	54135	141568	pass		ok	same	pass	pass b	897/48/48524/2743/0/2876	4.1
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/12-mau-valid.vsm	standalone	alu_int,mau	4	4	49928	141568	pass		ok	same	pass	pass b	858/32/45391/1714/0/2812	4.13
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/13-mau-nop.vsm	standalone	alu_int,mau	7	7	49881	141568	pass		ok	same	pass	pass b	855/32/45391/1708/0/2812	5.22
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/14-mau-noforward.vsm	standalone	alu_int,mau	5	5	51186	141568	pass		ok	same	pass	pass b	916/48/46503/1796/0/2812	4.07
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/15-mau-noforward-alu.vsm	standalone	alu_int,mau	5	5	53346	141568	pass		ok	same	pass	pass b	892/48/48745/1738/0/2812	4.06
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/17-mau-disabled-discard.vsm	standalone	alu_int,mau	5	5	59298	141568	pass		ok	same	pass	pass b	899/48/53849/2579/0/2812	4.38
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/18-mau-disabled-mask-off.vsm	standalone	alu_int,mau	5	5	59298	141568	pass		ok	same	pass	pass b	899/48/53849/2579/0/2812	4.53
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/19-mau-disabled-narrow-off.vsm	standalone	alu_int,mau	5	5	59298	141568	pass		ok	same	pass	pass b	899/48/53849/2579/0/2812	4.35
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/21-mread-valid.vsm	standalone	alu_int,matrix	7	7	33138	141568	pass		ok	same	pass	pass b	9237/48/15991/5966/0/11644	4.95
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/22-mread-nop.vsm	standalone	alu_int,matrix	10	10	33091	141568	pass		ok	same	pass	pass b	9242/48/15998/5945/0/11644	3.96
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/23-mread-noforward.vsm	standalone	alu_int,matrix	8	8	37980	141568	pass		ok	same	pass	pass b	12169/64/17877/5989/0/13692	4.21
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/24-mread-noforward-alu.vsm	standalone	alu_int,matrix	8	8	39376	141568	pass		ok	same	pass	pass b	12107/64/19353/5971/0/13692	4.57
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/25-mread-disabled-write.vsm	standalone	alu_int,matrix	8	8	46703	141568	pass		ok	same	pass	pass b	12167/64/24921/7670/0/14716	4.58
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/26-mread-disabled-discard.vsm	standalone	alu_int,matrix	8	8	46393	141568	pass		ok	same	pass	pass b	12173/64/24682/7593/0/14204	4.7
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/27-mread-disabled-mask-off.vsm	standalone	alu_int,matrix	8	8	46393	141568	pass		ok	same	pass	pass b	12173/64/24682/7593/0/14204	4.92
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/28-mread-disabled-narrow-off.vsm	standalone	alu_int,matrix	8	8	46393	141568	pass		ok	same	pass	pass b	12173/64/24682/7593/0/14204	5.39
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/29-mread-disabled-chain.vsm	standalone	alu_int,matrix	9	9	61311	141568	pass		ok	same	pass	pass b	15861/80/34334/9167/0/18300	5.64
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/30-lbf-valid.vsm	standalone	alu_int,l1bm	4	4	11857	141568	pass		ok	same	pass	pass b	96/32/10790/922/0/1276	3.68
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/31-lbf-nop.vsm	standalone	alu_int,l1bm	7	7	11857	141568	pass		ok	same	pass	pass b	96/32/10778/925/0/1276	3.97
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/32-lbf-noforward.vsm	standalone	alu_int,l1bm	5	5	13054	141568	pass		ok	same	pass	pass b	144/48/11912/929/0/1276	3.87
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/33-lbf-noforward-alu.vsm	standalone	alu_int,l1bm	5	5	15330	141568	pass		ok	same	pass	pass b	144/48/14152/965/0/1276	4.05
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/00-alu-valid.vsm	standalone	alu_int	4	4	17098	141568	pass		ok	same	pass	pass b	880/32/12514/1739/0/2300	3.64
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/01-alu-nop.vsm	standalone	alu_int	7	7	17051	141568	pass		ok	same	pass	pass b	873/32/12504/1747/0/2300	3.96
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/02-alu-noforward.vsm	standalone	alu_int	5	5	18287	141568	pass		ok	same	pass	pass b	900/48/13640/1776/0/2300	4.26
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/03-alu-noforward-alu.vsm	standalone	alu_int	5	5	20576	141568	pass		ok	same	pass	pass b	929/48/15873/1803/0/2300	4.23
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/05-alu-disabled-discard.vsm	standalone	alu_int,mau	5	5	54057	141568	pass		ok	same	pass	pass b	913/48/48524/2649/0/2812	3.85
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/06-alu-disabled-mask-off.vsm	standalone	alu_int,mau	5	5	54057	141568	pass		ok	same	pass	pass b	913/48/48524/2649/0/2812	4.66
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/07-alu-disabled-narrow-off.vsm	standalone	alu_int,mau	5	5	54057	141568	pass		ok	same	pass	pass b	913/48/48524/2649/0/2812	4.23
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/11-alu-disabled-register-off.vsm	standalone	alu_int,mau	6	6	65482	141568	pass		ok	same	pass	pass b	944/64/58977/3607/0/3973	4.31
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/12-alu-disabled-register-focus.vsm	standalone	alu_int,mau	9	9	96837	141568	pass		ok	same	pass	pass b	1544/112/86758/6574/0/5893	4.1
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/12-mau-valid.vsm	standalone	alu_int,mau	4	4	49928	141568	pass		ok	same	pass	pass b	858/32/45391/1714/0/2812	4.58
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/13-mau-nop.vsm	standalone	alu_int,mau	7	7	49881	141568	pass		ok	same	pass	pass b	855/32/45391/1708/0/2812	5.12
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/13-mau-valid.vsm	standalone	alu_int,mau	4	4	49928	141568	pass		ok	same	pass	pass b	858/32/45391/1714/0/2812	4.72
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/14-mau-noforward.vsm	standalone	alu_int,mau	5	5	51186	141568	pass		ok	same	pass	pass b	916/48/46503/1796/0/2812	4.33
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/14-mau-nop.vsm	standalone	alu_int,mau	7	7	49881	141568	pass		ok	same	pass	pass b	855/32/45391/1708/0/2812	4.33
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/15-mau-noforward-alu.vsm	standalone	alu_int,mau	5	5	53346	141568	pass		ok	same	pass	pass b	892/48/48745/1738/0/2812	3.96
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/15-mau-noforward.vsm	standalone	alu_int,mau	5	5	51186	141568	pass		ok	same	pass	pass b	916/48/46503/1796/0/2812	3.44
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/16-mau-noforward-alu.vsm	standalone	alu_int,mau	5	5	53346	141568	pass		ok	same	pass	pass b	892/48/48745/1738/0/2812	4.19
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/17-mau-disabled-discard.vsm	standalone	alu_int,mau	5	5	59298	141568	pass		ok	same	pass	pass b	899/48/53849/2579/0/2812	4.65
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/18-mau-disabled-discard.vsm	standalone	alu_int,mau	5	5	59298	141568	pass		ok	same	pass	pass b	899/48/53849/2579/0/2812	3.93
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/18-mau-disabled-mask-off.vsm	standalone	alu_int,mau	5	5	59298	141568	pass		ok	same	pass	pass b	899/48/53849/2579/0/2812	4.03
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/19-mau-disabled-mask-off.vsm	standalone	alu_int,mau	5	5	59298	141568	pass		ok	same	pass	pass b	899/48/53849/2579/0/2812	4.58
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/19-mau-disabled-narrow-off.vsm	standalone	alu_int,mau	5	5	59298	141568	pass		ok	same	pass	pass b	899/48/53849/2579/0/2812	4.85
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/20-mau-disabled-narrow-off.vsm	standalone	alu_int,mau	5	5	59298	141568	pass		ok	same	pass	pass b	899/48/53849/2579/0/2812	3.36
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/21-mread-valid.vsm	standalone	alu_int,matrix	7	7	33138	141568	pass		ok	same	pass	pass b	9237/48/15991/5966/0/11644	3.37
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/22-mread-nop.vsm	standalone	alu_int,matrix	10	10	33091	141568	pass		ok	same	pass	pass b	9242/48/15998/5945/0/11644	3.95
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/22-mread-valid.vsm	standalone	alu_int,matrix	7	7	33138	141568	pass		ok	same	pass	pass b	9237/48/15991/5966/0/11644	3.39
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/23-mread-noforward.vsm	standalone	alu_int,matrix	8	8	37980	141568	pass		ok	same	pass	pass b	12169/64/17877/5989/0/13692	2.77
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/23-mread-nop.vsm	standalone	alu_int,matrix	10	10	33091	141568	pass		ok	same	pass	pass b	9242/48/15998/5945/0/11644	3.82
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/24-mread-noforward-alu.vsm	standalone	alu_int,matrix	8	8	39376	141568	pass		ok	same	pass	pass b	12107/64/19353/5971/0/13692	4.33
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/24-mread-noforward.vsm	standalone	alu_int,matrix	8	8	37980	141568	pass		ok	same	pass	pass b	12169/64/17877/5989/0/13692	4.45
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/25-mread-disabled-write.vsm	standalone	alu_int,matrix	8	8	46703	141568	pass		ok	same	pass	pass b	12167/64/24921/7670/0/14716	4.99
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/25-mread-noforward-alu.vsm	standalone	alu_int,matrix	8	8	39376	141568	pass		ok	same	pass	pass b	12107/64/19353/5971/0/13692	3.91
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/26-mread-disabled-discard.vsm	standalone	alu_int,matrix	8	8	46393	141568	pass		ok	same	pass	pass b	12173/64/24682/7593/0/14204	3.89
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/26-mread-disabled-write.vsm	standalone	alu_int,matrix	8	8	46703	141568	pass		ok	same	pass	pass b	12167/64/24921/7670/0/14716	3.52
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/27-mread-disabled-discard.vsm	standalone	alu_int,matrix	8	8	46393	141568	pass		ok	same	pass	pass b	12173/64/24682/7593/0/14204	4.39
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/27-mread-disabled-mask-off.vsm	standalone	alu_int,matrix	8	8	46393	141568	pass		ok	same	pass	pass b	12173/64/24682/7593/0/14204	3.99
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/28-mread-disabled-mask-off.vsm	standalone	alu_int,matrix	8	8	46393	141568	pass		ok	same	pass	pass b	12173/64/24682/7593/0/14204	3.55
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/28-mread-disabled-narrow-off.vsm	standalone	alu_int,matrix	8	8	46393	141568	pass		ok	same	pass	pass b	12173/64/24682/7593/0/14204	5.02
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/29-mread-disabled-chain.vsm	standalone	alu_int,matrix	9	9	61311	141568	pass		ok	same	pass	pass b	15861/80/34334/9167/0/18300	4.19
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/29-mread-disabled-narrow-off.vsm	standalone	alu_int,matrix	8	8	46393	141568	pass		ok	same	pass	pass b	12173/64/24682/7593/0/14204	4.66
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/30-lbf-valid.vsm	standalone	alu_int,l1bm	4	4	11857	141568	pass		ok	same	pass	pass b	96/32/10790/922/0/1276	4.22
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/30-mread-disabled-chain.vsm	standalone	alu_int,matrix	9	9	61311	141568	pass		ok	same	pass	pass b	15861/80/34334/9167/0/18300	5.09
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/31-lbf-nop.vsm	standalone	alu_int,l1bm	7	7	11857	141568	pass		ok	same	pass	pass b	96/32/10778/925/0/1276	4.04
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/31-lbf-valid.vsm	standalone	alu_int,l1bm	4	4	11857	141568	pass		ok	same	pass	pass b	96/32/10790/922/0/1276	3.37
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/32-lbf-noforward.vsm	standalone	alu_int,l1bm	5	5	13054	141568	pass		ok	same	pass	pass b	144/48/11912/929/0/1276	3.2
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/32-lbf-nop.vsm	standalone	alu_int,l1bm	7	7	11857	141568	pass		ok	same	pass	pass b	96/32/10778/925/0/1276	4.51
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/33-lbf-noforward-alu.vsm	standalone	alu_int,l1bm	5	5	15330	141568	pass		ok	same	pass	pass b	144/48/14152/965/0/1276	4.05
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/33-lbf-noforward.vsm	standalone	alu_int,l1bm	5	5	13054	141568	pass		ok	same	pass	pass b	144/48/11912/929/0/1276	4.13
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/34-lbf-noforward-alu.vsm	standalone	alu_int,l1bm	5	5	15330	141568	pass		ok	same	pass	pass b	144/48/14152/965/0/1276	4.69
+proofs_lean/evidence/forwarding/programs/00-alu-valid.vsm	standalone	alu_int	4	4	17098	141568	pass		ok	same	pass	pass b	880/32/12514/1739/0/2300	3.66
+proofs_lean/evidence/forwarding/programs/01-alu-nop.vsm	standalone	alu_int	7	7	17051	141568	pass		ok	same	pass	pass b	873/32/12504/1747/0/2300	3.35
+proofs_lean/evidence/forwarding/programs/02-alu-noforward.vsm	standalone	alu_int	5	5	18287	141568	pass		ok	same	pass	pass b	900/48/13640/1776/0/2300	3.65
+proofs_lean/evidence/forwarding/programs/03-alu-noforward-alu.vsm	standalone	alu_int	5	5	20576	141568	pass		ok	same	pass	pass b	929/48/15873/1803/0/2300	4.12
+proofs_lean/evidence/forwarding/programs/05-alu-disabled-discard.vsm	standalone	alu_int,mau	5	5	54057	141568	pass		ok	same	pass	pass b	913/48/48524/2649/0/2812	4.61
+proofs_lean/evidence/forwarding/programs/06-alu-disabled-mask-off.vsm	standalone	alu_int,mau	5	5	54057	141568	pass		ok	same	pass	pass b	913/48/48524/2649/0/2812	5.14
+proofs_lean/evidence/forwarding/programs/07-alu-disabled-narrow-off.vsm	standalone	alu_int,mau	5	5	54057	141568	pass		ok	same	pass	pass b	913/48/48524/2649/0/2812	4.18
+proofs_lean/evidence/forwarding/programs/11-alu-disabled-register-off.vsm	standalone	alu_int,mau	6	6	65482	141568	pass		ok	same	pass	pass b	944/64/58977/3607/0/3973	5.44
+proofs_lean/evidence/forwarding/programs/12-alu-disabled-register-focus.vsm	standalone	alu_int,mau	9	9	96837	141568	pass		ok	same	pass	pass b	1544/112/86758/6574/0/5893	5.14
+proofs_lean/evidence/forwarding/programs/13-mau-valid.vsm	standalone	alu_int,mau	4	4	49928	141568	pass		ok	same	pass	pass b	858/32/45391/1714/0/2812	5.23
+proofs_lean/evidence/forwarding/programs/14-mau-nop.vsm	standalone	alu_int,mau	7	7	49881	141568	pass		ok	same	pass	pass b	855/32/45391/1708/0/2812	4.49
+proofs_lean/evidence/forwarding/programs/15-mau-noforward.vsm	standalone	alu_int,mau	5	5	51186	141568	pass		ok	same	pass	pass b	916/48/46503/1796/0/2812	4.49
+proofs_lean/evidence/forwarding/programs/16-mau-noforward-alu.vsm	standalone	alu_int,mau	5	5	53346	141568	pass		ok	same	pass	pass b	892/48/48745/1738/0/2812	4.66
+proofs_lean/evidence/forwarding/programs/18-mau-disabled-discard.vsm	standalone	alu_int,mau	5	5	59298	141568	pass		ok	same	pass	pass b	899/48/53849/2579/0/2812	5.55
+proofs_lean/evidence/forwarding/programs/19-mau-disabled-mask-off.vsm	standalone	alu_int,mau	5	5	59298	141568	pass		ok	same	pass	pass b	899/48/53849/2579/0/2812	4.86
+proofs_lean/evidence/forwarding/programs/20-mau-disabled-narrow-off.vsm	standalone	alu_int,mau	5	5	59298	141568	pass		ok	same	pass	pass b	899/48/53849/2579/0/2812	4.96
+proofs_lean/evidence/forwarding/programs/22-mread-valid.vsm	standalone	alu_int,matrix	7	7	33138	141568	pass		ok	same	pass	pass b	9237/48/15991/5966/0/11644	3.78
+proofs_lean/evidence/forwarding/programs/23-mread-nop.vsm	standalone	alu_int,matrix	10	10	33091	141568	pass		ok	same	pass	pass b	9242/48/15998/5945/0/11644	4.09
+proofs_lean/evidence/forwarding/programs/24-mread-noforward.vsm	standalone	alu_int,matrix	8	8	37980	141568	pass		ok	same	pass	pass b	12169/64/17877/5989/0/13692	4.75
+proofs_lean/evidence/forwarding/programs/25-mread-noforward-alu.vsm	standalone	alu_int,matrix	8	8	39376	141568	pass		ok	same	pass	pass b	12107/64/19353/5971/0/13692	4.62
+proofs_lean/evidence/forwarding/programs/26-mread-disabled-write.vsm	standalone	alu_int,matrix	8	8	46703	141568	pass		ok	same	pass	pass b	12167/64/24921/7670/0/14716	4.53
+proofs_lean/evidence/forwarding/programs/27-mread-disabled-discard.vsm	standalone	alu_int,matrix	8	8	46393	141568	pass		ok	same	pass	pass b	12173/64/24682/7593/0/14204	4.09
+proofs_lean/evidence/forwarding/programs/28-mread-disabled-mask-off.vsm	standalone	alu_int,matrix	8	8	46393	141568	pass		ok	same	pass	pass b	12173/64/24682/7593/0/14204	4.36
+proofs_lean/evidence/forwarding/programs/29-mread-disabled-narrow-off.vsm	standalone	alu_int,matrix	8	8	46393	141568	pass		ok	same	pass	pass b	12173/64/24682/7593/0/14204	4.38
+proofs_lean/evidence/forwarding/programs/30-mread-disabled-chain.vsm	standalone	alu_int,matrix	9	9	61311	141568	pass		ok	same	pass	pass b	15861/80/34334/9167/0/18300	3.84
+proofs_lean/evidence/forwarding/programs/31-mread-disabled-alu-imm.vsm	standalone	alu_int,matrix	8	8	41182	141568	pass		ok	same	pass	pass b	12110/64/19594/7533/0/14716	3.91
+proofs_lean/evidence/forwarding/programs/32-mread-disabled-mau.vsm	standalone	alu_int,mau,matrix	8	8	74082	141568	pass		ok	same	pass	pass b	12099/64/52465/7573/0/15228	5.52
+proofs_lean/evidence/forwarding/programs/33-lbf-valid.vsm	standalone	alu_int,l1bm	4	4	11857	141568	pass		ok	same	pass	pass b	96/32/10790/922/0/1276	4.42
+proofs_lean/evidence/forwarding/programs/34-lbf-nop.vsm	standalone	alu_int,l1bm	7	7	11857	141568	pass		ok	same	pass	pass b	96/32/10778/925/0/1276	4.16
+proofs_lean/evidence/forwarding/programs/35-lbf-noforward.vsm	standalone	alu_int,l1bm	5	5	13054	141568	pass		ok	same	pass	pass b	144/48/11912/929/0/1276	4.29
+proofs_lean/evidence/forwarding/programs/36-lbf-noforward-alu.vsm	standalone	alu_int,l1bm	5	5	15330	141568	pass		ok	same	pass	pass b	144/48/14152/965/0/1276	3.54
+proofs_lean/evidence/hm34/solution.vsm	standalone	fp,matrix	6	6	491755	141568	pass		ok	same	pass	pass b	19458/96/450103/20110/0/32860	7.4
+proofs_lean/evidence/hm35/solution.vsm	standalone	fp,matrix	6	6	491973	141568	pass		ok	same	pass	pass b	19411/96/450446/20032/0/33116	14.44
+proofs_lean/evidence/lbf-encoded/00-disabled-write/driver.vsm	standalone	alu_int	1	1	11626	141568	pass		ok	same	pass	pass b	48/16/8672/852/0/732	4.37
+proofs_lean/evidence/lbf-encoded/00-disabled-write/template.vsm	standalone	alu_int,l1bm	4	4	11857	141568	pass		ok	same	pass	pass b	96/32/10790/922/0/1308	3.83
+proofs_lean/evidence/lbf-encoded/01-disabled-discard/driver.vsm	standalone	alu_int	1	1	11626	141568	pass		ok	same	pass	pass b	48/16/8672/852/0/732	3.25
+proofs_lean/evidence/lbf-encoded/01-disabled-discard/template.vsm	standalone	alu_int,l1bm	4	4	11625	141568	pass		ok	same	pass	pass b	96/32/10548/932/0/796	4.0
+proofs_lean/evidence/lbf-encoded/02-disabled-mask-off/driver.vsm	standalone	alu_int	1	1	11626	141568	pass		ok	same	pass	pass b	48/16/8672/852/0/732	3.5
+proofs_lean/evidence/lbf-encoded/02-disabled-mask-off/template.vsm	standalone	alu_int,l1bm	4	4	11625	141568	pass		ok	same	pass	pass b	96/32/10548/932/0/796	3.8
+proofs_lean/evidence/lbf-encoded/03-disabled-narrow-off/driver.vsm	standalone	alu_int	1	1	11626	141568	pass		ok	same	pass	pass b	48/16/8672/852/0/732	3.24
+proofs_lean/evidence/lbf-encoded/03-disabled-narrow-off/template.vsm	standalone	alu_int,l1bm	4	4	11625	141568	pass		ok	same	pass	pass b	96/32/10548/932/0/796	3.79
+proofs_lean/evidence/lbf-encoded/04-disabled-chain/driver.vsm	standalone	alu_int	1	1	11626	141568	pass		ok	same	pass	pass b	48/16/8672/852/0/732	3.11
+proofs_lean/evidence/lbf-encoded/04-disabled-chain/template.vsm	standalone	alu_int,l1bm	5	5	22485	141568	pass		ok	same	pass	pass b	903/48/19692/1821/0/2332	4.04
+proofs_lean/evidence/lbf-encoded/05-after-alu-imm/driver.vsm	standalone	alu_int	1	1	6360	141568	pass		ok	same	pass	pass b	48/16/3360/898/0/732	4.04
+proofs_lean/evidence/lbf-encoded/05-after-alu-imm/template.vsm	standalone	alu_int,l1bm	4	4	11857	141568	pass		ok	same	pass	pass b	96/32/10790/922/0/1308	3.89
+proofs_lean/evidence/lbf-encoded/06-after-mau/driver.vsm	standalone	mau	1	1	16714	141568	pass		ok	same	pass	pass b	48/16/13722/890/0/1244	4.86
+proofs_lean/evidence/lbf-encoded/06-after-mau/template.vsm	standalone	alu_int,l1bm	4	4	11857	141568	pass		ok	same	pass	pass b	96/32/10790/922/0/1308	3.93
+proofs_lean/evidence/lbf-encoded/07-after-two-ordinary/driver.vsm	standalone	alu_int	2	2	15915	141568	pass		ok	same	pass	pass b	96/32/12032/1727/0/1244	4.96
+proofs_lean/evidence/lbf-encoded/07-after-two-ordinary/template.vsm	standalone	alu_int,l1bm	4	4	11857	141568	pass		ok	same	pass	pass b	96/32/10790/922/0/1308	4.07
+proofs_lean/evidence/lbf-encoded/08-producer-new/driver.vsm	standalone	l1bm	1	1	1739	141568	pass		ok	same	pass	pass b	48/16/1620/48/0/220	2.98
+proofs_lean/evidence/lbf-encoded/08-producer-new/intended.vsm	standalone	alu_int,l1bm	5	5	13554	141568	pass		ok	same	pass	pass b	144/48/12412/926/0/1308	4.99
+proofs_lean/evidence/lbf-encoded/08-producer-new/template.vsm	standalone	alu_int,l1bm	4	4	11857	141568	pass		ok	same	pass	pass b	96/32/10790/922/0/1308	3.53
+proofs_lean/evidence/lbf-encoded/09-noforward-producer-new/driver.vsm	standalone	l1bm	1	1	1291	141568	pass		ok	same	pass	pass b	48/16/1172/48/0/220	3.96
+proofs_lean/evidence/lbf-encoded/09-noforward-producer-new/intended.vsm	standalone	alu_int,l1bm	5	5	13183	141568	pass		ok	same	pass	pass b	144/48/11978/989/0/1308	4.37
+proofs_lean/evidence/lbf-encoded/09-noforward-producer-new/template.vsm	standalone	alu_int,l1bm	4	4	11857	141568	pass		ok	same	pass	pass b	96/32/10790/922/0/1308	6.95
+proofs_lean/evidence/lbf-encoded/10-nop/driver.vsm	standalone	-	3	3	2015	141568	pass		ok	same	pass	pass b	0/0/0/0/0/220	4.57
+proofs_lean/evidence/lbf-encoded/10-nop/intended.vsm	standalone	alu_int,l1bm	7	7	11857	141568	pass		ok	same	pass	pass b	96/32/10778/925/0/1308	3.62
+proofs_lean/evidence/lbf-encoded/10-nop/template.vsm	standalone	alu_int,l1bm	4	4	11857	141568	pass		ok	same	pass	pass b	96/32/10790/922/0/1308	5.15
+proofs_lean/evidence/pkg36/solution.vsm	standalone	fp,matrix	6	6	491973	141568	pass		ok	same	pass	pass b	19411/96/450446/20032/0/33116	16.73
+proofs_lean/evidence/ul29/solution.vsm	standalone	alu_int,l1bm,l2bm,mv	8	8	37846	141568	pass		ok	same	pass	pass b	2587/64/22050/3016/0/3964	8.69
+research/experiments/algo-redesign/t_coord.vsm	standalone	alu_int,l1bm,l2bm,mv	19	19	215675	141568	mismatch(DRAM)	3584 differ, 0 only official, 0 only rtl	ok	differ(DRAM)	pass	pass c	5203/192/179225/8011/0/11052	12.4
+research/experiments/algo-redesign/t_coord2.vsm	standalone	alu_int,l1bm,l2bm,mv	20	20	215661	141568	mismatch(DRAM)	3584 differ, 0 only official, 0 only rtl	ok	differ(DRAM)	pass	pass c	5203/192/179225/8011/0/11052	14.06
+research/experiments/constants/base.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	93	3281035	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	305267/1328/2781467/170706/0/359400	51.3
+research/experiments/constants/cand_c1_Tmoved.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3203249	141568	mismatch(DRAM,L2BM)	4424 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	302597/1312/2707600/169502/0/355340	74.17
+research/experiments/constants/cand_c3_maskL56.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3232936	141568	mismatch(DRAM,L2BM)	4424 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	302344/1312/2737369/169601/0/355340	49.76
+research/experiments/constants/cand_c4_32atL2.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3225966	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	302222/1312/2730081/170100/0/355148	64.57
+research/experiments/constants/cand_d18_s28_13.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3219915	141568	mismatch(DRAM,L2BM)	1405 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	300727/1312/2726616/168957/0/355012	51.46
+research/experiments/constants/cand_d18_s29_8.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3274220	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301944/1312/2778839/169809/0/356100	58.13
+research/experiments/constants/cand_m1_masklit.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	93	3280029	141568	mismatch(DRAM,L2BM)	4103 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	303850/1328/2781510/171039/0/358376	66.45
+research/experiments/constants/cand_m2_l16mask.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	93	3319878	141568	mismatch(DRAM,L2BM)	4327 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	306009/1328/2818314/171903/0/360488	45.08
+research/experiments/constants/del_11.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3258262	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301680/1312/2763470/169450/0/355532	37.93
+research/experiments/constants/del_12.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3211929	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301650/1312/2717198/169481/0/354636	40.01
+research/experiments/constants/del_13.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3188058	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301400/1312/2693541/169532/0/354284	80.11
+research/experiments/constants/del_14.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	2572665	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301570/1312/2079047/168393/0/355304	67.46
+research/experiments/constants/del_16.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3216498	141568	mismatch(DRAM,L2BM)	3903 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301569/1312/2721435/169832/0/355560	56.71
+research/experiments/constants/del_17.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	2810439	141568	mismatch(DRAM,L2BM)	125 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	300360/1312/2317063/169320/0/354408	35.86
+research/experiments/constants/del_18.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3274220	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301943/1312/2778906/169743/0/356100	80.74
+research/experiments/constants/del_19.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3276864	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	302226/1312/2781776/169229/0/356128	70.01
+research/experiments/constants/del_2.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	2673774	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	69098/1312/2474093/106913/0/145324	55.0
+research/experiments/constants/del_20.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3278500	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301881/1312/2783766/169204/0/356184	70.97
+research/experiments/constants/del_25.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3177605	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301632/1312/2682968/169424/0/355396	58.54
+research/experiments/constants/del_26.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3240483	141568	mismatch(DRAM)	88 differ, 0 only official, 0 only rtl	ok	differ(DRAM)	pass	pass c	302383/1312/2745937/168594/0/356072	40.84
+research/experiments/constants/del_28.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3151466	141568	mismatch(DRAM,L2BM)	632 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301535/1312/2657613/168686/0/354500	62.99
+research/experiments/constants/del_29.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3189811	141568	mismatch(DRAM,L2BM)	4276 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301715/1312/2695925/168595/0/354372	43.64
+research/experiments/constants/del_3.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3019181	141568	mismatch(DRAM,L2BM)	3904 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	302165/1312/2524172/169215/0/355004	39.26
+research/experiments/constants/del_30.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3274284	141568	mismatch(DRAM,L2BM)	3902 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	302083/1312/2779514/169085/0/356036	37.95
+research/experiments/constants/del_31.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3275075	141568	mismatch(DRAM,L2BM)	632 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	302564/1312/2779245/169698/0/356036	38.35
+research/experiments/constants/del_37.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3253134	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301396/1312/2758764/169258/0/355560	58.85
+research/experiments/constants/del_38.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3212716	141568	mismatch(DRAM,L2BM)	4220 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301663/1312/2718931/168453/0/354408	41.83
+research/experiments/constants/del_39.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3221714	141568	mismatch(DRAM,L2BM)	4220 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	300787/1312/2728799/168566/0/353960	62.41
+research/experiments/constants/del_42.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3265370	141568	mismatch(DRAM,GRF1,L1BM,L2BM,LM0,OMR)	5697 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	mismatch(DRAM,GRF1,L1BM,L2BM,LM0,OMR)	mismatch	302056/1312/2770590/169132/0/355752	95.68
+research/experiments/constants/del_44.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3201030	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	300159/1312/2709728/167476/0/353128	53.01
+research/experiments/constants/del_45.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3201030	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	300018/1312/2709859/167486/0/353128	50.68
+research/experiments/constants/del_46.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3201030	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	300018/1312/2709859/167486/0/353128	75.17
+research/experiments/constants/del_47.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3201030	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	300156/1312/2709736/167471/0/353128	75.05
+research/experiments/constants/del_48.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3193782	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	300725/1312/2701822/167581/0/353704	35.95
+research/experiments/constants/del_53.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3244617	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301497/1312/2749980/169490/0/355560	45.76
+research/experiments/constants/del_55.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3198661	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301309/1312/2705585/168093/0/354216	55.54
+research/experiments/constants/del_58.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3261904	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301653/1312/2767534/169080/0/355176	42.85
+research/experiments/constants/del_59.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3227588	141568	mismatch(DRAM,L2BM)	4437 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301009/1312/2735301/167699/0/353576	38.19
+research/experiments/constants/del_61.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3240725	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301291/1312/2746792/169041/0/355112	70.76
+research/experiments/constants/del_62.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3227453	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301119/1312/2735249/167541/0/353832	79.18
+research/experiments/constants/del_64.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3240725	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301412/1312/2746779/168902/0/355112	45.87
+research/experiments/constants/del_65.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3240790	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301402/1312/2746855/168914/0/355112	43.59
+research/experiments/constants/del_66.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3227588	141568	mismatch(DRAM,L2BM)	4425 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301291/1312/2735220/167498/0/353832	54.52
+research/experiments/constants/del_68.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3240725	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301255/1312/2746734/169104/0/355112	55.66
+research/experiments/constants/del_69.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3240725	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301255/1312/2746740/169098/0/355112	56.25
+research/experiments/constants/del_70.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3227388	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301226/1312/2735224/167410/0/353832	53.85
+research/experiments/constants/del_72.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3240725	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301262/1312/2746731/169100/0/355112	56.61
+research/experiments/constants/del_73.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3227321	141568	mismatch(DRAM,L2BM)	4425 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301272/1312/2735253/167215/0/353832	64.56
+research/experiments/constants/del_75.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3240725	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301317/1312/2746744/169032/0/355112	43.63
+research/experiments/constants/del_76.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3240725	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301312/1312/2746740/169041/0/355112	47.43
+research/experiments/constants/del_81.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3252804	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301656/1312/2758339/169116/0/355560	38.41
+research/experiments/constants/del_82.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3259101	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	300811/1312/2765511/169165/0/354920	55.23
+research/experiments/constants/del_83.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3252609	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301450/1312/2758276/169172/0/355560	77.51
+research/experiments/constants/del_84.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3258770	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	300586/1312/2765423/169138/0/354792	55.27
+research/experiments/constants/del_86.vsm	standalone	alu_int,fp,mau,matrix,l2bm,mv	92	92	3273222	141568	pass		ok	same	pass	pass b	302244/1312/2778026/169889/0/356568	44.96
+research/experiments/constants/del_89.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3274422	141568	mismatch(DRAM,L2BM)	2240 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	302178/1312/2778759/169893/0/356840	41.39
+research/experiments/constants/del_9.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3196837	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301825/1312/2701204/170116/0/354156	53.24
+research/experiments/constants/del_90.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3274422	141568	mismatch(DRAM,L2BM)	2240 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	302178/1312/2778759/169893/0/356840	66.94
+research/experiments/constants/del_92.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3273737	141568	mismatch(L2BM)	448 differ, 0 only official, 0 only rtl	ok	differ(L2BM)	pass	pass c	305267/1328/2781467/170706/0/359400	64.56
+research/experiments/constants/del_93.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3267781	141568	mismatch(L2BM)	448 differ, 0 only official, 0 only rtl	ok	differ(L2BM)	pass	pass c	305267/1328/2781467/170706/0/359400	43.84
+research/experiments/constants/host18_86.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3276000	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301993/1312/2779821/170573/0/356868	38.4
+research/experiments/constants/host18_89.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3275802	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301932/1312/2779703/170555/0/356868	98.05
+research/experiments/constants/host18_90.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3275802	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301947/1312/2779704/170551/0/356868	39.8
+research/experiments/digit-closedform/cand_r18.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	88	88	2811686	141568	mismatch(DRAM,L2BM)	4220 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	279443/1248/2357430/151175/0/326888	35.11
+research/experiments/digit-closedform/cand_table_keep51.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	91	91	3084360	141568	mismatch(DRAM,L2BM)	4327 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	292074/1296/2609284/159379/0/342888	42.36
+research/experiments/digit-closedform/cand_zero.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	88	88	2813021	141568	mismatch(DRAM,L2BM)	4327 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	279385/1248/2358729/151229/0/326632	45.46
+research/experiments/fable52/v13_54.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	54	54	2582777	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	29658/784/2454520/63690/0/90060	39.49
+research/experiments/fable52/v13_55.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	55	55	2583606	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	29909/800/2455372/63411/0/90460	50.29
+research/experiments/fable52/v15_47.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	47	47	2781246	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	37045/672/2643451/63907/0/93756	35.34
+research/experiments/fable52/v15_47_commented.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	47	47	2781246	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	37045/672/2643451/63907/0/93756	34.05
+research/experiments/fable52/v15_47_fmt.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	47	47	2781246	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	37045/672/2643451/63907/0/93756	61.06
+research/experiments/fable52/v15_48.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	48	48	2851136	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	37136/688/2711005/65536/0/97724	55.88
+research/experiments/fable52/v15_49.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	49	49	2740998	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	38035/704/2600508/64581/0/95100	34.54
+research/experiments/fable52/v15_50.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	50	50	2659684	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	33108/720/2523931/64125/0/90364	46.26
+research/experiments/fable52/v15_51.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	51	51	2657104	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	30395/736/2527659/64142/0/91596	45.86
+research/experiments/fable52/v1_181.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	181	181	3452069	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	359253/2144/2857185/200843/0/426689	47.32
+research/experiments/fable52/v2_101.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	101	101	3162807	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	251710/1472/2729902/146687/0/313180	88.84
+research/experiments/fable52/v2_118.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	118	118	3216287	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	283245/1712/2734607/163810/0/355932	38.75
+research/experiments/fable52/v2_79.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	79	79	3129462	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	222069/1168/2744009/128866/0/278460	51.92
+research/experiments/fable52/v2_79_commented.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	79	79	3129462	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	222069/1168/2744009/128866/0/278460	64.6
+research/experiments/fable52/v2_82.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	82	82	2990520	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	216411/1232/2612633/126927/0/272060	51.07
+research/experiments/fable52/v2_84.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	84	84	3033897	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	222713/1248/2645855/130814/0/279740	73.0
+research/experiments/fable52/v2_87.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	87	87	3118140	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	220381/1312/2728618/134623/0/282684	40.34
+research/experiments/fable52/v2_92.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3213551	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	295417/1392/2730252/153312/0/349276	38.29
+research/experiments/fable52/v3_75.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	75	75	2854028	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	32729/1120/2713703/72645/0/104860	37.42
+research/experiments/fable52/v4_60.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	60	60	2649440	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	31143/880/2514913/68408/0/99868	32.81
+research/experiments/fable52/v4_62.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	62	62	2701125	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	31674/912/2566267/68235/0/100092	54.54
+research/experiments/fable52/v4_65.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	65	65	2844516	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	31651/960/2705403/72460/0/104476	44.31
+research/experiments/fable52/v4_66.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	66	66	2846877	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	32970/976/2706335/72623/0/104988	53.41
+research/experiments/fable52/v5_59.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	59	59	2675470	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	31099/864/2541335/68028/0/99068	35.43
+research/experiments/fable52/v8_58.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	58	58	2497358	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	29270/848/2368478/64782/0/94492	30.97
+research/experiments/fable52/v9_55.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	55	55	2562391	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	29520/800/2433703/64300/0/95404	33.57
+research/experiments/fable52/v9_57.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	57	57	2561153	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	29086/832/2432945/64360/0/94764	32.35
+research/experiments/fb52/prim_8lanes.vsm	standalone	alu_int,matrix	24	24	294336	141568	pass		ok	same	pass	pass b	50515/256/213861/27904/0/58012	6.81
+research/experiments/fb52/val_digit.vsm	standalone	alu_int,fp,mau,matrix	107	107	2319727	141568	pass		ok	same	pass	pass b	253756/1264/1931857/131900/0/292508	45.35
+research/experiments/fb52/val_inv.vsm	standalone	alu_int,fp,mau,matrix	67	67	1359153	141568	pass		ok	same	pass	pass b	146960/736/1131608/78492/0/170652	19.31
+research/experiments/fb52/val_x.vsm	standalone	alu_int,mau,matrix	27	27	463259	141568	pass		ok	same	pass	pass b	67108/336/356121/37922/0/77980	11.3
+research/experiments/isa-analyst/progs/b_base.vsm	standalone	mv	1	1	2036	141568	pass		ok	same	pass	pass b	0/0/0/0/0/220	3.22
+research/experiments/isa-analyst/progs/b_mvd.vsm	standalone	mv	2	2	134974	141568	pass		ok	same	pass	pass b	0/0/0/0/0/220	5.77
+research/experiments/isa-analyst/progs/b_mvp_l2bm_par.vsm	standalone	mv	1	1	108517	141568	pass		ok	same	pass	pass b	0/0/0/0/0/220	3.8
+research/experiments/isa-analyst/progs/b_mvp_l2bm_single.vsm	standalone	mv	1	1	108517	141568	pass		ok	same	pass	pass b	0/0/0/0/0/220	4.72
+research/experiments/isa-analyst/progs/b_mvp_pdm.vsm	standalone	mv	2	2	215036	141568	pass		ok	same	pass	pass b	0/0/0/0/0/220	5.19
+research/experiments/isa-analyst/progs/b_mvr.vsm	standalone	mv	1	1	28749	141568	pass		ok	same	pass	pass b	0/0/0/0/0/220	3.6
+research/experiments/isa-analyst/progs/b_mvr2.vsm	standalone	mv	1	1	108517	141568	pass		ok	same	pass	pass b	0/0/0/0/0/220	5.66
+research/experiments/isa-analyst/progs/b_mvr4.vsm	standalone	mv	1	1	41499	141568	pass		ok	same	pass	pass b	0/0/0/0/0/220	3.52
+research/experiments/isa-analyst/progs/e2_l1bmd_extent.vsm	standalone	alu_int,l1bm	5	5	18873	141568	pass		ok	same	pass	pass b	96/32/15322/914/0/1260	3.76
+research/experiments/isa-analyst/progs/e2_multiwrite.vsm	standalone	alu_int,l1bm,l2bm	5	5	28141	141568	pass		ok	same	pass	pass b	358/32/23460/1779/0/2160	3.29
+research/experiments/isa-analyst/progs/e2_three_mem.vsm	standalone	alu_int,l1bm,l2bm	9	9	30903	141568	mismatch(L2BM)	217 differ, 0 only official, 0 only rtl	ok	differ(L2BM)	pass	pass c	396/48/25705/1771/0/2430	4.52
+research/experiments/isa-analyst/progs/t_base.vsm	standalone	mv	1	1	2036	141568	pass		ok	same	pass	pass b	0/0/0/0/0/220	2.91
+research/experiments/isa-analyst/progs/t_l2bm_dram.vsm	standalone	mv	1	1	2240	141568	pass		ok	same	pass	pass b	0/0/0/0/0/220	3.98
+research/experiments/isa-analyst/progs/t_mvp.vsm	standalone	mv	1	1	2240	141568	pass		ok	same	pass	pass b	0/0/0/0/0/220	3.06
+research/experiments/isa-analyst/progs/t_nop.vsm	standalone	alu_int	6	6	13387	141568	pass		ok	same	pass	pass b	299/16/10178/911/0/1372	3.5
+research/experiments/isa-analyst/progs/t_pdm_base.vsm	standalone	mv	1	1	2036	141568	pass		ok	same	pass	pass b	0/0/0/0/0/220	2.93
+research/experiments/lowerbound/cand_aluf.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3281076	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	305898/1328/2780798/170751/0/359640	67.05
+research/experiments/lowerbound/cand_one_l2bmd.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3274422	141568	mismatch(DRAM,L2BM)	2240 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	302178/1312/2778759/169893/0/356840	45.44
+research/experiments/lowerbound/nine_word.vsm	standalone	alu_int,l1bm,l2bm,mv	9	9	32673	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	996/64/7431/1002/0/1500	2.94
+research/experiments/packer/baseline-93.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	93	3281035	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	305267/1328/2781467/170706/0/359400	102.61
+research/experiments/packer/cand/c_direct_l2bm_dram.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm	91	91	3260418	141568	mismatch(L2BM)	448 differ, 0 only official, 0 only rtl	ok	differ(L2BM)	pass	pass c	305267/1328/2781467/170706/0/359400	72.68
+research/experiments/packer/cand/c_direct_l2bm_dram_par.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm	91	91	3260418	141568	mismatch(L2BM)	448 differ, 0 only official, 0 only rtl	ok	differ(L2BM)	pass	pass c	305267/1328/2781467/170706/0/359400	60.96
+research/experiments/packer/cand/c_l2bm512_to_d0.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm	91	91	3260418	141568	mismatch(L2BM)	448 differ, 0 only official, 0 only rtl	ok	differ(L2BM)	pass	pass c	305267/1328/2781467/170706/0/359400	47.03
+research/experiments/packer/cand/c_mvd_only_then_dist.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3267781	141568	mismatch(L2BM)	448 differ, 0 only official, 0 only rtl	ok	differ(L2BM)	pass	pass c	305267/1328/2781467/170706/0/359400	66.45
+research/experiments/packer/cand/c_skip_gather1.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3274422	141568	mismatch(DRAM,L2BM)	2240 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	302178/1312/2778759/169893/0/356840	69.94
+research/experiments/packer/cand/c_skip_gather2.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3274422	141568	mismatch(DRAM,L2BM)	2240 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	302178/1312/2778759/169893/0/356840	60.66
+research/experiments/packer/cand/c_skip_l1bmd.vsm	standalone	alu_int,fp,mau,matrix,l2bm,mv	92	92	3273222	141568	pass		ok	same	pass	pass b	302244/1312/2778026/169889/0/356568	49.54
+research/experiments/packer/probes/p02_pack_sim.vsm	standalone	alu_int	12	12	151198	141572	pass		ok	same	pass	pass b	5129/176/134440/9526/0/11873	9.06
+research/experiments/packer/probes/p03_dump_stages.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	93	3280976	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	305243/1328/2781467/170704/0/359401	44.59
+research/experiments/packer/probes/p06_canvas.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	93	3281068	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	305287/1328/2781469/170672/0/359424	41.89
+research/experiments/packer/probes/p07_tag_2block.vsm	standalone	alu_int,l1bm,l2bm,mv	21	21	141744	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	2069/176/109404/7115/0/8428	8.86
+research/experiments/packer/probes/p10_l1bm_dup.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	93	3281001	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	305233/1328/2781467/170722/0/359400	70.78
+research/experiments/packer/probes/p12_2block_pack.vsm	standalone	alu_int,l1bm,l2bm,mv	52	52	469827	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	17829/528/402260/26463/0/36844	12.95
+research/experiments/packer/probes/p12_final_2block.vsm	standalone	alu_int,l1bm,l2bm,mv	51	51	469841	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	17829/528/402263/26463/0/36844	10.09
+research/experiments/packer/probes/p13_flat_canvas_writes.vsm	standalone	alu_int	7	7	35380	141568	pass		ok	same	pass	pass b	1151/80/27767/4406/0/4964	6.38
+research/experiments/parent/dead_chain_84.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	84	84	2998201	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	274437/1184/2543146/156970/0/324588	37.06
+research/experiments/resched/10.sumrow/base.vsm	solution	alu_int,fp,matrix,l1bm	16	16	492839	141568	pass		ok	same	pass	pass b	51172/256/415367/23446/0/58772	13.23
+research/experiments/resched/10.sumrow/best.vsm	solution	alu_int,fp,matrix,l1bm	15	15	842180	141568	pass		ok	same	pass	pass b	43785/208/403844/20899/0/50948	33.22
+research/experiments/resched/10.sumrow/probe_fmmul.vsm	solution	alu_int,fp,matrix	6	6	108266	141568	pass		ok	same	pass	pass b	7538/48/91876/6895/0/10884	8.55
+research/experiments/resched/10.sumrow/probe_fpassa_t.vsm	solution	alu_int,fp	6	6	33796	141568	pass		ok	same	pass	pass b	1799/32/27128/2929/0/3460	6.67
+research/experiments/resched/10.sumrow/probe_peid_t.vsm	solution	alu_int	6	6	29428	141568	pass		ok	same	pass	pass b	1814/32/22774/2900/0/3460	7.8
+research/experiments/resched/10.sumrow/r15.vsm	solution	alu_int,fp,matrix,l1bm	15	15	842180	141568	pass		ok	same	pass	pass b	43785/208/403844/20899/0/50948	16.54
+research/experiments/resched/11.maxrow/d1.vsm	solution	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/260	7.2
+research/experiments/resched/11.maxrow/t1.vsm	solution	alu_int,fp	6	6	85231	141568	pass		ok	same	pass	pass b	3352/80/74318/5570/0/7940	7.85
+research/experiments/resched/11.square-sum/base.vsm	solution	alu_int,mau,l1bm	11	11	342385	141568	pass		ok	same	pass	pass b	9511/160/291861/8165/0/13760	10.59
+research/experiments/resched/12.divrow-vec/best.vsm	solution	alu_int,fp,mau,l1bm	28	28	705856	141568	pass		ok	same	pass	pass b	13745/416/672637/15756/0/37340	23.4
+research/experiments/resched/12.divrow-vec/p1.vsm	solution	alu_int,fp,mau,l1bm	28	28	705856	141568	pass		ok	same	pass	pass b	13745/416/672637/15756/0/37340	25.34
+research/experiments/resched/13.exp-low-prec/answer.vsm	solution	alu_int,fp,mau,l1bm	10	10	954286	141568	pass		ok	same	pass	pass b	12684/160/827504/13861/0/20764	15.97
+research/experiments/resched/13.exp-low-prec/c8.vsm	solution	alu_int,fp,mau,l1bm	8	8	792336	141568	pass		ok	same	pass	pass b	9752/128/656715/10508/0/17116	19.24
+research/experiments/resched/13.exp-low-prec/exp8.vsm	solution	alu_int,fp,mau,l1bm	8	8	791398	141568	pass		ok	same	pass	pass b	10411/128/654350/11276/0/17628	12.57
+research/experiments/resched/13.exp-low-prec/exp9.vsm	solution	alu_int,fp,mau	9	9	696599	141568	pass		ok	same	pass	pass b	11089/144/671409/12084/0/18588	10.95
+research/experiments/resched/14.exp/a14.vsm	solution	alu_int,mau,l1bm	14	14	814185	141568	pass		ok	same	pass	pass b	17121/224/775840/19102/0/28844	21.73
+research/experiments/resched/14.exp/exp14.vsm	solution	alu_int,mau,l1bm	14	14	814185	141568	pass		ok	same	pass	pass b	17162/224/775810/19091/0/28844	29.05
+research/experiments/resched/15.contains/c5_nohbfn.vsm	solution	alu_int,mau,matrix,l1bm	20	20	1162904	141568	pass		ok	same	pass	pass b	49009/272/1002885/35546/0/67340	20.11
+research/experiments/resched/16.count-up/base.vsm	solution	alu_int,mau,l1bm,l2bm,mv	21	6	388223	0	E_UNSUPPORTED l2bm_darsend	at word 6	ok	-	-	E_UNSUPPORTED l2bm_darsend	7298/97/301804/9959/0/12544	12.45
+research/experiments/resched/16.count-up/dbg.vsm	solution	alu_int,mau,l1bm,l2bm,mv	21	6	388223	0	E_UNSUPPORTED l2bm_darsend	at word 6	ok	-	-	E_UNSUPPORTED l2bm_darsend	7298/97/301804/9959/0/12549	14.16
+research/experiments/resched/16.count-up/proto_mv.vsm	solution	mv	7	7	154428	149760	mismatch(DRAM,L2BM)	18048 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	0/0/0/0/0/220	9.16
+research/experiments/resched/16.count-up/v1.vsm	solution	alu_int,l1bm,l2bm,mv	35	35	503630	149760	mismatch(DRAM,L2BM)	26944 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	8015/368/250099/15773/0/18652	13.0
+research/experiments/resched/16.onehot/c23.vsm	solution	alu_int,mau,l1bm	23	23	349064	141568	pass		ok	same	pass	pass b	13410/368/320062/11907/0/32268	11.09
+research/experiments/resched/17.transpose-mab/base.vsm	solution	alu_int,mau,l1bm	15	15	95448	141568	pass		ok	same	pass	pass b	11072/224/73923/3744/0/13524	4.96
+research/experiments/resched/25.hsv2rgb/dbg.vsm	solution	alu_int,fp,mau,l1bm	12	12	830835	141568	pass		ok	same	pass	pass b	17098/192/789940/20526/0/31148	16.62
+research/experiments/resched/25.hsv2rgb/t1.vsm	solution	alu_int,mau	4	4	61335	141568	pass		ok	same	pass	pass b	1034/32/56613/1723/0/2716	4.16
+research/experiments/resched/27.dram-ul-16-1024/base.vsm	solution	alu_int,l1bm,l2bm,mv	13	13	38516	141568	mismatch(DRAM,L2BM)	2816 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	2733/112/25186/3160/0/3724	9.75
+research/experiments/resched/27.dram-ul-16-1024/c3.vsm	solution	alu_int,l1bm,l2bm,mv	12	12	36916	141568	mismatch(DRAM,L2BM)	1792 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	2733/112/25186/3160/0/3724	8.35
+research/experiments/resched/27.dram-ul-16-1024/t1.vsm	solution	alu_int,l1bm,l2bm,mv	12	12	38531	141568	mismatch(DRAM,L2BM)	2336 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	2733/112/25186/3160/0/3724	7.74
+research/experiments/resched/27.dram-ul-16-1024/v_bar.vsm	solution	alu_int,l1bm,l2bm,mv	13	13	35866	141568	mismatch(DRAM,L2BM)	2816 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	2186/96/23749/2544/0/3212	7.72
+research/experiments/resched/27.dram-ul-16-1024/v_noimm.vsm	solution	alu_int,l1bm,l2bm,mv	13	13	52593	141568	mismatch(DRAM,L2BM)	2816 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	2709/112/39334/3127/0/3980	7.51
+research/experiments/resched/27.dram-ul-16-1024/v_t1.vsm	solution	alu_int,l1bm,l2bm,mv	12	12	32295	141568	mismatch(DRAM,L2BM)	2816 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	2013/96/20576/2247/0/2700	6.8
+research/experiments/resched/27.dram-ul-16-1024/v_t2.vsm	solution	alu_int,l1bm,l2bm,mv	12	12	35406	141568	mismatch(DRAM,L2BM)	2816 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	2010/96/23750/2266/0/2956	10.72
+research/experiments/resched/39.matmul-trb-pkg-lmdram-256-1024-16/best.vsm	solution	fp,matrix,l1bm,l2bm,mv	29	29	2744235	141568	mismatch(DRAM,L2BM)	768 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	87951/400/1467612/62117/0/118428	63.16
+research/experiments/resched/39.matmul-trb-pkg-lmdram-256-1024-16/h1.vsm	solution	fp,matrix,l1bm,l2bm,mv	23	23	3606850	141568	mismatch(DRAM,L2BM)	768 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	66075/288/2373227/40962/0/79996	109.25
+research/experiments/resched/39.matmul-trb-pkg-lmdram-256-1024-16/t2.vsm	solution	fp	1	1	68350	141568	pass		ok	same	pass	pass b	310/16/65228/837/0/1916	17.5
+research/experiments/resched/39.matmul-trb-pkg-lmdram-256-1024-16/v3.vsm	solution	fp,matrix,l1bm,l2bm,mv	29	29	2737748	141568	mismatch(DRAM,L2BM)	768 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	84981/384/1464932/61289/0/115868	57.71
+research/experiments/resched/48.matmul/base.vsm	standalone	alu_int,fp,matrix,l1bm,l2bm,mv	61	61	1631950	141568	pass		ok	same	pass	pass b	186876/880/1264753/139864/0/255724	25.62
+research/experiments/resched/48.matmul/best.vsm	standalone	alu_int,fp,matrix,l1bm,l2bm,mv	58	18	738204	0	E_RANGE	word 18 at word 18	range 18	-	-	E_RANGE as rust	71356/288/579350/84855/0/128604	16.2
+research/experiments/resched/48.matmul/c5.vsm	standalone	alu_int,fp,matrix,l1bm,l2bm,mv	59	19	745130	0	E_RANGE	word 19 at word 19	range 19	-	-	E_RANGE as rust	75257/304/580164/87060/0/132188	12.04
+research/experiments/resched/48.matmul/c6.vsm	standalone	alu_int,fp,matrix,l1bm,l2bm,mv	58	18	738204	0	E_RANGE	word 18 at word 18	range 18	-	-	E_RANGE as rust	71356/288/579350/84855/0/128604	10.78
+research/experiments/resched/48.matmul/p1.vsm	standalone	alu_int,fp,matrix,l1bm,l2bm,mv	93	15	96820	0	E_RANGE	word 15 at word 15	range 15	-	-	E_RANGE as rust	336/112/89560/6011/0/7132	5.33
+research/experiments/resched/48.matmul/sh1.vsm	standalone	alu_int,fp,matrix,l1bm,l2bm,mv	60	60	1615601	141568	pass		ok	same	pass	pass b	184118/864/1252949/138150/0/252396	35.7
+research/experiments/resched/48.matmul/t2.vsm	standalone	alu_int,fp,matrix,l1bm,l2bm,mv	59	59	1677214	141568	pass		ok	same	pass	pass b	186876/880/1264753/139864/0/255724	44.95
+research/experiments/resched/5.abs/base.vsm	solution	alu_int,mau,l1bm	13	13	580610	141568	pass		ok	same	pass	pass b	4913/208/547457/20508/0/30882	13.01
+research/experiments/resched/5.abs/probe1.vsm	solution	alu_int,mau	10	10	134378	141568	pass		ok	same	pass	pass b	2109/112/124224/6071/0/13724	7.33
+research/experiments/resched/5.abs/probe2.vsm	solution	alu_int,mau	9	9	155283	141568	pass		ok	same	pass	pass b	2435/112/144667/6198/0/11250	8.43
+research/experiments/resched/6.fadd-mul/dbg.vsm	solution	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/292	6.17
+research/experiments/resched/6.fadd-mul/ktest.vsm	solution	alu_int,mau	7	7	176766	141568	pass		ok	same	pass	pass b	4337/64/165004/5464/0/8348	7.1
+research/experiments/resched/6.subrow-vec/best.vsm	solution	alu_int,fp,mau,l1bm	22	22	629358	141568	pass		ok	same	pass	pass b	11325/352/600169/14868/0/35932	13.05
+research/experiments/resched/6.subrow-vec/cand22.vsm	solution	alu_int,fp,mau,l1bm	22	22	629358	141568	pass		ok	same	pass	pass b	11325/352/600169/14868/0/35932	13.82
+research/experiments/resched/6.subrow-vec/cand23.vsm	solution	alu_int,fp,mau,l1bm	23	23	467634	141568	pass		ok	same	pass	pass b	11149/368/440989/12427/0/32988	12.03
+research/experiments/resched/8.sumcol/base.vsm	solution	alu_int,l1bm,l2bm,mv	8	8	138911	141568	mismatch(DRAM,L2BM)	24 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	2542/64/21600/2976/0/3996	5.73
+research/experiments/resched/8.sumcol/best.vsm	solution	alu_int,l1bm,l2bm,mv	6	6	131901	141568	mismatch(DRAM,L2BM)	16 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	1863/48/16913/2128/0/2972	9.08
+research/experiments/resched/8.sumcol/c6a.vsm	solution	alu_int,l1bm,l2bm,mv	6	6	131901	141568	mismatch(DRAM,L2BM)	16 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	1863/48/16913/2128/0/2972	6.33
+research/experiments/resched/8.sumcol/c7a.vsm	solution	alu_int,l1bm,l2bm,mv	7	7	132687	141568	mismatch(DRAM,L2BM)	24 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	1863/48/16913/2128/0/2972	7.27
+research/experiments/resched/challenge-mid/14.mat-sq/base.vsm	solution	fp,matrix	10	10	1415688	141568	pass		ok	same	pass	pass b	33017/160/1348264/32382/0/56988	40.36
+research/experiments/resched/challenge-mid/18.inversion-small/base.vsm	solution	alu_int,mau,matrix,l1bm	9	9	417264	141568	pass		ok	same	pass	pass b	25793/144/346641/16489/0/32445	7.72
+research/experiments/resched/challenge-mid/21.hello-world/base.vsm	solution	alu_int,mau,l1bm,l2bm,mv	9	9	294564	141568	mismatch(DRAM,L2BM)	8 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	3560/96/105724/6536/0/7148	5.89
+research/experiments/resched/challenge-mid/23.fizzbuzz-pe/base.vsm	solution	alu_int,mau,l1bm	9	9	377715	141568	pass		ok	same	pass	pass b	9755/144/351238/14118/0/17832	9.81
+research/experiments/resched/challenge-mid/23.fizzbuzz-pe/c8a.vsm	solution	alu_int,mau,l1bm	8	8	425746	141568	pass		ok	same	pass	pass b	8667/128/402032/12440/0/15855	14.37
+research/experiments/resched/challenge-mid/23.fizzbuzz-pe/full.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	6.43
+research/experiments/resched/challenge-mid/9.transpose-addr/base.vsm	solution	alu_int,fp,mau	10	10	359984	141568	pass		ok	same	pass	pass b	3084/160/341266/13609/0/25092	9.02
+research/experiments/resched/challenge-mid/9.transpose-addr/dirty10.vsm	solution	alu_int,fp,mau	10	10	359984	141568	pass		ok	same	pass	pass b	3084/160/341266/13609/0/25092	9.8
+research/experiments/resched/dar-sweep/17.dram-dl-256-16/d0.vsm	solution	l1bm,l2bm,mv	5	5	6801	141568	pass		ok	same	pass	pass b	353/32/3479/96/0/892	3.24
+research/experiments/resched/dar-sweep/18.dram-ul-256-16/a2.vsm	solution	l1bm,l2bm,mv	5	5	7954	141568	mismatch(DRAM,L2BM)	480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	351/32/3809/96/0/924	5.18
+research/experiments/resched/dram-sweep/17.dram-dl-256-16/base.vsm	solution	l1bm,l2bm,mv	5	5	6801	141568	pass		ok	same	pass	pass b	366/32/3480/96/0/892	3.93
+research/experiments/resched/dram-sweep/18.dram-ul-256-16/base.vsm	solution	l1bm,l2bm,mv	6	6	7520	141568	mismatch(DRAM,L2BM)	704 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	351/32/3809/96/0/924	3.88
+research/experiments/resched/dram-sweep/19.dram-dl-256-16p/base.vsm	solution	l1bm,l2bm,mv	19	19	52172	141568	pass		ok	same	pass	pass b	4984/288/39069/864/0/10492	5.65
+research/experiments/resched/dram-sweep/20.dram-ul-256-16p/base.vsm	solution	alu_int,l1bm,l2bm,mv	10	10	36416	141568	mismatch(DRAM,L2BM)	896 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	3634/96/25897/3112/0/5180	6.7
+research/experiments/resched/dram-sweep/21.dram-dl-256-16-l2b/base.vsm	solution	l1bm,l2bm,mv	12	12	28333	141568	pass		ok	same	pass	pass b	2517/160/20771/480/0/5372	4.91
+research/experiments/resched/dram-sweep/22.dram-dl-1024-16/base.vsm	solution	l1bm,l2bm,mv	8	8	19489	141568	pass		ok	same	pass	pass b	1302/96/11573/288/0/2812	6.07
+research/experiments/resched/dram-sweep/23.dram-dl-256-1024/base.vsm	solution	l1bm,l2bm,mv	68	68	163954	141568	pass		ok	same	pass	pass b	5220/1056/81666/3168/0/3324	21.6
+research/experiments/resched/dram-sweep/24.dram-dl-16/base.vsm	solution	l1bm,l2bm,mv	4	4	5977	141568	pass		ok	same	pass	pass b	346/32/3149/96/0/484	2.66
+research/experiments/resched/dram-sweep/24.dram-dl-16/best.vsm	solution	l1bm,l2bm,mv	3	3	6277	141568	pass		ok	same	pass	pass b	338/32/3460/96/0/868	3.7
+research/experiments/resched/dram-sweep/24.dram-dl-16/c3.vsm	solution	l1bm,l2bm,mv	3	3	6277	141568	pass		ok	same	pass	pass b	338/32/3460/96/0/868	3.2
+research/experiments/resched/dram-sweep/24.dram-dl-16/c3m.vsm	solution	l1bm,l2bm,mv	3	3	5978	141568	pass		ok	same	pass	pass b	347/32/3152/96/0/484	3.61
+research/experiments/resched/dram-sweep/25.dram-ul-16/base.vsm	solution	l1bm,l2bm,mv	4	4	6549	141568	mismatch(DRAM,L2BM)	112 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	351/32/3809/96/0/900	3.59
+research/experiments/resched/dram-sweep/26.dram-dl-16-1024/base.vsm	solution	l1bm,l2bm,mv	39	39	98523	141568	mismatch(L1BM,L2BM,LM0)	7680 differ, 0 only official, 0 only rtl	ok	differ(L1BM,L2BM,LM0)	pass	pass c	2654/544/41987/1632/0/1788	6.47
+research/experiments/resched/dram-sweep/27.dram-ul-16-1024/base.vsm	solution	alu_int,l1bm,l2bm,mv	13	13	38516	141568	mismatch(DRAM,L2BM)	2816 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	2733/112/25186/3160/0/3724	6.95
+research/experiments/resched/dram-sweep/28.dram-dl-16-16/base.vsm	solution	l1bm,l2bm,mv	7	7	16113	141568	mismatch(L1BM,L2BM,LM0)	1728 differ, 0 only official, 0 only rtl	ok	differ(L1BM,L2BM,LM0)	pass	pass c	1302/96/11549/288/0/2812	3.22
+research/experiments/resched/dram-sweep/29.dram-ul-16-16/base.vsm	solution	alu_int,l1bm,l2bm,mv	8	8	37805	141568	pass		ok	same	pass	pass b	2587/64/22050/3016/0/3996	3.85
+research/experiments/resched/dram-sweep/30.dram-dl-256/base.vsm	solution	alu_int,fp,mau,l1bm,l2bm,mv	10	10	173374	141568	pass		ok	same	pass	pass b	3849/144/158203/8774/0/15412	8.39
+research/experiments/resched/dram-sweep/31.dram-ul-256/base.vsm	solution	alu_int,l1bm,l2bm,mv	7	7	34953	141568	pass		ok	same	pass	pass b	2023/48/20228/2095/0/3084	3.86
+research/experiments/resched/matmul-sweep/37/best.vsm	standalone	fp,matrix	13	13	2094367	141568	pass		ok	same	pass	pass b	46099/208/2009240/36902/0/67292	57.14
+research/experiments/resched/matmul-sweep/37/c1.vsm	standalone	alu_int,fp,matrix,l1bm	14	14	266601	141568	pass		ok	same	pass	pass b	47017/224/190564/26390/0/62236	5.65
+research/experiments/resched/matmul-sweep/37/c2.vsm	standalone	alu_int,fp,matrix,l1bm	14	14	267957	141568	pass		unsupported	-	-	pass (official; rust unsupported)	47762/224/191115/26450/0/61484	6.97
+research/experiments/resched/matmul-sweep/37/c3.vsm	standalone	alu_int,fp,matrix,l1bm	14	14	268713	141568	pass		ok	same	pass	pass b	47083/224/192502/26498/0/61468	6.33
+research/experiments/resched/matmul-sweep/37/h13.vsm	standalone	fp,matrix	13	13	2094367	141568	pass		ok	same	pass	pass b	46099/208/2009240/36902/0/67292	25.35
+research/experiments/resched/matmul-sweep/38/best.vsm	standalone	fp,matrix,l1bm	15	15	2830858	141568	pass		ok	same	pass	pass b	58034/240/2015071/38509/0/76764	37.71
+research/experiments/resched/matmul-sweep/38/h15.vsm	standalone	fp,matrix,l1bm	15	15	2830858	141568	pass		ok	same	pass	pass b	58034/240/2015071/38509/0/76764	48.57
+research/experiments/resched/matmul-sweep/42/best.vsm	standalone	fp,matrix	9	9	420103	141568	pass		ok	same	pass	pass b	31052/144/360200/26749/0/44380	8.27
+research/experiments/resched/matmul-sweep/42/h9.vsm	standalone	fp,matrix	9	9	420103	141568	pass		ok	same	pass	pass b	31052/144/360200/26749/0/44380	7.53
+research/experiments/resched/matmul-sweep/44/best.vsm	standalone	fp,matrix	10	10	996008	141568	pass		ok	same	pass	pass b	35842/160/927339/30719/0/53852	16.09
+research/experiments/resched/matmul-sweep/44/h10.vsm	standalone	fp,matrix	10	10	996008	141568	pass		ok	same	pass	pass b	35842/160/927339/30719/0/53852	22.79
+research/experiments/resched/matmul-sweep/44/h11.vsm	standalone	fp,matrix	11	11	1002453	141568	pass		ok	same	pass	pass b	38099/176/930631/31609/0/56412	14.53
+research/experiments/resched/matmul-sweep/45/best.vsm	standalone	fp,matrix	9	9	979880	141568	pass		ok	same	pass	pass b	32483/144/920618/24677/0/45404	14.69
+research/experiments/resched/matmul-sweep/45/h9.vsm	standalone	fp,matrix	9	9	979880	141568	pass		ok	same	pass	pass b	32483/144/920618/24677/0/45404	22.5
+research/experiments/resched/matmul-sweep/46/best.vsm	standalone	alu_int,fp,matrix,l1bm,l2bm,mv	21	21	569349	141568	pass		ok	same	pass	pass b	61655/288/404809/52594/0/90460	8.42
+research/experiments/resched/matmul-sweep/46/r21.vsm	standalone	alu_int,fp,matrix,l1bm,l2bm,mv	21	21	569349	141568	pass		ok	same	pass	pass b	61655/288/404809/52594/0/90460	10.05
+research/experiments/resched/matmul-sweep/47/best.vsm	standalone	alu_int,fp,matrix,l1bm	14	14	1192600	141568	pass		ok	same	pass	pass b	42829/192/940010/28357/0/53852	14.51
+research/experiments/resched/matmul-sweep/47/d3.vsm	standalone	alu_int,fp,matrix,l1bm	14	14	1192600	141568	pass		ok	same	pass	pass b	42829/192/940010/28357/0/53852	29.67
+research/experiments/resched/mnist-small/1.a-b/base.vsm	solution	alu_int,mau	3	3	144807	141568	pass		ok	same	pass	pass b	1598/48/138548/2670/0/5020	4.7
+research/experiments/resched/mnist-small/15.onehot-mini/base.vsm	solution	alu_int,mau,l1bm	7	7	261754	141568	pass		ok	same	pass	pass b	5883/112/243585/9151/0/12468	6.28
+research/experiments/resched/mnist-small/2.fmul7/base.vsm	solution	alu_int,mau	5	5	224233	141568	pass		ok	same	pass	pass b	4775/80/212055/5398/0/8476	8.47
+research/experiments/resched/mnist-small/7.sumcol-mini/base.vsm	solution	fp,mau	4	4	195481	141568	pass		ok	same	pass	pass b	3263/64/186706/3513/0/5636	5.19
+research/experiments/resched/mnist-small/7.sumcol-mini/s4_l1bm.vsm	solution	alu_int,l1bm	4	4	108485	141568	pass		ok	same	pass	pass b	2116/48/17796/2128/0/3620	4.74
+research/experiments/resched/mnist-small/9.sumrow-mini/base.vsm	solution	alu_int,fp,mau,matrix	6	6	247384	141568	pass		ok	same	pass	pass b	16707/96/214388/14281/0/22654	5.56
+research/experiments/resched/mnist-small/9.sumrow-mini/best.vsm	solution	alu_int,fp,mau,matrix	5	5	196043	141568	pass		ok	same	pass	pass b	15091/80/168816/10131/0/18430	7.16
+research/experiments/resched/mnist-small/9.sumrow-mini/c4a.vsm	solution	alu_int,fp,matrix	4	4	210720	141568	pass		ok	same	pass	pass b	12035/64/187467/9219/0/16126	6.24
+research/experiments/resched/mnist-small/9.sumrow-mini/c4b.vsm	solution	alu_int,fp,matrix	4	4	210720	141568	pass		ok	same	pass	pass b	11975/64/187462/9284/0/16126	8.37
+research/experiments/resched/mnist-small/9.sumrow-mini/c5a.vsm	solution	alu_int,fp,mau,matrix	5	5	196043	141568	pass		ok	same	pass	pass b	15091/80/168816/10131/0/18430	6.0
+research/experiments/resched/mnist-small/9.sumrow-mini/p1.vsm	solution	alu_int,fp,matrix	3	3	111528	141568	pass		ok	same	pass	pass b	7538/48/95241/6758/0/10878	5.7
+research/experiments/resched/mnist-small/9.sumrow-mini/p2.vsm	solution	alu_int,fp,matrix	3	3	111672	141568	pass		ok	same	pass	pass b	7535/48/95314/6832/0/10878	4.66
+research/experiments/resched/mnist-small/9.sumrow-mini/tc_tight.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/254	3.52
+research/experiments/resched/small-alu/22.bit-reverse/c9a.vsm	solution	alu_int,matrix,l1bm	9	9	356816	141568	pass		ok	same	pass	pass b	5708/144/227779/7935/0/10204	6.67
+research/experiments/resched/small-alu/22.bit-reverse/tc0.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	3.45
+research/experiments/resched/small-alu/22.bit-reverse/tc1.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	4.13
+research/experiments/resched/small-alu/22.bit-reverse/tc2.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	3.27
+research/experiments/resched/small-alu/22.bit-reverse/tc3.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	2.14
+research/experiments/resched/small-alu/24.log2/d7.vsm	solution	alu_int,mau,l1bm	7	7	508295	141568	pass		ok	same	pass	pass b	11720/112/482151/11350/0/20764	11.38
+research/experiments/resched/small-alu/24.log2/tc0.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	3.13
+research/experiments/resched/small-alu/24.log2/tc1.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	3.53
+research/experiments/resched/small-alu/24.log2/tc2.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	3.86
+research/experiments/resched/small-alu/7.mul2/d9.vsm	solution	fp,mau,l1bm	9	9	1063624	141568	pass		ok	same	pass	pass b	4112/144/988384/13530/0/23356	15.93
+research/experiments/superopt/best/93w_9b36e271ad.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	93	3281035	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	305267/1328/2781467/170706/0/359400	35.99
+research/experiments/twoblock/base93.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	93	3281035	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	305267/1328/2781467/170706/0/359400	73.5
+research/experiments/twoblock/const/del_18b_fold32_at_L2.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3225966	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	302222/1312/2730081/170100/0/355148	35.74
+research/experiments/twoblock/const/t1_L17_host_immT.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	93	3116121	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	305300/1328/2614649/172605/0/360424	34.51
+research/experiments/twoblock/const/t1b_L21_host_immT.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	93	3117395	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	306256/1328/2614566/172970/0/360936	55.68
+research/experiments/twoblock/const/t2_imax_25_28_del18.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3280803	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	302435/1312/2785237/169551/0/356093	55.31
+research/experiments/twoblock/const/t3_imin_del18.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3197185	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	302620/1312/2701057/169863/0/354658	51.96
+research/experiments/twoblock/const/t4_w25eq8_del18.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3219915	141568	mismatch(DRAM,L2BM)	1405 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	300984/1312/2726416/168900/0/355069	57.78
+research/experiments/twoblock/const/v1_32both_del18.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3257232	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	302334/1312/2761865/169474/0/355820	41.01
+research/experiments/twoblock/const/v2_56at25_del18.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3220841	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	302337/1312/2724786/170177/0/354980	47.55
+research/experiments/twoblock/const/v3_32at16_del18.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3257232	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	302334/1312/2761865/169474/0/355820	37.85
+research/experiments/twoblock/const/v4_32at16_keep.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	93	3261576	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	305224/1328/2761494/171237/0/359036	57.22
+research/experiments/twoblock/const/v5_32at25only_del18.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3225966	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	302222/1312/2730081/170100/0/355148	51.21
+research/preliminary/fizzbuzz-delivery/vsm/aluf_92.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3281076	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	305898/1328/2780798/170751/0/359640	90.89
+research/preliminary/fizzbuzz-delivery/vsm/delivery_tail.vsm	standalone	l1bm,l2bm,mv	8	8	28101	141568	pass		ok	same	pass	pass b	144/48/4640/144/0/492	3.86
+research/preliminary/fizzbuzz-delivery/vsm/mvp16384.vsm	standalone	mv	1	1	55393	141568	pass		ok	same	pass	pass b	0/0/0/0/0/220	4.8
+research/preliminary/fizzbuzz-delivery/vsm/nine_word.vsm	standalone	alu_int,l1bm,l2bm,mv	9	9	32673	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	996/64/7431/1002/0/1500	4.95
+research/preliminary/fizzbuzz-delivery/vsm/one_l2bmd.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3274422	141568	mismatch(DRAM,L2BM)	2240 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	302178/1312/2778759/169893/0/356840	85.34
+solutions/00_baseline_93.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	93	3281035	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	305267/1328/2781467/170706/0/359400	61.49
+solutions/01_nearmiss_92.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	3274220	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	301943/1312/2778906/169743/0/356100	65.15
+solutions/02_fable_47.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	47	47	2781246	141568	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	37045/672/2643451/63907/0/93756	64.53
+testcases/add_colvec.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	4.53
+testcases/div_row.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	14.44
+testcases/dram_dl_1024_16.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	6.67
+testcases/dram_dl_16.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/228	4.95
+testcases/dram_dl_16_1024.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	8.66
+testcases/dram_dl_16_16.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	4.09
+testcases/dram_dl_256.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/228	4.03
+testcases/dram_dl_256_1024.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	20.19
+testcases/dram_dl_256_16.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	3.76
+testcases/dram_dl_256_16_l2b.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	3.07
+testcases/dram_dl_256_16p.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	3.99
+testcases/dram_ul_16.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/228	5.45
+testcases/dram_ul_16_1024.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	7.75
+testcases/dram_ul_16_16.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	3.89
+testcases/dram_ul_256.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	3.32
+testcases/dram_ul_256_16.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	4.34
+testcases/dram_ul_256_16p.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	6.99
+testcases/exp.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	5.19
+testcases/gather_sum.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	6.31
+testcases/mat_sub.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	3.97
+testcases/matmul_notr_pkg_lm_256_16_16.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	4.24
+testcases/matmul_tra_pkg_lmdram_16_256_1024.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	22.55
+testcases/matmul_tra_pkg_lmdram_16_256_16.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	4.27
+testcases/matmul_trb_pkg_lm_256_16_16.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	4.49
+testcases/matmul_trb_pkg_lmdram_256_1024_16.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	19.71
+testcases/max_row.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/260	5.86
+testcases/mul_const.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	7.47
+testcases/onehot.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	4.89
+testcases/relu.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	4.6
+testcases/relu_grad.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	3.66
+testcases/sub_rowvec.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/284	6.96
+testcases/sum_col.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/252	4.64
+testcases/sum_row.vsm	testcase	-	0	0	0	141568	pass		ok	same	pass	pass b	0/0/0/0/0/260	6.94
+viz/core/benchmarks/mnist_train_step.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	1395	1395	14942425	141568	mismatch(LM0)	4096 differ, 0 only official, 0 only rtl	ok	differ(LM0)	pass	pass c	2565771/14240/9385560/1066247/0/2744444	165.3

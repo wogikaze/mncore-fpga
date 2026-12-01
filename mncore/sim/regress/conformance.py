@@ -114,6 +114,14 @@ SIM = [
          sel={"en": "every program the official emulator ran", "ja": "公式エミュレータが実行できた全本"},
          fit={"en": "the memories of M4 (WP47's board design; yosys estimate in mncore/status/WP-45.md)",
               "ja": "M4 の記憶（実機は WP47。yosys の見積もりは mncore/status/WP-45.md）"}),
+    dict(name="m4", table="results_m4.tsv",
+         args=["--vpe", "16", "--define", "TB_UX=3", "--define", "TB_L2SD=1", "--define", "TB_L1AW=11",
+               "--define", "TB_VMAT=1"], rule="zero",
+         wp="WP47", pes="64 (16 MABs)", lm="2,048",
+         units={"en": "M4: m4l2 (L2BM in the SDRAM, L1BM 2,048) with the matrix of the 16 MABs (VMAT 1): every unit",
+                "ja": "M4: m4l2（L2BM を SDRAM に、L1BM 2,048）に 16 MAB の行列（VMAT 1）: 全ユニット"},
+         sel={"en": "every program the official emulator ran", "ja": "公式エミュレータが実行できた全本"},
+         fit={"en": "board M4 (WP47)", "ja": "実機 M4（WP47）"}),
 ]
 
 # The hardware runs (committed tables). rtl: the committed RTL table of the same configuration (the board's

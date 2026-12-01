@@ -15,8 +15,8 @@
 
 **要約**
 
-- シミュレーション: 10 構成で計 4,114 本（構成ごとの本の数の和）。そのうち 2,975 本（72.3 %）が正解（公式、または存在しないユニットが関わるときは縮小トポロジの Rust Sim）と一致した。不一致は 85 本で、そのうち 2 本は既知の理由で説明できない。**未知の不一致は 2 本**。ほかは E_UNSUPPORTED 846 本と E_RANGE 208 本。
-- 公式エミュレータが実行できたコーパスの 811 本のうち、どれかの構成で正解と一致するものは 793 本（97.8 %）。残りは 6.3 節の「どこでも動かないもの」。
+- シミュレーション: 11 構成で計 4,925 本（構成ごとの本の数の和）。そのうち 3,775 本（76.6 %）が正解（公式、または存在しないユニットが関わるときは縮小トポロジの Rust Sim）と一致した。不一致は 87 本で、そのうち 3 本は既知の理由で説明できない。**未知の不一致は 3 本**。ほかは E_UNSUPPORTED 850 本と E_RANGE 213 本。
+- 公式エミュレータが実行できたコーパスの 811 本のうち、どれかの構成で正解と一致するものは 800 本（98.6 %）。残りは 6.3 節の「どこでも動かないもの」。
 - 実機: 17 個の表で計 3,637 本。そのうち 3,610 本が同じ構成の RTL シミュレーションと同じ結果（残る 27 本は、mnrun が計画（`mnplan.py`）の予想どおり E_UNSUPPORTED で止まる本。組のどのメンバーも持たないユニットの組み合わせか、どの境目でも隠れた状態が生きている。比べた RTL は全ユニット入り）。実機で正解と一致した本は、重複を除いて 609 本。未知の不一致は 0 本。
 
 ## 1. 正解の決め方
@@ -48,7 +48,7 @@
 
 ## 2. 構成
 
-**シミュレーション**（`mncore/sim/regress/all.py` の 10 構成。RTL のテストベンチ `tb_core`）
+**シミュレーション**（`mncore/sim/regress/all.py` の 11 構成。RTL のテストベンチ `tb_core`）
 
 | 構成 | WP | コマンド | PE | LM（長語） | ユニット | 規則 | 本の選び方 | 本 | デバイス |
 | --- | --- | --- | --- | ---: | --- | --- | --- | ---: | --- |
@@ -62,6 +62,7 @@
 | `m3` | WP39 | run.py --vpe 16 --define TB_UX=3 | 64（16 MAB） | 2,048 | vpe16 を共有の演算器 mn_ux（UX 3）で: 行列を除く全ユニット | ゼロ | 公式エミュレータが実行できた全本 | 811 | 載る: 実機 M3、LUT4 15,428 (74.4 %), 36.8 MHz |
 | `m4mat` | WP46 | run.py --vpe 16 --matrix --define TB_UX=3 --define TB_VMAT=1 | 64（16 MAB） | 2,048 | m3 に 16 MAB の行列レジスタ（SDRAM、VMAT 1）を足したもの | ゼロ | 公式エミュレータが実行できた本のうち行列の群を持つもの | 298 | M4（WP47）: 配置はまだ |
 | `m4l2` | WP45 | run.py --vpe 16 --define TB_UX=3 --define TB_L2SD=1 --define TB_L1AW=11 | 64（16 MAB） | 2,048 | m3 の L2BM を SDRAM に（L2SD 1、チップと同じ 32,768 長語）、L1BM を 2,048 長語に | ゼロ | 公式エミュレータが実行できた全本 | 811 | M4 の記憶（実機は WP47。yosys の見積もりは mncore/status/WP-45.md） |
+| `m4` | WP47 | run.py --vpe 16 --define TB_UX=3 --define TB_L2SD=1 --define TB_L1AW=11 --define TB_VMAT=1 | 64（16 MAB） | 2,048 | M4: m4l2（L2BM を SDRAM に、L1BM 2,048）に 16 MAB の行列（VMAT 1）: 全ユニット | ゼロ | 公式エミュレータが実行できた全本 | 811 | 実機 M4（WP47） |
 
 - どの構成も GRF 256 長語、T 8 長語。M2 以降は L1BM 1,024、L2BM 2,048、PDM 2^17、DRAM 2^19 長語。
 - シミュレーションの構成は RTL の機能の範囲を示す。載るかどうかは「デバイス」の列（LUT4 は nextpnr の値、上限の目安は 75 %）。
@@ -90,19 +91,20 @@
 
 ## 3. シミュレーション: 構成ごとの結果
 
-| 構成 | 本 | 公式と一致 | 公式と一致（複製規則） | 縮小 Rust と一致 | 不一致: 複製規則 | 不一致: ゼロ規則 + Rust の食い違い | 不一致: 未知 | E_UNSUPPORTED | E_RANGE（Rust と同じ） | E_RANGE（その他） | 正解と一致 | 説明できない |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `pes1` | 260 | 259 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 259 (99.6 %) | 0 |
-| `pes4` | 260 | 260 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 260 (100.0 %) | 0 |
-| `mat` | 122 | 122 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 122 (100.0 %) | 0 |
-| `m2` | 247 | 100 | 0 | 95 | 0 | 0 | 0 | 0 | 51 | 1 | 195 (78.9 %) | 0 |
-| `m2rep` | 247 | 100 | 17 | 8 | 70 | 0 | 0 | 0 | 51 | 1 | 125 (50.6 %) | 0 |
-| `vpe1` | 247 | 100 | 0 | 105 | 0 | 13 | 0 | 0 | 28 | 1 | 205 (83.0 %) | 0 |
-| `vpe16` | 811 | 424 | 0 | 76 | 0 | 0 | 0 | 280 | 30 | 1 | 500 (61.7 %) | 0 |
-| `m3` | 811 | 424 | 0 | 76 | 0 | 0 | 0 | 280 | 30 | 1 | 500 (61.7 %) | 0 |
-| `m4mat` | 298 | 168 | 0 | 117 | 0 | 0 | 1 | 0 | 12 | 0 | 285 (95.6 %) | 1 |
-| `m4l2` | 811 | 439 | 0 | 85 | 0 | 0 | 1 | 285 | 1 | 0 | 524 (64.6 %) | 1 |
-| **計** | 4,114 | 2,396 | 17 | 562 | 70 | 13 | 2 | 846 | 203 | 5 | 2,975 (72.3 %) | 2 |
+| 構成 | 本 | 公式と一致 | 公式と一致（複製規則） | 縮小 Rust と一致 | 不一致: 複製規則 | 不一致: ゼロ規則 + Rust の食い違い | 不一致: ゼロ規則（縮小 Rust なし） | 不一致: 未知 | E_UNSUPPORTED | E_RANGE（Rust と同じ） | E_RANGE（その他） | 正解と一致 | 説明できない |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `pes1` | 260 | 259 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 259 (99.6 %) | 0 |
+| `pes4` | 260 | 260 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 260 (100.0 %) | 0 |
+| `mat` | 122 | 122 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 122 (100.0 %) | 0 |
+| `m2` | 247 | 100 | 0 | 95 | 0 | 0 | 0 | 0 | 0 | 51 | 1 | 195 (78.9 %) | 0 |
+| `m2rep` | 247 | 100 | 17 | 8 | 70 | 0 | 0 | 0 | 0 | 51 | 1 | 125 (50.6 %) | 0 |
+| `vpe1` | 247 | 100 | 0 | 105 | 0 | 13 | 0 | 0 | 0 | 28 | 1 | 205 (83.0 %) | 0 |
+| `vpe16` | 811 | 424 | 0 | 76 | 0 | 0 | 0 | 0 | 280 | 30 | 1 | 500 (61.7 %) | 0 |
+| `m3` | 811 | 424 | 0 | 76 | 0 | 0 | 0 | 0 | 280 | 30 | 1 | 500 (61.7 %) | 0 |
+| `m4mat` | 298 | 168 | 0 | 117 | 0 | 0 | 0 | 1 | 0 | 12 | 0 | 285 (95.6 %) | 1 |
+| `m4l2` | 811 | 439 | 0 | 85 | 0 | 0 | 0 | 1 | 285 | 1 | 0 | 524 (64.6 %) | 1 |
+| `m4` | 811 | 595 | 0 | 205 | 0 | 0 | 1 | 1 | 4 | 5 | 0 | 800 (98.6 %) | 1 |
+| **計** | 4,925 | 2,991 | 17 | 767 | 70 | 13 | 1 | 3 | 850 | 208 | 5 | 3,775 (76.6 %) | 3 |
 
 - 表はコミット済みの `mncore/sim/regress/results*.tsv`（2 章の構成の行の表）から数える。
 - `m2rep` の「縮小 Rust と一致」は、複製規則でも結果がゼロ規則と同じになった本（たとえば、複製規則の対象でない L2B / グループの段の転送や、`l1bmrsor` のように複製しても値が変わらない縮約）。どれも同じ本のゼロ規則の実行（`m2`）は pass c。複製規則の正解（公式）とは違うが、規則で説明できる。
@@ -176,6 +178,7 @@
 | `m3` | 147 / 147 | 119 / 119 | 88 / 91 | 130 / 156 | 16 / 298 |
 | `m4mat` | - | - | - | - | 285 / 298 |
 | `m4l2` | 147 / 147 | 119 / 119 | 91 / 91 | 151 / 156 | 16 / 298 |
+| `m4` | 147 / 147 | 119 / 119 | 91 / 91 | 151 / 156 | 292 / 298 |
 
 <details>
 <summary><code>pes1</code>: 群ごと</summary>
@@ -454,6 +457,53 @@
 
 </details>
 
+<details>
+<summary><code>m4</code>: 群ごと</summary>
+
+| 群 | 本 | 公式と一致 | 縮小 Rust と一致 | 不一致: ゼロ規則（縮小 Rust なし） | 不一致: 未知 | E_UNSUPPORTED | E_RANGE（Rust と同じ） |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `(d set / get)` | 119 | 119 | 0 | 0 | 0 | 0 | 0 |
+| `alu_int` | 42 | 42 | 0 | 0 | 0 | 0 | 0 |
+| `alu_int,fp` | 7 | 7 | 0 | 0 | 0 | 0 | 0 |
+| `alu_int,fp,matrix` | 8 | 8 | 0 | 0 | 0 | 0 | 0 |
+| `alu_int,fp,matrix,l1bm` | 19 | 19 | 0 | 0 | 0 | 0 | 0 |
+| `alu_int,fp,matrix,l1bm,l2bm,mv` | 16 | 5 | 6 | 0 | 0 | 0 | 5 |
+| `alu_int,fp,mau` | 11 | 11 | 0 | 0 | 0 | 0 | 0 |
+| `alu_int,fp,mau,l1bm` | 21 | 21 | 0 | 0 | 0 | 0 | 0 |
+| `alu_int,fp,mau,l1bm,l2bm,mv` | 25 | 3 | 21 | 1 | 0 | 0 | 0 |
+| `alu_int,fp,mau,matrix` | 7 | 7 | 0 | 0 | 0 | 0 | 0 |
+| `alu_int,fp,mau,matrix,l1bm` | 3 | 3 | 0 | 0 | 0 | 0 | 0 |
+| `alu_int,fp,mau,matrix,l1bm,l2bm` | 3 | 0 | 3 | 0 | 0 | 0 | 0 |
+| `alu_int,fp,mau,matrix,l1bm,l2bm,mv` | 103 | 0 | 102 | 0 | 1 | 0 | 0 |
+| `alu_int,fp,mau,matrix,l2bm,mv` | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
+| `alu_int,l1bm` | 35 | 35 | 0 | 0 | 0 | 0 | 0 |
+| `alu_int,l1bm,l2bm` | 2 | 1 | 1 | 0 | 0 | 0 | 0 |
+| `alu_int,l1bm,l2bm,mv` | 41 | 10 | 31 | 0 | 0 | 0 | 0 |
+| `alu_int,matrix` | 38 | 38 | 0 | 0 | 0 | 0 | 0 |
+| `alu_int,matrix,l1bm` | 4 | 4 | 0 | 0 | 0 | 0 | 0 |
+| `alu_int,mau` | 72 | 72 | 0 | 0 | 0 | 0 | 0 |
+| `alu_int,mau,l1bm` | 30 | 30 | 0 | 0 | 0 | 0 | 0 |
+| `alu_int,mau,l1bm,l2bm` | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
+| `alu_int,mau,l1bm,l2bm,mv` | 10 | 0 | 6 | 0 | 0 | 4 | 0 |
+| `alu_int,mau,matrix` | 4 | 4 | 0 | 0 | 0 | 0 | 0 |
+| `alu_int,mau,matrix,l1bm` | 6 | 6 | 0 | 0 | 0 | 0 | 0 |
+| `fp` | 5 | 5 | 0 | 0 | 0 | 0 | 0 |
+| `fp,matrix` | 63 | 63 | 0 | 0 | 0 | 0 | 0 |
+| `fp,matrix,l1bm` | 7 | 7 | 0 | 0 | 0 | 0 | 0 |
+| `fp,matrix,l1bm,l2bm,mv` | 10 | 0 | 10 | 0 | 0 | 0 | 0 |
+| `fp,mau` | 4 | 4 | 0 | 0 | 0 | 0 | 0 |
+| `fp,mau,l1bm` | 3 | 3 | 0 | 0 | 0 | 0 | 0 |
+| `fp,mau,matrix` | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
+| `l1bm` | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
+| `l1bm,l2bm,mv` | 62 | 40 | 22 | 0 | 0 | 0 | 0 |
+| `matrix,l1bm,l2bm,mv` | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
+| `mau` | 6 | 6 | 0 | 0 | 0 | 0 | 0 |
+| `mau,l1bm,l2bm,mv` | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
+| `mau,matrix` | 3 | 3 | 0 | 0 | 0 | 0 | 0 |
+| `mv` | 14 | 13 | 1 | 0 | 0 | 0 | 0 |
+
+</details>
+
 ## 6. まだ動かないもの
 
 ### 6.1 構成ごと（シミュレーション）
@@ -528,6 +578,13 @@ E_UNSUPPORTED は止まった欄（`j_flat.yaml` / `m.yaml` の名前）と命�
 | E_UNSUPPORTED | `pe_mauc_mw`: ?mwrite | 281 | `docs/mnist-golf/submissions/10.sumrow.vsm`, `docs/mnist-golf/submissions/32.matmul-trb-mab-lm-4-8-8.vsm` … |
 | E_UNSUPPORTED | `l2bm_darsend` | 4 | `problems/challenge/16.count-up/answer.vsm`, `problems/challenge/16.count-up/main.vsm` … |
 | E_RANGE | 原因は未収集 | 1 | `research/experiments/resched/48.matmul/p1.vsm` |
+
+**`m4`**
+
+| 停止 | 欄・原因 | 本 | 例 |
+| --- | --- | ---: | --- |
+| E_UNSUPPORTED | `l2bm_darsend` | 4 | `problems/challenge/16.count-up/answer.vsm`, `problems/challenge/16.count-up/main.vsm` … |
+| E_RANGE | L1BM の 2,048 長語を超える | 5 | `problems/48.matmul-tra-pkg-lmdram-16-256-1024/answer.vsm`, `research/experiments/resched/48.matmul/best.vsm` … |
 
 **M3 で残るもの**: `m3`（64 PE、行列を除く全ユニット）では 500 / 811 本が正解と一致する。E_UNSUPPORTED は 280 本（`pe_mauc_mw` 280。M3 には行列レジスタがない）、E_RANGE は 31 本（L2BM の 2,048 長語を超える 22、L1BM の 1,024 長語を超える 8、MV c2p d /n4096 が L2BM / PDM / DRAM を超える 1）。実機の M3 では M2 の 247 本と、`m3` の全 811 本を回した（4 章）。
 
@@ -674,24 +731,22 @@ E_UNSUPPORTED は止まった欄（`j_flat.yaml` / `m.yaml` の名前）と命�
 
 ### 6.3 どこでも動かないもの（シミュレーションの全構成を通して）
 
-公式エミュレータが実行できたコーパスの 811 本のうち、18 本はどの構成でも正解と一致しない。理由はいちばん機能の多い `m3`（64 PE、行列を除く全ユニット）での止まり方で分けた。
+公式エミュレータが実行できたコーパスの 811 本のうち、11 本はどの構成でも正解と一致しない。理由はいちばん機能の多い `m3`（64 PE、行列を除く全ユニット）での止まり方で分けた。
 
 | m3 での止まり方 | 本 | 例 |
 | --- | ---: | --- |
-| E_UNSUPPORTED `pe_mauc_mw`: ?mwrite | 11 | `docs/mnist-golf/submissions/48.matmul-tra-pkg-lmdram-16-256-1024.vsm`, `mncompile/benchmarks/results/48.matmul-tra-pkg-lmdram-16-256-1024/kernel.vsm`, `problems/48.matmul-tra-pkg-lmdram-16-256-1024/answer.vsm` … |
 | E_RANGE: L1BM の 1,024 長語を超える | 5 | `problems/challenge/16.count-up/answer.vsm`, `problems/challenge/16.count-up/main.vsm`, `research/experiments/resched/16.count-up/base.vsm` … |
-| E_RANGE: L2BM の 2,048 長語を超える | 1 | `viz/core/benchmarks/mnist_train_step.vsm` |
+| E_UNSUPPORTED `pe_mauc_mw`: ?mwrite | 5 | `problems/48.matmul-tra-pkg-lmdram-16-256-1024/answer.vsm`, `research/experiments/constants/del_42.vsm`, `research/experiments/resched/48.matmul/best.vsm` … |
 | E_RANGE: MV c2p d /n4096 が L2BM / PDM / DRAM を超える | 1 | `problems/challenge/20.fizzbuzz/lpha100.vsm` |
 
-- `?mwrite` で止まる 11 本はどれも行列と L1BM / L2BM / MV の両方を使う。行列と M2 のユニットを両方持つ構成は 10 構成にない（M3 にも行列はない。`run.py --m2 --matrix --define TB_MAT=1` は RTL にあるが `all.py` の構成ではなく、表もない）。
+- `?mwrite` で止まる 5 本はどれも行列と L1BM / L2BM / MV の両方を使う。行列と M2 のユニットを両方持つ構成は 11 構成にない（M3 にも行列はない。`run.py --m2 --matrix --define TB_MAT=1` は RTL にあるが `all.py` の構成ではなく、表もない）。
 - E_RANGE の本は、縮小した容量（L1BM 1,024 / L2BM 2,048 長語など。`m4l2` は L1BM 2,048、L2BM はチップと同じ 32,768 長語）を超える。
 
 <details>
 <summary>全部の本</summary>
 
-- E_UNSUPPORTED `pe_mauc_mw`: ?mwrite: `docs/mnist-golf/submissions/48.matmul-tra-pkg-lmdram-16-256-1024.vsm`, `mncompile/benchmarks/results/48.matmul-tra-pkg-lmdram-16-256-1024/kernel.vsm`, `problems/48.matmul-tra-pkg-lmdram-16-256-1024/answer.vsm`, `problems/48.matmul-tra-pkg-lmdram-16-256-1024/main.vsm`, `research/experiments/constants/del_42.vsm`, `research/experiments/resched/48.matmul/base.vsm`, `research/experiments/resched/48.matmul/best.vsm`, `research/experiments/resched/48.matmul/c5.vsm`, `research/experiments/resched/48.matmul/c6.vsm`, `research/experiments/resched/48.matmul/sh1.vsm`, `research/experiments/resched/48.matmul/t2.vsm`
 - E_RANGE: L1BM の 1,024 長語を超える: `problems/challenge/16.count-up/answer.vsm`, `problems/challenge/16.count-up/main.vsm`, `research/experiments/resched/16.count-up/base.vsm`, `research/experiments/resched/16.count-up/dbg.vsm`, `research/experiments/resched/48.matmul/p1.vsm`
-- E_RANGE: L2BM の 2,048 長語を超える: `viz/core/benchmarks/mnist_train_step.vsm`
+- E_UNSUPPORTED `pe_mauc_mw`: ?mwrite: `problems/48.matmul-tra-pkg-lmdram-16-256-1024/answer.vsm`, `research/experiments/constants/del_42.vsm`, `research/experiments/resched/48.matmul/best.vsm`, `research/experiments/resched/48.matmul/c5.vsm`, `research/experiments/resched/48.matmul/c6.vsm`
 - E_RANGE: MV c2p d /n4096 が L2BM / PDM / DRAM を超える: `problems/challenge/20.fizzbuzz/lpha100.vsm`
 
 </details>
@@ -709,12 +764,13 @@ E_UNSUPPORTED は止まった欄（`j_flat.yaml` / `m.yaml` の名前）と命�
 
 ## 7. 不一致
 
-未知の不一致: **2 本**。
+未知の不一致: **3 本**。
 
 |  | 構成 | 本 | 分類 | 詳細 |
 | --- | --- | --- | --- | --- |
 | sim | m4mat | `research/experiments/constants/del_42.vsm` | mismatch | 5697 differ, 0 only official, 0 only rtl |
 | sim | m4l2 | `problems/challenge/20.fizzbuzz/lpha100.vsm` | mismatch (rust parse_error) | 4480 differ, 0 only official, 0 only rtl |
+| sim | m4 | `research/experiments/constants/del_42.vsm` | mismatch | 5697 differ, 0 only official, 0 only rtl |
 
 <details>
 <summary><code>m2rep</code>: 70 本</summary>
@@ -816,6 +872,17 @@ E_UNSUPPORTED は止まった欄（`j_flat.yaml` / `m.yaml` の名前）と命�
 | `research/experiments/fable52/v9_55.vsm` | 不一致: ゼロ規則 + Rust の食い違い | 公式と 5210、縮小 Rust と 12、公式と縮小 Rust が 5210 長語違う。公式 = 縮小 Rust なのに RTL ≠ 公式: 0 |
 | `research/experiments/fable52/v9_57.vsm` | 不一致: ゼロ規則 + Rust の食い違い | 公式と 5198、縮小 Rust と 12、公式と縮小 Rust が 5198 長語違う。公式 = 縮小 Rust なのに RTL ≠ 公式: 0 |
 | `solutions/02_fable_47.vsm` | 不一致: ゼロ規則 + Rust の食い違い | 公式と 5560、縮小 Rust と 12、公式と縮小 Rust が 5560 長語違う。公式 = 縮小 Rust なのに RTL ≠ 公式: 0 |
+
+</details>
+
+<details>
+<summary><code>m4</code>: 1 本</summary>
+
+- 縮小 Rust の実行がない（Rust Sim が .vsm を読めない）。RTL が公式と違う長語はすべて DRAM / L2BM / L1BM で、RTL が 0、公式が 0 以外: 存在しないユニットのデータ（ゼロ規則）: 1
+
+| 本 | 分類 | 証拠（長語の数） |
+| --- | --- | --- |
+| `problems/challenge/20.fizzbuzz/lpha100.vsm` | 不一致: ゼロ規則（縮小 Rust なし） | 公式と 4480、縮小 Rust と 、公式と縮小 Rust が  長語違う。公式 = 縮小 Rust なのに RTL ≠ 公式:  |
 
 </details>
 
