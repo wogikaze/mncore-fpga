@@ -1,7 +1,8 @@
 // mn_top_m4: M4 on the Tang Nano 20K (WP47): M3 (WP39 / WP44: 64 virtual PEs of one L1B, LM 2048, the L1BM /
 // L2BM / MV units, every ALU / MAU / bfn instruction and the reductions on the shared unit mn_ux, HASH_MEM)
-// with the area of the board part cut down, as the base for WP45 (the L2BM in the SDRAM, L1BM 2048) and
-// WP46 (the matrix on the virtual PEs). The board part is mn_top_m3's.
+// with the area of the board part cut down, + WP45 (L2SD = 1: the L2BM in the SDRAM at 0xB0000, the chip's
+// 32,768 long words; L1_AW = 11: the L1BM of 2,048 long words) and WP46 (the matrix on the virtual PEs). The
+// board part is mn_top_m3's.
 //
 // brd_host_if (UART host protocol, rtl/board/PROTOCOL.md) + mn_core (N_PE = 4, VPE = 1, M2 = 1, UX = 3) +
 // sdr_bus64 on the embedded SDRAM.
@@ -48,8 +49,9 @@ module mn_top_m4 #(
     parameter L1_RRN        = 2,
     parameter L2_RRN        = 2,
     parameter L2_DAR        = 0,
-    parameter L1_AW         = 10,
-    parameter L2_AW         = 11,
+    parameter L1_AW         = 11,         // WP45: the L1BM of 2,048 long words
+    parameter L2_AW         = 15,         // WP45: with L2SD the chip's 32,768 long words (it wraps there, no E_RANGE)
+    parameter L2SD          = 1,          // WP45: 1 the L2BM in the SDRAM at 0xB0000 (VPE = 1 and SDCLR = 1 clear it)
     parameter PDM_AW        = 17,
     parameter DRAM_AW       = 19,
     parameter [19:0] PDM_BASE  = 20'h80000,
@@ -199,7 +201,7 @@ module mn_top_m4 #(
         .FPALU(FPALU), .MAU(MAU), .N_PE(4), .BFN(BFN), .MAT(0), .M2(M2),
         .L1_RRN(L1_RRN), .L2_RRN(L2_RRN), .L2_DAR(L2_DAR), .REPLICA(REPLICA), .L1_AW(L1_AW), .L2_AW(L2_AW),
         .PDM_AW(PDM_AW), .DRAM_AW(DRAM_AW), .PDM_BASE(PDM_BASE), .DRAM_BASE(DRAM_BASE), .SDCLR(SDCLR),
-        .VPE(1), .N_MAB(N_MAB), .L2MV(L2MV), .UX(UX), .PE_LOC(16'h0000)
+        .VPE(1), .N_MAB(N_MAB), .L2MV(L2MV), .UX(UX), .L2SD(L2SD), .PE_LOC(16'h0000)
     ) u_core (
         .clk(cclk), .rst(rst | core_rst),
         .mw_valid(mw_valid), .mw_ready(mw_ready), .mw_err(mw_err), .mw_space(mw_space),
