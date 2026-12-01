@@ -1,0 +1,812 @@
+path	kind	groups	words	steps	clocks	compared	result	detail	rust	off_rust	vs_rust	cls	vpe	seconds
+docs/mnist-golf/submissions/1.a-b.vsm	solution	alu_int,mau	3	3	144807	109824	pass		ok	same	pass	pass b	1598/48/138548/2670/0/5020	86.39
+docs/mnist-golf/submissions/10.sumrow.vsm	solution	alu_int,fp,matrix,l1bm	16	3	36460	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 3	ok	-	-	E_UNSUPPORTED pe_mauc_mw	1670/49/29141/3834/0/3388	46.08
+docs/mnist-golf/submissions/11.maxrow.vsm	solution	alu_int,fp,matrix,l1bm	20	20	225041	109824	pass		ok	same	pass	pass b	14390/304/196744/11047/0/23572	118.27
+docs/mnist-golf/submissions/12.divrow-vec.vsm	solution	alu_int,fp,mau,l1bm	29	29	719023	109824	pass		ok	same	pass	pass b	14349/432/683270/17677/0/39004	328.71
+docs/mnist-golf/submissions/13.exp-low-prec.vsm	solution	alu_int,fp,mau	9	9	696599	109824	pass		ok	same	pass	pass b	11089/144/671409/12084/0/18588	299.44
+docs/mnist-golf/submissions/14.exp.vsm	solution	alu_int,fp,mau,l1bm	16	16	1113639	109824	pass		ok	same	pass	pass b	19761/256/877189/20967/0/32460	436.8
+docs/mnist-golf/submissions/15.onehot-mini.vsm	solution	alu_int,mau,l1bm	7	7	261754	109824	pass		ok	same	pass	pass b	5883/112/243585/9151/0/12468	128.71
+docs/mnist-golf/submissions/16.onehot.vsm	solution	alu_int,mau,l1bm	24	24	465253	109824	pass		ok	same	pass	pass b	16322/384/429775/14404/0/37052	204.04
+docs/mnist-golf/submissions/17.dram-dl-256-16.vsm	solution	l1bm,l2bm,mv	5	5	6302	109824	pass		ok	same	pass	pass b	355/32/3224/96/0/892	23.71
+docs/mnist-golf/submissions/18.dram-ul-256-16.vsm	solution	l1bm,l2bm,mv	6	6	7121	109824	mismatch(DRAM,L2BM)	704 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	351/32/3553/96/0/924	22.27
+docs/mnist-golf/submissions/19.dram-dl-256-16p.vsm	solution	l1bm,l2bm,mv	19	19	49719	109824	pass		ok	same	pass	pass b	4980/288/38777/864/0/10492	62.89
+docs/mnist-golf/submissions/2.fmul7.vsm	solution	alu_int,mau	5	5	224233	109824	pass		ok	same	pass	pass b	4775/80/212055/5398/0/8476	123.73
+docs/mnist-golf/submissions/20.dram-ul-256-16p.vsm	solution	alu_int,l1bm,l2bm,mv	10	10	35595	109824	mismatch(DRAM,L2BM)	896 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	3634/96/25385/3112/0/5180	54.02
+docs/mnist-golf/submissions/21.dram-dl-256-16-l2b.vsm	solution	l1bm,l2bm,mv	12	12	26728	109824	pass		ok	same	pass	pass b	2536/160/20233/480/0/5372	52.48
+docs/mnist-golf/submissions/22.dram-dl-1024-16.vsm	solution	l1bm,l2bm,mv	8	8	18086	109824	pass		ok	same	pass	pass b	1309/96/11049/288/0/2812	32.84
+docs/mnist-golf/submissions/23.dram-dl-256-1024.vsm	solution	l1bm,l2bm,mv	68	0	1206	0	E_RANGE	word 0 at word 0	range 0	-	-	E_RANGE as rust	0/0/0/0/0/252	53.97
+docs/mnist-golf/submissions/24.dram-dl-16.vsm	solution	l1bm,l2bm,mv	4	4	5471	109824	pass		ok	same	pass	pass b	352/32/2902/96/0/484	24.24
+docs/mnist-golf/submissions/25.dram-ul-16.vsm	solution	l1bm,l2bm,mv	4	4	6263	109824	mismatch(DRAM,L2BM)	112 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	351/32/3553/96/0/900	21.35
+docs/mnist-golf/submissions/26.dram-dl-16-1024.vsm	solution	l1bm,l2bm,mv	39	4	18104	0	E_RANGE	word 4 at word 4	range 4	-	-	E_RANGE as rust	0/0/0/0/0/252	44.29
+docs/mnist-golf/submissions/27.dram-ul-16-1024.vsm	solution	alu_int,l1bm,l2bm,mv	13	13	36856	109824	mismatch(DRAM,L2BM)	2816 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	2733/112/24162/3160/0/3724	54.45
+docs/mnist-golf/submissions/28.dram-dl-16-16.vsm	solution	l1bm,l2bm,mv	7	7	15156	109824	mismatch(L1BM,L2BM,LM0)	1728 differ, 0 only official, 0 only rtl	ok	differ(L1BM,L2BM,LM0)	pass	pass c	1319/96/11096/288/0/2812	38.38
+docs/mnist-golf/submissions/29.dram-ul-16-16.vsm	solution	alu_int,l1bm,l2bm,mv	8	8	29581	109824	pass		ok	same	pass	pass b	2587/64/21794/3016/0/3996	48.97
+docs/mnist-golf/submissions/3.relu.vsm	solution	fp	2	2	40447	109824	pass		ok	same	pass	pass b	615/32/36081/1768/0/2588	52.16
+docs/mnist-golf/submissions/30.dram-dl-256.vsm	solution	alu_int,fp,mau,l1bm,l2bm,mv	10	10	172868	109824	pass		ok	same	pass	pass b	3858/144/158104/8622/0/15412	97.19
+docs/mnist-golf/submissions/31.dram-ul-256.vsm	solution	alu_int,l1bm,l2bm,mv	7	7	26715	109824	pass		ok	same	pass	pass b	2023/48/19972/2095/0/3084	45.51
+docs/mnist-golf/submissions/32.matmul-trb-mab-lm-4-8-8.vsm	solution	fp,matrix	4	1	31899	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	317/17/28755/883/0/1444	45.39
+docs/mnist-golf/submissions/33.matmul-trb-mab-lm-4-8-16.vsm	solution	fp,matrix	6	1	67973	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	324/17/64886/850/0/1460	60.56
+docs/mnist-golf/submissions/34.matmul-trb-mab-lm-4-16-8.vsm	solution	fp,matrix	6	1	79393	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	320/17/76297/863/0/1972	59.88
+docs/mnist-golf/submissions/35.matmul-trb-mab-lm-4-16-16.vsm	solution	fp,matrix	6	1	79315	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	335/17/76233/834/0/1988	56.26
+docs/mnist-golf/submissions/36.matmul-trb-pkg-lm-256-16-16.vsm	solution	fp,matrix	6	1	78669	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	322/17/75588/846/0/1988	58.03
+docs/mnist-golf/submissions/37.matmul-trb-mab-lm-32-8-16.vsm	solution	alu_int,fp,matrix,l1bm	17	3	53893	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 3	ok	-	-	E_UNSUPPORTED pe_mauc_mw	1846/49/46513/3733/0/4020	49.49
+docs/mnist-golf/submissions/38.matmul-trb-pkg-lm-256-128-16.vsm	solution	fp,matrix,l1bm	23	1	31158	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	318/17/28307/857/0/1460	49.84
+docs/mnist-golf/submissions/39.matmul-trb-pkg-lmdram-256-1024-16.vsm	solution	fp,matrix,l1bm,l2bm,mv	29	1	31098	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	314/17/28341/845/0/1428	52.14
+docs/mnist-golf/submissions/4.relu-grad.vsm	solution	alu_int,mau	2	2	101268	109824	pass		ok	same	pass	pass b	685/32/95888/2712/0/3628	67.11
+docs/mnist-golf/submissions/40.matmul-notr-mab-lm-4-8-8.vsm	solution	fp,matrix	7	0	1922	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/280	25.88
+docs/mnist-golf/submissions/41.matmul-notr-mab-lm-4-16-16.vsm	solution	alu_int,fp,matrix,l1bm	13	2	43854	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 2	ok	-	-	E_UNSUPPORTED pe_mauc_mw	1197/33/37967/2861/0/3272	47.06
+docs/mnist-golf/submissions/42.matmul-notr-pkg-lm-256-16-16.vsm	solution	alu_int,fp,matrix	10	1	78606	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	322/17/75588/846/0/1988	54.79
+docs/mnist-golf/submissions/43.matmul-tra-mab-lm-8-8-8.vsm	solution	fp,matrix	8	0	1903	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/296	33.06
+docs/mnist-golf/submissions/44.matmul-tra-mab-lm-16-8-16.vsm	solution	alu_int,fp,matrix,l1bm	15	0	1855	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	65/1/25/0/0/328	35.44
+docs/mnist-golf/submissions/45.matmul-tra-mab-lm-16-4-16.vsm	solution	alu_int,fp,matrix,l1bm	14	0	1869	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	65/1/25/0/0/328	31.07
+docs/mnist-golf/submissions/46.matmul-tra-pkg-lmdram-16-256-16.vsm	solution	alu_int,fp,matrix,l1bm,l2bm,mv	22	0	1714	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/264	31.31
+docs/mnist-golf/submissions/47.matmul-tra-mab-lm-16-32-8.vsm	solution	alu_int,fp,mau,matrix,l1bm	17	4	191417	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 4	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3870/65/179580/6146/0/7500	103.41
+docs/mnist-golf/submissions/48.matmul-tra-pkg-lmdram-16-256-1024.vsm	solution	alu_int,fp,matrix,l1bm,l2bm,mv	61	0	1174	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	range 20	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/264	38.14
+docs/mnist-golf/submissions/5.addcol-vec.vsm	solution	alu_int,mau	2	2	128649	109824	pass		ok	same	pass	pass b	1962/32/121836/2868/0/4636	84.77
+docs/mnist-golf/submissions/6.subrow-vec.vsm	solution	alu_int,fp,mau,l1bm	24	24	503427	109824	pass		ok	same	pass	pass b	12829/384/473411/14113/0/36188	232.17
+docs/mnist-golf/submissions/7.sumcol-mini.vsm	solution	fp,mau	4	4	195481	109824	pass		ok	same	pass	pass b	3263/64/186706/3513/0/5636	111.27
+docs/mnist-golf/submissions/8.sumcol.vsm	solution	alu_int,l1bm,l2bm,mv	8	8	87906	109824	mismatch(DRAM,L2BM)	24 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	2542/64/21344/2976/0/3996	58.9
+docs/mnist-golf/submissions/9.sumrow-mini.vsm	solution	alu_int,fp,mau,matrix	6	2	122462	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 2	ok	-	-	E_UNSUPPORTED pe_mauc_mw	1340/33/116687/2502/0/3102	77.98
+mncompile/benchmarks/results/1.a-b/kernel.vsm	solution	alu_int,mau	4	4	150529	109824	pass		ok	same	pass	pass b	2603/64/142514/3413/0/5404	85.05
+mncompile/benchmarks/results/1.plus-one/kernel.vsm	solution	alu_int	2	2	40067	109824	pass		ok	same	pass	pass b	619/32/35703/1762/0/2564	35.35
+mncompile/benchmarks/results/10.gather-easy/kernel.vsm	solution	alu_int	12	12	106806	109824	pass		ok	same	pass	pass b	7837/128/85307/11691/0/14596	88.16
+mncompile/benchmarks/results/10.sumrow/kernel.vsm	solution	alu_int,mau,matrix,l1bm	24	24	342095	109824	pass		ok	same	pass	pass b	13631/272/314037/11908/0/20692	155.56
+mncompile/benchmarks/results/11.maxrow/kernel.vsm	solution	alu_int,fp,matrix,l1bm	24	24	229914	109824	pass		ok	same	pass	pass b	13556/272/201970/11869/0/20692	136.04
+mncompile/benchmarks/results/11.square-sum/kernel.vsm	solution	alu_int,mau,l1bm,l2bm	21	21	173517	109824	mismatch(L1BM,L2BM,LM1)	72 differ, 0 only official, 0 only rtl	ok	differ(L1BM,L2BM,LM1)	pass	pass c	4973/176/139055/7419/0/9744	97.23
+mncompile/benchmarks/results/12.convert-endian/kernel.vsm	solution	alu_int	6	6	149880	109824	pass		ok	same	pass	pass b	2909/96/139608/5288/0/6820	89.43
+mncompile/benchmarks/results/12.divrow-vec/kernel.vsm	solution	alu_int,fp,mau,l1bm	56	56	1739499	109824	pass		ok	same	pass	pass b	34206/832/1663454/38534/0/68028	691.3
+mncompile/benchmarks/results/13.exp-low-prec/kernel.vsm	solution	alu_int,mau	20	20	978387	109824	pass		ok	same	pass	pass b	13420/320/939875/22999/0/34332	414.2
+mncompile/benchmarks/results/13.mod3/kernel.vsm	solution	alu_int,fp,mau	15	15	1008177	109824	pass		ok	same	pass	pass b	15459/240/968005/22653/0/32476	413.38
+mncompile/benchmarks/results/14.exp/kernel.vsm	solution	alu_int,fp,mau	30	30	1622609	109824	pass		ok	same	pass	pass b	19961/480/1566886/33605/0/48668	677.25
+mncompile/benchmarks/results/14.mat-sq/kernel.vsm	solution	fp,matrix	12	0	1936	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/113/0/0/324	22.95
+mncompile/benchmarks/results/15.contains/kernel.vsm	solution	alu_int,matrix,l1bm	59	59	495587	109824	pass		ok	same	pass	pass b	32971/784/400124/49795/0/64716	242.91
+mncompile/benchmarks/results/15.onehot-mini/kernel.vsm	solution	alu_int	17	17	207884	109824	pass		ok	same	pass	pass b	2575/272/188226/14953/0/16964	109.51
+mncompile/benchmarks/results/16.count-up/kernel.vsm	solution	alu_int,l1bm,l2bm,mv	43	43	464762	118016	mismatch(DRAM,L2BM)	17920 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	7603/576/349211/24017/0/27372	193.6
+mncompile/benchmarks/results/16.onehot/kernel.vsm	solution	alu_int,l1bm	44	44	429281	109824	pass		ok	same	pass	pass b	16237/640/388311/21508/0/37692	193.17
+mncompile/benchmarks/results/17.dram-dl-256-16/kernel.vsm	solution	l1bm,l2bm,mv	5	5	6302	109824	pass		ok	same	pass	pass b	355/32/3224/96/0/892	34.34
+mncompile/benchmarks/results/17.transpose-mab/kernel.vsm	solution	alu_int,l1bm	45	45	176040	109824	pass		ok	same	pass	pass b	16454/672/147168/8110/0/31620	120.09
+mncompile/benchmarks/results/18.dram-ul-256-16/kernel.vsm	solution	l1bm,l2bm,mv	6	6	7121	109824	mismatch(DRAM,L2BM)	704 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	351/32/3553/96/0/924	29.55
+mncompile/benchmarks/results/18.inversion-small/kernel.vsm	solution	alu_int,l1bm	30	30	264850	109824	pass		ok	same	pass	pass b	11115/368/221495/19770/0/28753	128.27
+mncompile/benchmarks/results/19.dram-dl-256-16p/kernel.vsm	solution	l1bm,l2bm,mv	25	25	55511	109824	pass		ok	same	pass	pass b	5259/384/43959/1152/0/10492	58.52
+mncompile/benchmarks/results/19.inversion/kernel.vsm	solution	alu_int,l1bm,l2bm,mv	76	76	937355	109824	mismatch(L1BM,L2BM,LM1)	192 differ, 0 only official, 0 only rtl	ok	differ(L1BM,L2BM,LM1)	pass	pass c	30207/1008/849652/54219/0/83971	387.03
+mncompile/benchmarks/results/2.fmul7/kernel.vsm	solution	alu_int,mau	5	5	222357	109824	pass		ok	same	pass	pass b	1927/80/214057/4368/0/6748	117.62
+mncompile/benchmarks/results/2.plus-two/kernel.vsm	solution	alu_int	7	7	74168	109824	pass		ok	same	pass	pass b	1569/96/65488/5116/0/7876	46.5
+mncompile/benchmarks/results/20.dram-ul-256-16p/kernel.vsm	solution	alu_int,l1bm,l2bm,mv	16	16	49369	109824	pass		ok	same	pass	pass b	3955/192/37606/3401/0/4700	54.2
+mncompile/benchmarks/results/20.fizzbuzz/kernel.vsm	solution	alu_int,fp,mau,l1bm,l2bm,mv	103	103	4846900	109824	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	59656/1504/4645057/118734/0/158460	1798.21
+mncompile/benchmarks/results/21.dram-dl-256-16-l2b/kernel.vsm	solution	l1bm,l2bm,mv	14	14	28879	109824	pass		ok	same	pass	pass b	2681/192/22103/576/0/5372	45.3
+mncompile/benchmarks/results/21.hello-world/kernel.vsm	solution	alu_int,l1bm,l2bm,mv	13	13	46038	109824	mismatch(DRAM,L2BM)	280 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	1847/128/36066/5401/0/5356	43.49
+mncompile/benchmarks/results/22.bit-reverse/kernel.vsm	solution	alu_int,matrix,l1bm	32	32	432881	109824	pass		ok	same	pass	pass b	11642/512/391289/27198/0/34076	201.97
+mncompile/benchmarks/results/22.dram-dl-1024-16/kernel.vsm	solution	l1bm,l2bm,mv	10	10	20161	109824	pass		ok	same	pass	pass b	1411/128/12886/384/0/2812	39.13
+mncompile/benchmarks/results/23.dram-dl-256-1024/kernel.vsm	solution	l1bm,l2bm,mv	74	0	1128	0	E_RANGE	word 0 at word 0	range 0	-	-	E_RANGE as rust	0/0/0/0/0/252	42.86
+mncompile/benchmarks/results/23.fizzbuzz-pe/kernel.vsm	solution	alu_int,mau,l1bm	12	12	330297	109824	pass		ok	same	pass	pass b	8661/192/305037/13969/0/17000	155.84
+mncompile/benchmarks/results/24.dram-dl-16/kernel.vsm	solution	l1bm,l2bm,mv	5	5	5742	109824	pass		ok	same	pass	pass b	351/32/2884/96/0/484	33.81
+mncompile/benchmarks/results/24.log2/kernel.vsm	solution	alu_int,mau	15	15	531586	109824	pass		ok	same	pass	pass b	9038/240/504181/16307/0/23260	231.08
+mncompile/benchmarks/results/25.dram-ul-16/kernel.vsm	solution	l1bm,l2bm,mv	5	5	6254	109824	mismatch(DRAM,L2BM)	280 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	351/32/3553/96/0/900	35.31
+mncompile/benchmarks/results/25.hsv2rgb/kernel.vsm	solution	alu_int,fp,mau,l1bm	27	27	1030036	109824	pass		ok	same	pass	pass b	16097/432/975732/28804/0/45052	417.57
+mncompile/benchmarks/results/26.dram-dl-16-1024/kernel.vsm	solution	l1bm,l2bm,mv	44	1	7291	0	E_RANGE	word 1 at word 1	range 1	-	-	E_RANGE as rust	0/0/0/0/0/252	36.0
+mncompile/benchmarks/results/27.dram-ul-16-1024/kernel.vsm	solution	alu_int,l1bm,l2bm,mv	18	18	85531	109824	mismatch(DRAM,L2BM)	3584 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	3752/208/68726/5066/0/5900	58.08
+mncompile/benchmarks/results/28.dram-dl-16-16/kernel.vsm	solution	l1bm,l2bm,mv	12	12	17787	109824	mismatch(L1BM,L2BM,LM0)	1728 differ, 0 only official, 0 only rtl	ok	differ(L1BM,L2BM,LM0)	pass	pass c	1406/128/12896/384/0/2812	33.55
+mncompile/benchmarks/results/29.dram-ul-16-16/kernel.vsm	solution	l1bm,l2bm,mv	13	13	18525	109824	pass		ok	same	pass	pass b	1424/128/14260/384/0/2940	32.58
+mncompile/benchmarks/results/3.a-plus-b/kernel.vsm	solution	alu_int	6	6	97600	109824	pass		ok	same	pass	pass b	1835/96/88672/5168/0/9244	67.86
+mncompile/benchmarks/results/3.relu/kernel.vsm	solution	fp	2	2	40447	109824	pass		ok	same	pass	pass b	615/32/36081/1768/0/2588	46.65
+mncompile/benchmarks/results/30.dram-dl-256/kernel.vsm	solution	l1bm,l2bm,mv	11	11	19854	109824	pass		ok	same	pass	pass b	2539/144/14588/432/0/3300	40.3
+mncompile/benchmarks/results/31.dram-ul-256/kernel.vsm	solution	alu_int,l1bm,l2bm,mv	9	9	29460	109824	pass		ok	same	pass	pass b	2850/64/22263/2169/0/3868	35.42
+mncompile/benchmarks/results/32.matmul-trb-mab-lm-4-8-8/kernel.vsm	solution	fp,matrix	4	1	31899	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	317/17/28755/883/0/1444	33.29
+mncompile/benchmarks/results/33.matmul-trb-mab-lm-4-8-16/kernel.vsm	solution	fp,matrix	7	1	31852	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	317/17/28755/883/0/1460	49.53
+mncompile/benchmarks/results/34.matmul-trb-mab-lm-4-16-8/kernel.vsm	solution	fp,matrix	6	1	79393	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	320/17/76297/863/0/1972	53.35
+mncompile/benchmarks/results/35.matmul-trb-mab-lm-4-16-16/kernel.vsm	solution	fp,matrix	6	1	79315	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	335/17/76233/834/0/1988	53.38
+mncompile/benchmarks/results/36.matmul-trb-pkg-lm-256-16-16/kernel.vsm	solution	fp,matrix	6	1	78669	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	322/17/75588/846/0/1988	46.55
+mncompile/benchmarks/results/37.matmul-trb-mab-lm-32-8-16/kernel.vsm	solution	fp,matrix	21	1	31656	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	317/17/28755/883/0/1460	36.16
+mncompile/benchmarks/results/38.matmul-trb-pkg-lm-256-128-16/kernel.vsm	solution	fp,matrix,l1bm	48	1	30801	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	318/17/28307/857/0/1460	32.47
+mncompile/benchmarks/results/39.matmul-trb-pkg-lmdram-256-1024-16/kernel.vsm	solution	fp,matrix,l1bm,l2bm,mv	38	1	30970	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	314/17/28341/845/0/1428	45.18
+mncompile/benchmarks/results/4.mul7/kernel.vsm	solution	alu_int	10	10	129109	109824	pass		ok	same	pass	pass b	5169/144/114134/7798/0/12124	70.82
+mncompile/benchmarks/results/4.relu-grad/kernel.vsm	solution	alu_int,fp	3	3	46175	109824	pass		ok	same	pass	pass b	1336/48/40233/2615/0/3932	45.61
+mncompile/benchmarks/results/40.matmul-notr-mab-lm-4-8-8/kernel.vsm	solution	fp,matrix	7	0	1922	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/280	18.32
+mncompile/benchmarks/results/41.matmul-notr-mab-lm-4-16-16/kernel.vsm	solution	fp,matrix	23	0	1701	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/296	21.02
+mncompile/benchmarks/results/42.matmul-notr-pkg-lm-256-16-16/kernel.vsm	solution	fp,matrix	23	0	1701	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/296	20.26
+mncompile/benchmarks/results/43.matmul-tra-mab-lm-8-8-8/kernel.vsm	solution	fp,matrix	10	0	1875	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/296	23.08
+mncompile/benchmarks/results/44.matmul-tra-mab-lm-16-8-16/kernel.vsm	solution	fp,matrix	26	0	1661	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/296	24.52
+mncompile/benchmarks/results/45.matmul-tra-mab-lm-16-4-16/kernel.vsm	solution	fp,matrix	20	0	1743	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/296	24.84
+mncompile/benchmarks/results/46.matmul-tra-pkg-lmdram-16-256-16/kernel.vsm	solution	fp,matrix,l1bm,l2bm,mv	31	0	1594	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/264	29.15
+mncompile/benchmarks/results/47.matmul-tra-mab-lm-16-32-8/kernel.vsm	solution	fp,matrix	50	0	1321	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/296	32.16
+mncompile/benchmarks/results/48.matmul-tra-pkg-lmdram-16-256-1024/kernel.vsm	solution	fp,matrix,l1bm,l2bm,mv	94	0	713	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	range 64	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/264	37.24
+mncompile/benchmarks/results/5.abs/kernel.vsm	solution	alu_int,mau,l1bm	15	15	506050	109824	pass		ok	same	pass	pass b	5512/240/470523/22267/0/30434	214.83
+mncompile/benchmarks/results/5.addcol-vec/kernel.vsm	solution	alu_int,mau	4	4	148787	109824	pass		ok	same	pass	pass b	2614/64/140814/3360/0/5404	83.32
+mncompile/benchmarks/results/6.fadd-mul/kernel.vsm	solution	alu_int,mau	18	18	1100032	109824	pass		ok	same	pass	pass b	5646/288/1076687/15615/0/28316	435.97
+mncompile/benchmarks/results/6.subrow-vec/kernel.vsm	solution	alu_int,mau,l1bm	35	35	346418	109824	pass		ok	same	pass	pass b	15796/464/314761/12718/0/30076	181.4
+mncompile/benchmarks/results/7.mul2/kernel.vsm	solution	alu_int,mau	13	13	973631	109824	pass		ok	same	pass	pass b	4360/208/956021/11206/0/18012	396.23
+mncompile/benchmarks/results/7.sumcol-mini/kernel.vsm	solution	alu_int,mau	4	4	200568	109824	pass		ok	same	pass	pass b	3313/64/191846/3410/0/5636	95.1
+mncompile/benchmarks/results/8.fle/kernel.vsm	solution	alu_int,fp,mau	9	9	423687	109824	pass		ok	same	pass	pass b	5658/144/405739/10273/0/15388	199.15
+mncompile/benchmarks/results/8.sumcol/kernel.vsm	solution	alu_int,mau,l1bm,l2bm,mv	12	12	204634	109824	mismatch(DRAM,L2BM)	16 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	3656/96/195417/3510/0/6300	92.44
+mncompile/benchmarks/results/9.sumrow-mini/kernel.vsm	solution	mau,matrix	9	9	275349	109824	pass		ok	same	pass	pass b	7417/144/257985/7930/0/11902	149.83
+mncompile/benchmarks/results/9.transpose-addr/kernel.vsm	solution	alu_int	16	16	175270	109824	pass		ok	same	pass	pass b	4869/256/154551/13780/0/18692	107.62
+problems/1.a-b/answer.vsm	solution	alu_int,mau	3	3	144807	109824	pass		ok	same	pass	pass b	1598/48/138548/2670/0/5020	79.75
+problems/1.a-b/main.vsm	solution	fp,mau	3	3	144807	109824	pass		ok	same	pass	pass b	1598/48/138548/2670/0/5020	90.42
+problems/1.a-b/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	25.81
+problems/10.sumrow/answer.vsm	solution	alu_int,fp,matrix,l1bm	16	3	36460	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 3	ok	-	-	E_UNSUPPORTED pe_mauc_mw	1670/49/29141/3834/0/3388	42.96
+problems/10.sumrow/main.vsm	solution	mau,matrix	160	160	5121765	109824	pass		ok	same	pass	pass b	108860/2560/4870123/139581/0/223492	2087.49
+problems/10.sumrow/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/260	37.9
+problems/11.maxrow/answer.vsm	solution	alu_int,fp,matrix,l1bm	20	20	225041	109824	pass		ok	same	pass	pass b	14390/304/196744/11047/0/23572	134.89
+problems/11.maxrow/main.vsm	solution	fp,mau,matrix	145	145	3583742	109824	pass		ok	same	pass	pass b	104146/2320/3338392/138303/0/221572	1483.43
+problems/11.maxrow/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/260	39.0
+problems/12.divrow-vec/answer.vsm	solution	alu_int,fp,mau,l1bm	28	28	705856	109824	pass		ok	same	pass	pass b	13745/416/672637/15756/0/37340	340.54
+problems/12.divrow-vec/main.vsm	solution	alu_int,fp,mau	577	577	21138560	109824	pass		ok	same	pass	pass b	454498/7184/20281957/392739/0/689948	4992.75
+problems/12.divrow-vec/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	35.65
+problems/13.exp-low-prec/answer.vsm	solution	alu_int,fp,mau,l1bm	8	8	770166	109824	pass		ok	same	pass	pass b	10441/128/654315/11265/0/17628	350.72
+problems/13.exp-low-prec/main.vsm	solution	alu_int,mau	39	39	1932299	109824	pass		ok	same	pass	pass b	36519/624/1851908/41663/0/69916	745.38
+problems/13.exp-low-prec/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	28.64
+problems/14.exp/answer.vsm	solution	alu_int,mau,l1bm	14	14	814185	109824	pass		ok	same	pass	pass b	17162/224/775810/19091/0/28844	344.65
+problems/14.exp/main.vsm	solution	alu_int,fp,mau	86	86	3110835	109824	pass		ok	same	pass	pass b	54555/1376/2967364/86433/0/131356	1179.05
+problems/14.exp/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	29.75
+problems/15.onehot-mini/answer.vsm	solution	alu_int,mau,l1bm	7	7	261754	109824	pass		ok	same	pass	pass b	5883/112/243585/9151/0/12468	127.77
+problems/15.onehot-mini/main.vsm	solution	alu_int	23	23	278232	109824	pass		ok	same	pass	pass b	3624/320/254866/17626/0/21380	142.48
+problems/15.onehot-mini/scratch/test_syntax2.vsm	solution	mau	1	1	25163	109824	pass		ok	same	pass	pass b	300/16/21938/891/0/1412	34.5
+problems/15.onehot-mini/scratch/test_syntax4.vsm	solution	alu_int,fp	21	21	252789	109824	pass		ok	same	pass	pass b	4615/304/229113/16942/0/18948	118.46
+problems/15.onehot-mini/solution.vsm	solution	alu_int	24	24	278218	109824	pass		ok	same	pass	pass b	3624/320/254862/17627/0/21380	145.67
+problems/15.onehot-mini/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/260	21.62
+problems/16.onehot/answer.vsm	solution	alu_int,mau,l1bm	24	24	465253	109824	pass		ok	same	pass	pass b	16322/384/429775/14404/0/37052	219.86
+problems/16.onehot/main.vsm	solution	alu_int,fp	560	560	8942173	109824	pass		ok	same	pass	pass b	188626/8848/8234943/507521/0/599068	3153.94
+problems/16.onehot/solution.vsm	solution	alu_int,fp	562	562	8942145	109824	pass		ok	same	pass	pass b	188630/8848/8234997/507429/0/599068	3293.61
+problems/16.onehot/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	24.35
+problems/17.dram-dl-256-16/answer.vsm	solution	l1bm,l2bm,mv	5	5	6302	109824	pass		ok	same	pass	pass b	355/32/3224/96/0/892	29.33
+problems/17.dram-dl-256-16/main.vsm	solution	l1bm,l2bm,mv	5	5	6302	109824	pass		ok	same	pass	pass b	355/32/3224/96/0/892	28.65
+problems/17.dram-dl-256-16/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	28.0
+problems/18.dram-ul-256-16/answer.vsm	solution	l1bm,l2bm,mv	6	6	7121	109824	mismatch(DRAM,L2BM)	704 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	351/32/3553/96/0/924	32.56
+problems/18.dram-ul-256-16/main.vsm	solution	l1bm,l2bm,mv	6	6	7121	109824	mismatch(DRAM,L2BM)	704 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	351/32/3553/96/0/924	32.08
+problems/18.dram-ul-256-16/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	25.28
+problems/19.dram-dl-256-16p/answer.vsm	solution	l1bm,l2bm,mv	19	19	49719	109824	pass		ok	same	pass	pass b	4980/288/38777/864/0/10492	52.15
+problems/19.dram-dl-256-16p/main.vsm	solution	l1bm,l2bm,mv	25	25	55511	109824	pass		ok	same	pass	pass b	5259/384/43959/1152/0/10492	49.94
+problems/19.dram-dl-256-16p/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	32.23
+problems/2.fmul7/answer.vsm	solution	alu_int,mau	5	5	224233	109824	pass		ok	same	pass	pass b	4775/80/212055/5398/0/8476	130.94
+problems/2.fmul7/main.vsm	solution	alu_int,mau	5	5	222225	109824	pass		ok	same	pass	pass b	4761/80/210047/5412/0/8476	134.5
+problems/2.fmul7/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	33.52
+problems/20.dram-ul-256-16p/answer.vsm	solution	alu_int,l1bm,l2bm,mv	10	10	35595	109824	mismatch(DRAM,L2BM)	896 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	3634/96/25385/3112/0/5180	42.71
+problems/20.dram-ul-256-16p/main.vsm	solution	l1bm,l2bm,mv	26	26	60576	109824	pass		ok	same	pass	pass b	5279/384/49626/1152/0/11004	59.54
+problems/20.dram-ul-256-16p/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	30.39
+problems/21.dram-dl-256-16-l2b/answer.vsm	solution	l1bm,l2bm,mv	12	12	26728	109824	pass		ok	same	pass	pass b	2536/160/20233/480/0/5372	48.16
+problems/21.dram-dl-256-16-l2b/main.vsm	solution	l1bm,l2bm,mv	14	14	28879	109824	pass		ok	same	pass	pass b	2681/192/22103/576/0/5372	44.99
+problems/21.dram-dl-256-16-l2b/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	32.97
+problems/22.dram-dl-1024-16/answer.vsm	solution	l1bm,l2bm,mv	8	8	18086	109824	pass		ok	same	pass	pass b	1309/96/11049/288/0/2812	42.35
+problems/22.dram-dl-1024-16/main.vsm	solution	l1bm,l2bm,mv	10	10	20161	109824	pass		ok	same	pass	pass b	1411/128/12886/384/0/2812	45.35
+problems/22.dram-dl-1024-16/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	42.83
+problems/23.dram-dl-256-1024/answer.vsm	solution	l1bm,l2bm,mv	68	0	1206	0	E_RANGE	word 0 at word 0	range 0	-	-	E_RANGE as rust	0/0/0/0/0/252	63.69
+problems/23.dram-dl-256-1024/main.vsm	solution	l1bm,l2bm,mv	74	0	1128	0	E_RANGE	word 0 at word 0	range 0	-	-	E_RANGE as rust	0/0/0/0/0/252	55.68
+problems/23.dram-dl-256-1024/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	57.85
+problems/24.dram-dl-16/answer.vsm	solution	l1bm,l2bm,mv	3	3	5808	109824	pass		ok	same	pass	pass b	354/32/3240/96/0/868	42.75
+problems/24.dram-dl-16/main.vsm	solution	l1bm,l2bm,mv	5	5	6063	109824	pass		ok	same	pass	pass b	343/32/3213/96/0/868	36.66
+problems/24.dram-dl-16/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/228	33.28
+problems/25.dram-ul-16/answer.vsm	solution	l1bm,l2bm,mv	4	4	6263	109824	mismatch(DRAM,L2BM)	112 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	351/32/3553/96/0/900	32.47
+problems/25.dram-ul-16/main.vsm	solution	l1bm,l2bm,mv	5	5	6254	109824	mismatch(DRAM,L2BM)	112 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	351/32/3553/96/0/900	30.35
+problems/25.dram-ul-16/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/228	29.27
+problems/26.dram-dl-16-1024/answer.vsm	solution	l1bm,l2bm,mv	39	4	18104	0	E_RANGE	word 4 at word 4	range 4	-	-	E_RANGE as rust	0/0/0/0/0/252	40.37
+problems/26.dram-dl-16-1024/main.vsm	solution	l1bm,l2bm,mv	41	4	18074	0	E_RANGE	word 4 at word 4	range 4	-	-	E_RANGE as rust	0/0/0/0/0/252	44.06
+problems/26.dram-dl-16-1024/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	38.47
+problems/27.dram-ul-16-1024/answer.vsm	solution	alu_int,l1bm,l2bm,mv	13	13	36856	109824	mismatch(DRAM,L2BM)	2816 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	2733/112/24162/3160/0/3724	51.94
+problems/27.dram-ul-16-1024/main.vsm	solution	l1bm,l2bm,mv	41	12	22324	0	E_RANGE	word 12 at word 12	range 12	-	-	E_RANGE as rust	1600/192/16424/576/0/1852	47.42
+problems/27.dram-ul-16-1024/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	36.19
+problems/28.dram-dl-16-16/answer.vsm	solution	l1bm,l2bm,mv	7	7	15156	109824	mismatch(L1BM,L2BM,LM0)	1728 differ, 0 only official, 0 only rtl	ok	differ(L1BM,L2BM,LM0)	pass	pass c	1319/96/11096/288/0/2812	37.02
+problems/28.dram-dl-16-16/main.vsm	solution	l1bm,l2bm,mv	13	13	18658	109824	mismatch(L1BM,L2BM,LM0)	1728 differ, 0 only official, 0 only rtl	ok	differ(L1BM,L2BM,LM0)	pass	pass c	1442/128/12874/384/0/2812	38.13
+problems/28.dram-dl-16-16/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	30.07
+problems/29.dram-ul-16-16/answer.vsm	solution	alu_int,l1bm,l2bm,mv	8	8	29581	109824	pass		ok	same	pass	pass b	2587/64/21794/3016/0/3996	44.32
+problems/29.dram-ul-16-16/improved.vsm	solution	alu_int,l1bm,l2bm,mv	8	8	29581	109824	pass		ok	same	pass	pass b	2587/64/21794/3016/0/3996	42.19
+problems/29.dram-ul-16-16/main.vsm	solution	l1bm,l2bm,mv	13	13	18525	109824	pass		ok	same	pass	pass b	1424/128/14260/384/0/2940	38.78
+problems/29.dram-ul-16-16/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	31.36
+problems/3.relu/answer.vsm	solution	fp	2	2	40447	109824	pass		ok	same	pass	pass b	615/32/36081/1768/0/2588	52.65
+problems/3.relu/main.vsm	solution	fp	2	2	40447	109824	pass		ok	same	pass	pass b	615/32/36081/1768/0/2588	53.6
+problems/3.relu/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	32.41
+problems/30.dram-dl-256/answer.vsm	solution	alu_int,fp,mau,l1bm,l2bm,mv	10	10	172868	109824	pass		ok	same	pass	pass b	3858/144/158104/8622/0/15412	90.93
+problems/30.dram-dl-256/main.vsm	solution	l1bm,l2bm,mv	11	11	19854	109824	pass		ok	same	pass	pass b	2539/144/14588/432/0/3300	43.21
+problems/30.dram-dl-256/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/228	33.72
+problems/31.dram-ul-256/answer.vsm	solution	alu_int,l1bm,l2bm,mv	7	7	26715	109824	pass		ok	same	pass	pass b	2023/48/19972/2095/0/3084	43.66
+problems/31.dram-ul-256/main.vsm	solution	matrix,l1bm,l2bm,mv	37	0	1509	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/264	36.13
+problems/31.dram-ul-256/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	34.97
+problems/32.matmul-trb-mab-lm-4-8-8/answer.vsm	solution	fp,matrix	4	1	31899	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	317/17/28755/883/0/1444	44.95
+problems/32.matmul-trb-mab-lm-4-8-8/main.vsm	solution	fp,matrix	6	1	31777	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	302/17/28679/883/0/1420	43.9
+problems/32.matmul-trb-mab-lm-4-8-8/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/268	32.66
+problems/33.matmul-trb-mab-lm-4-8-16/answer.vsm	solution	fp,matrix	6	1	67973	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	324/17/64886/850/0/1460	43.91
+problems/33.matmul-trb-mab-lm-4-8-16/main.vsm	solution	fp,matrix	12	1	31688	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	302/17/28679/883/0/1436	35.77
+problems/33.matmul-trb-mab-lm-4-8-16/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	28.54
+problems/34.matmul-trb-mab-lm-4-16-8/answer.vsm	solution	fp,matrix	6	1	79393	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	320/17/76297/863/0/1972	52.73
+problems/34.matmul-trb-mab-lm-4-16-8/improved.vsm	solution	fp,matrix	6	1	79393	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	320/17/76297/863/0/1972	54.76
+problems/34.matmul-trb-mab-lm-4-16-8/main.vsm	solution	fp,matrix	12	1	31688	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	302/17/28679/883/0/1420	37.9
+problems/34.matmul-trb-mab-lm-4-16-8/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/268	26.96
+problems/35.matmul-trb-mab-lm-4-16-16/answer.vsm	solution	fp,matrix	6	1	79315	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	335/17/76233/834/0/1988	66.7
+problems/35.matmul-trb-mab-lm-4-16-16/improved.vsm	solution	fp,matrix	6	1	79315	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	335/17/76233/834/0/1988	53.13
+problems/35.matmul-trb-mab-lm-4-16-16/main.vsm	solution	fp,matrix	24	1	31525	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	302/17/28679/883/0/1436	38.36
+problems/35.matmul-trb-mab-lm-4-16-16/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	23.95
+problems/36.matmul-trb-pkg-lm-256-16-16/answer.vsm	solution	fp,matrix	6	1	78669	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	322/17/75588/846/0/1988	69.2
+problems/36.matmul-trb-pkg-lm-256-16-16/main.vsm	solution	fp,matrix	24	1	30491	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	310/17/27626/894/0/1436	37.12
+problems/36.matmul-trb-pkg-lm-256-16-16/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	27.21
+problems/37.matmul-trb-mab-lm-32-8-16/answer.vsm	solution	fp,matrix	13	1	67869	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	324/17/64886/850/0/1460	62.79
+problems/37.matmul-trb-mab-lm-32-8-16/main.vsm	solution	fp,matrix	96	1	30518	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	302/17/28679/883/0/1436	56.45
+problems/37.matmul-trb-mab-lm-32-8-16/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	32.74
+problems/38.matmul-trb-pkg-lm-256-128-16/answer.vsm	solution	fp,matrix,l1bm	15	1	67477	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	323/17/64531/838/0/1460	59.03
+problems/38.matmul-trb-pkg-lm-256-128-16/main.vsm	solution	fp,matrix,l1bm	132	1	29547	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	303/17/28237/857/0/1436	48.22
+problems/38.matmul-trb-pkg-lm-256-128-16/solution.vsm	solution	fp,matrix,l1bm	132	1	29547	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	303/17/28237/857/0/1436	46.49
+problems/38.matmul-trb-pkg-lm-256-128-16/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	41.24
+problems/39.matmul-trb-pkg-lmdram-256-1024-16/answer.vsm	solution	fp,matrix,l1bm,l2bm,mv	29	1	31098	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	314/17/28341/845/0/1428	48.76
+problems/39.matmul-trb-pkg-lmdram-256-1024-16/main.vsm	solution	fp,matrix,l1bm,l2bm,mv	121	1	29719	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	300/17/28270/845/0/1404	48.33
+problems/39.matmul-trb-pkg-lmdram-256-1024-16/solution.vsm	solution	fp,matrix,l1bm,l2bm,mv	123	1	29691	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	300/17/28270/845/0/1404	52.64
+problems/39.matmul-trb-pkg-lmdram-256-1024-16/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	30.4
+problems/4.relu-grad/answer.vsm	solution	alu_int,mau	2	2	101268	109824	pass		ok	same	pass	pass b	685/32/95888/2712/0/3628	67.46
+problems/4.relu-grad/main.vsm	solution	alu_int,fp	3	3	48192	109824	pass		ok	same	pass	pass b	2787/48/39711/3703/0/5148	46.9
+problems/4.relu-grad/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	24.49
+problems/40.matmul-notr-mab-lm-4-8-8/answer.vsm	solution	fp,matrix	7	0	1922	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/280	24.91
+problems/40.matmul-notr-mab-lm-4-8-8/main.vsm	solution	fp,matrix	12	0	1849	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/280	26.72
+problems/40.matmul-notr-mab-lm-4-8-8/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/268	24.28
+problems/41.matmul-notr-mab-lm-4-16-16/answer.vsm	solution	alu_int,fp,matrix,l1bm	13	2	43854	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 2	ok	-	-	E_UNSUPPORTED pe_mauc_mw	1197/33/37967/2861/0/3272	41.83
+problems/41.matmul-notr-mab-lm-4-16-16/main.vsm	solution	fp,matrix	40	0	1466	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/296	28.36
+problems/41.matmul-notr-mab-lm-4-16-16/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	25.91
+problems/42.matmul-notr-pkg-lm-256-16-16/answer.vsm	solution	fp,matrix	9	0	1891	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/30/0/0/300	24.37
+problems/42.matmul-notr-pkg-lm-256-16-16/main.vsm	solution	fp,matrix	40	0	1466	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/296	25.91
+problems/42.matmul-notr-pkg-lm-256-16-16/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	25.68
+problems/43.matmul-tra-mab-lm-8-8-8/answer.vsm	solution	fp,matrix	8	0	1903	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/296	25.47
+problems/43.matmul-tra-mab-lm-8-8-8/main.vsm	solution	fp,matrix	16	0	1800	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/296	30.37
+problems/43.matmul-tra-mab-lm-8-8-8/solution.vsm	solution	fp,matrix	16	0	1800	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/296	28.48
+problems/43.matmul-tra-mab-lm-8-8-8/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	28.44
+problems/44.matmul-tra-mab-lm-16-8-16/answer.vsm	solution	fp,matrix	10	0	1879	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/30/0/0/300	28.06
+problems/44.matmul-tra-mab-lm-16-8-16/main.vsm	solution	fp,matrix	40	0	1466	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/296	26.78
+problems/44.matmul-tra-mab-lm-16-8-16/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	25.19
+problems/45.matmul-tra-mab-lm-16-4-16/answer.vsm	solution	fp,matrix	9	0	1891	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/30/0/0/300	28.1
+problems/45.matmul-tra-mab-lm-16-4-16/main.vsm	solution	alu_int,fp,matrix	54	1	10834	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	51/17/8686/852/0/796	29.6
+problems/45.matmul-tra-mab-lm-16-4-16/solution.vsm	solution	alu_int,fp,matrix	38	1	11059	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	51/17/8686/852/0/796	33.37
+problems/45.matmul-tra-mab-lm-16-4-16/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	34.71
+problems/46.matmul-tra-pkg-lmdram-16-256-16/answer.vsm	solution	alu_int,fp,matrix,l1bm,l2bm,mv	21	0	1726	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/264	34.49
+problems/46.matmul-tra-pkg-lmdram-16-256-16/main.vsm	solution	alu_int,fp,matrix,l1bm,l2bm,mv	44	0	1403	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/264	39.24
+problems/46.matmul-tra-pkg-lmdram-16-256-16/solution.vsm	solution	alu_int,fp,matrix,l1bm,l2bm,mv	44	0	1403	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/264	36.67
+problems/46.matmul-tra-pkg-lmdram-16-256-16/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	35.85
+problems/47.matmul-tra-mab-lm-16-32-8/answer.vsm	solution	alu_int,fp,matrix,l1bm	14	3	21920	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 3	ok	-	-	E_UNSUPPORTED pe_mauc_mw	1011/17/16794/2310/0/2344	41.04
+problems/47.matmul-tra-mab-lm-16-32-8/main.vsm	solution	fp,matrix	96	0	679	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/296	38.61
+problems/47.matmul-tra-mab-lm-16-32-8/solution.vsm	solution	fp,matrix	96	0	679	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/296	32.73
+problems/47.matmul-tra-mab-lm-16-32-8/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	32.43
+problems/48.matmul-tra-pkg-lmdram-16-256-1024/answer.vsm	solution	alu_int,fp,matrix,l1bm,l2bm,mv	58	0	1268	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	range 18	-	-	E_UNSUPPORTED pe_mauc_mw	65/1/34/0/0/300	49.81
+problems/48.matmul-tra-pkg-lmdram-16-256-1024/main.vsm	solution	alu_int,fp,matrix,l1bm,l2bm,mv	61	0	1174	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	range 20	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/264	45.93
+problems/48.matmul-tra-pkg-lmdram-16-256-1024/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	45.92
+problems/5.addcol-vec/answer.vsm	solution	alu_int,mau	2	2	128649	109824	pass		ok	same	pass	pass b	1962/32/121836/2868/0/4636	68.99
+problems/5.addcol-vec/main.vsm	solution	mau	5	5	220097	109824	pass		ok	same	pass	pass b	2209/80/211488/4395/0/7324	105.33
+problems/5.addcol-vec/scratch/5lines.vsm	solution	mau	5	5	220097	109824	pass		ok	same	pass	pass b	2209/80/211488/4395/0/7324	101.8
+problems/5.addcol-vec/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	28.53
+problems/6.subrow-vec/answer.vsm	solution	alu_int,fp,mau,l1bm	22	22	629358	109824	pass		ok	same	pass	pass b	11325/352/600169/14868/0/35932	282.91
+problems/6.subrow-vec/main.vsm	solution	mau	64	64	3177296	109824	pass		ok	same	pass	pass b	19604/1024/3099443/55893/0/90396	1307.47
+problems/6.subrow-vec/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	28.73
+problems/7.sumcol-mini/answer.vsm	solution	fp,mau	4	4	195481	109824	pass		ok	same	pass	pass b	3263/64/186706/3513/0/5636	91.9
+problems/7.sumcol-mini/main.vsm	solution	mau	4	4	238442	109824	pass		ok	same	pass	pass b	3247/64/229717/3479/0/5636	121.09
+problems/7.sumcol-mini/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/260	29.33
+problems/8.sumcol/answer.vsm	solution	alu_int,l1bm,l2bm,mv	6	6	81705	109824	mismatch(DRAM,L2BM)	16 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	1863/48/16657/2128/0/2972	51.02
+problems/8.sumcol/main.vsm	solution	mau,l1bm,l2bm,mv	11	11	241866	109824	mismatch(DRAM,L2BM)	32 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	3343/96/232927/3565/0/5900	117.63
+problems/8.sumcol/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	25.37
+problems/9.sumrow-mini/answer.vsm	solution	alu_int,fp,mau,matrix	5	1	6284	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	66/17/3390/898/0/782	28.38
+problems/9.sumrow-mini/main.vsm	solution	mau,matrix	8	8	351140	109824	pass		ok	same	pass	pass b	8745/128/330936/9446/0/12926	163.38
+problems/9.sumrow-mini/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/254	23.53
+problems/challenge/1.plus-one/answer.vsm	solution	alu_int	2	2	40067	109824	pass		ok	same	pass	pass b	619/32/35703/1762/0/2564	33.61
+problems/challenge/1.plus-one/main.vsm	solution	alu_int	2	2	40067	109824	pass		ok	same	pass	pass b	619/32/35703/1762/0/2564	52.93
+problems/challenge/1.plus-one/official.vsm	solution	alu_int	2	2	40067	109824	pass		ok	same	pass	pass b	619/32/35703/1762/0/2564	50.32
+problems/challenge/1.plus-one/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/260	20.83
+problems/challenge/10.gather-easy/answer.vsm	solution	alu_int,mau,matrix	6	6	124583	109824	pass		ok	same	pass	pass b	5942/96/108345/8288/0/10756	82.55
+problems/challenge/10.gather-easy/main.vsm	solution	alu_int,mau,matrix	6	6	124583	109824	pass		ok	same	pass	pass b	5942/96/108345/8288/0/10756	91.75
+problems/challenge/10.gather-easy/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/260	39.5
+problems/challenge/11.square-sum/answer.vsm	solution	alu_int,mau,l1bm	11	11	337875	109824	pass		ok	same	pass	pass b	9476/160/291828/8123/0/13760	142.97
+problems/challenge/11.square-sum/main.vsm	solution	alu_int,mau,l1bm	11	11	337875	109824	pass		ok	same	pass	pass b	9476/160/291828/8123/0/13760	161.67
+problems/challenge/11.square-sum/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/256	28.04
+problems/challenge/12.convert-endian/answer.vsm	solution	alu_int,mau	3	3	186745	109824	pass		ok	same	pass	pass b	2727/48/178577/3384/0/5348	100.26
+problems/challenge/12.convert-endian/main.vsm	solution	alu_int,mau	3	3	186745	109824	pass		ok	same	pass	pass b	2727/48/178577/3384/0/5348	93.39
+problems/challenge/12.convert-endian/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/228	25.65
+problems/challenge/13.mod3/answer.vsm	solution	alu_int,mau,l1bm	8	8	523336	109824	pass		ok	same	pass	pass b	10392/128/497735/12132/0/20300	220.58
+problems/challenge/13.mod3/main.vsm	solution	alu_int,mau,l1bm	8	8	523336	109824	pass		ok	same	pass	pass b	10392/128/497735/12132/0/20300	228.16
+problems/challenge/13.mod3/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	22.87
+problems/challenge/14.mat-sq/answer.vsm	solution	fp,matrix	10	0	1962	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/113/0/0/324	29.81
+problems/challenge/14.mat-sq/main.vsm	solution	fp,matrix	10	0	1962	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/113/0/0/324	22.91
+problems/challenge/14.mat-sq/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	22.81
+problems/challenge/15.contains/answer.vsm	solution	alu_int,fp,mau,matrix,l1bm	20	5	252605	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 5	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3779/81/237696/9305/0/12500	112.6
+problems/challenge/15.contains/main.vsm	solution	alu_int,fp,mau,matrix,l1bm	20	5	252605	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 5	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3779/81/237696/9305/0/12500	126.18
+problems/challenge/15.contains/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	26.78
+problems/challenge/16.count-up/answer.vsm	solution	alu_int,mau,l1bm,l2bm,mv	21	1	8372	0	E_RANGE	word 1 at word 1	range 1	-	-	E_RANGE as rust	868/16/3705/2022/0/2012	36.77
+problems/challenge/16.count-up/main.vsm	solution	alu_int,mau,l1bm,l2bm,mv	21	1	8372	0	E_RANGE	word 1 at word 1	range 1	-	-	E_RANGE as rust	868/16/3705/2022/0/2012	31.89
+problems/challenge/16.count-up/testcase.vsm	testcase	-	0	0	0	118016	pass		ok	same	pass	pass b	0/0/0/0/0/220	24.04
+problems/challenge/17.transpose-mab/answer.vsm	solution	alu_int,mau,l1bm	15	7	71084	0	E_RANGE	word 7 at word 7	range 7	-	-	E_RANGE as rust	5929/96/57339/3360/0/7956	57.1
+problems/challenge/17.transpose-mab/main.vsm	solution	alu_int,mau,l1bm	15	7	71084	0	E_RANGE	word 7 at word 7	range 7	-	-	E_RANGE as rust	5929/96/57339/3360/0/7956	60.67
+problems/challenge/17.transpose-mab/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/260	24.96
+problems/challenge/18.inversion-small/answer.vsm	solution	alu_int,mau,matrix,l1bm	9	2	19776	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 2	ok	-	-	E_UNSUPPORTED pe_mauc_mw	441/33/15493/1960/0/1857	30.38
+problems/challenge/18.inversion-small/main.vsm	solution	alu_int,mau,matrix,l1bm	9	2	19776	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 2	ok	-	-	E_UNSUPPORTED pe_mauc_mw	441/33/15493/1960/0/1857	36.49
+problems/challenge/18.inversion-small/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/253	30.02
+problems/challenge/19.inversion/answer.vsm	solution	alu_int,mau,l1bm,l2bm,mv	31	31	1283251	109824	mismatch(L1BM,L2BM,LM1)	192 differ, 0 only official, 0 only rtl	ok	differ(L1BM,L2BM,LM1)	pass	pass c	17750/368/1232674/28161/0/45435	534.1
+problems/challenge/19.inversion/main.vsm	solution	alu_int,mau,l1bm,l2bm,mv	31	31	1283251	109824	mismatch(L1BM,L2BM,LM1)	192 differ, 0 only official, 0 only rtl	ok	differ(L1BM,L2BM,LM1)	pass	pass c	17750/368/1232674/28161/0/45435	525.42
+problems/challenge/19.inversion/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/256	23.72
+problems/challenge/2.plus-two/answer.vsm	solution	alu_int	5	5	97212	109824	pass		ok	same	pass	pass b	1568/80/89252/4387/0/6788	58.99
+problems/challenge/2.plus-two/main.vsm	solution	alu_int	5	5	97212	109824	pass		ok	same	pass	pass b	1568/80/89252/4387/0/6788	59.46
+problems/challenge/2.plus-two/official.vsm	solution	alu_int	9	9	78564	109824	pass		ok	same	pass	pass b	1620/112/69000/5961/0/8836	59.26
+problems/challenge/2.plus-two/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/260	23.93
+problems/challenge/20.fizzbuzz/answer.vsm	solution	alu_int,fp,mau,l1bm,l2bm,mv	47	47	2777388	109824	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	37045/672/2642939/63907/0/93756	1091.49
+problems/challenge/20.fizzbuzz/lpha100.vsm	solution	alu_int,fp,mau,l1bm,l2bm,mv	100	98	4060612	0	E_RANGE	word 98 at word 98	parse_error	-	-	E_RANGE	87725/1520/3828587/139167/0/197641	1431.13
+problems/challenge/20.fizzbuzz/main.vsm	solution	alu_int,fp,mau,matrix,l1bm,l2bm,mv	98	1	18482	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	34.67
+problems/challenge/20.fizzbuzz/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/220	19.98
+problems/challenge/21.hello-world/answer.vsm	solution	alu_int,mau,l1bm,l2bm,mv	9	9	192594	109824	mismatch(DRAM,L2BM)	8 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	3560/96/105468/6536/0/7148	94.93
+problems/challenge/21.hello-world/main.vsm	solution	alu_int,mau,l1bm,l2bm,mv	9	9	192594	109824	mismatch(DRAM,L2BM)	8 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	3560/96/105468/6536/0/7148	90.91
+problems/challenge/21.hello-world/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/220	31.22
+problems/challenge/22.bit-reverse/answer.vsm	solution	alu_int,matrix,l1bm	9	9	326110	109824	pass		ok	same	pass	pass b	5715/144/227269/8004/0/10204	142.78
+problems/challenge/22.bit-reverse/main.vsm	solution	alu_int,mau,matrix,l1bm	10	10	474286	109824	pass		ok	same	pass	pass b	7200/160/372289/9731/0/12252	209.17
+problems/challenge/22.bit-reverse/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	26.89
+problems/challenge/23.fizzbuzz-pe/answer.vsm	solution	alu_int,mau,l1bm	9	9	377715	109824	pass		ok	same	pass	pass b	9755/144/351238/14118/0/17832	175.01
+problems/challenge/23.fizzbuzz-pe/main.vsm	solution	alu_int,mau,l1bm	9	9	377715	109824	pass		ok	same	pass	pass b	9755/144/351238/14118/0/17832	179.13
+problems/challenge/23.fizzbuzz-pe/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	22.28
+problems/challenge/24.log2/answer.vsm	solution	alu_int,mau,l1bm	7	7	508811	109824	pass		ok	same	pass	pass b	11049/112/483288/11400/0/20508	218.72
+problems/challenge/24.log2/main.vsm	solution	alu_int,mau,l1bm	7	7	508811	109824	pass		ok	same	pass	pass b	11049/112/483288/11400/0/20508	231.84
+problems/challenge/24.log2/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	26.1
+problems/challenge/25.hsv2rgb/answer.vsm	solution	alu_int,fp,mau,l1bm	12	12	830218	109824	pass		ok	same	pass	pass b	17198/192/789153/20596/0/30124	367.64
+problems/challenge/25.hsv2rgb/main.vsm	solution	alu_int,fp,mau,l1bm	12	12	830218	109824	pass		ok	same	pass	pass b	17198/192/789153/20596/0/30124	353.41
+problems/challenge/25.hsv2rgb/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	20.52
+problems/challenge/3.a-plus-b/answer.vsm	solution	alu_int	6	6	105833	109824	pass		ok	same	pass	pass b	1823/96/96892/5193/0/9244	63.75
+problems/challenge/3.a-plus-b/main.vsm	solution	alu_int	6	6	105833	109824	pass		ok	same	pass	pass b	1823/96/96892/5193/0/9244	70.77
+problems/challenge/3.a-plus-b/official.vsm	solution	alu_int	8	8	134553	109824	pass		ok	same	pass	pass b	2424/128/123197/6998/0/10524	84.23
+problems/challenge/3.a-plus-b/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	25.15
+problems/challenge/4.mul7/answer.vsm	solution	alu_int,mau	6	6	494811	109824	pass		ok	same	pass	pass b	6041/96/478005/8757/0/15004	233.95
+problems/challenge/4.mul7/main.vsm	solution	alu_int,mau	6	6	494811	109824	pass		ok	same	pass	pass b	6041/96/478005/8757/0/15004	214.79
+problems/challenge/4.mul7/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	24.97
+problems/challenge/5.abs/answer.vsm	solution	alu_int,mau,l1bm	13	13	580610	109824	pass		ok	same	pass	pass b	4913/208/547457/20508/0/30882	247.13
+problems/challenge/5.abs/main.vsm	solution	alu_int,mau,l1bm	13	13	580610	109824	pass		ok	same	pass	pass b	4913/208/547457/20508/0/30882	277.58
+problems/challenge/5.abs/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	23.46
+problems/challenge/6.fadd-mul/answer.vsm	solution	alu_int,fp,mau,l1bm	14	14	1186382	109824	pass		ok	same	pass	pass b	14034/224/1147620/22148/0/43932	484.69
+problems/challenge/6.fadd-mul/main.vsm	solution	alu_int,fp,mau,l1bm	14	14	1186382	109824	pass		ok	same	pass	pass b	14034/224/1147620/22148/0/43932	484.52
+problems/challenge/6.fadd-mul/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	23.16
+problems/challenge/7.mul2/answer.vsm	solution	fp,mau,l1bm	9	9	1007242	109824	pass		ok	same	pass	pass b	3435/144/987400/13362/0/22524	473.71
+problems/challenge/7.mul2/main.vsm	solution	fp,mau,l1bm	9	9	1007242	109824	pass		ok	same	pass	pass b	3435/144/987400/13362/0/22524	479.66
+problems/challenge/7.mul2/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	22.57
+problems/challenge/8.fle/answer.vsm	solution	alu_int,mau	4	4	391853	109824	pass		ok	same	pass	pass b	1474/64/382185/6195/0/9581	180.28
+problems/challenge/8.fle/main.vsm	solution	alu_int,mau	4	4	391853	109824	pass		ok	same	pass	pass b	1474/64/382185/6195/0/9581	202.31
+problems/challenge/8.fle/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	27.99
+problems/challenge/9.transpose-addr/answer.vsm	solution	alu_int,fp,mau	10	10	359984	109824	pass		ok	same	pass	pass b	3084/160/341266/13609/0/25092	194.73
+problems/challenge/9.transpose-addr/main.vsm	solution	alu_int,fp,mau	10	10	359984	109824	pass		ok	same	pass	pass b	3084/160/341266/13609/0/25092	153.56
+problems/challenge/9.transpose-addr/testcase.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/260	28.09
+proofs_lean/evidence/empty-baselines/empty.vsm	standalone	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/220	23.85
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/00-alu-valid.vsm	standalone	alu_int	4	4	17098	109824	pass		ok	same	pass	pass b	880/32/12514/1739/0/2300	31.24
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/01-alu-nop.vsm	standalone	alu_int	7	7	17051	109824	pass		ok	same	pass	pass b	873/32/12504/1747/0/2300	30.21
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/02-alu-noforward.vsm	standalone	alu_int	5	5	18114	109824	pass		ok	same	pass	pass b	897/48/13398/1848/0/2300	34.27
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/03-alu-noforward-alu.vsm	standalone	alu_int	5	5	20576	109824	pass		ok	same	pass	pass b	929/48/15873/1803/0/2300	36.19
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/05-alu-disabled-discard.vsm	standalone	alu_int,mau	5	5	54057	109824	pass		ok	same	pass	pass b	913/48/48524/2649/0/2812	47.98
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/06-alu-disabled-mask-off.vsm	standalone	alu_int,mau	5	5	54057	109824	pass		ok	same	pass	pass b	913/48/48524/2649/0/2812	50.87
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/07-alu-disabled-narrow-off.vsm	standalone	alu_int,mau	5	5	54057	109824	pass		ok	same	pass	pass b	913/48/48524/2649/0/2812	53.33
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/11-alu-disabled-register-off.vsm	standalone	alu_int,mau	5	5	54135	109824	pass		ok	same	pass	pass b	897/48/48524/2743/0/2876	48.87
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/12-mau-valid.vsm	standalone	alu_int,mau	4	4	49928	109824	pass		ok	same	pass	pass b	858/32/45391/1714/0/2812	39.56
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/13-mau-nop.vsm	standalone	alu_int,mau	7	7	49881	109824	pass		ok	same	pass	pass b	855/32/45391/1708/0/2812	52.97
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/14-mau-noforward.vsm	standalone	alu_int,mau	5	5	50931	109824	pass		ok	same	pass	pass b	933/48/46260/1767/0/2812	37.64
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/15-mau-noforward-alu.vsm	standalone	alu_int,mau	5	5	53346	109824	pass		ok	same	pass	pass b	892/48/48745/1738/0/2812	45.5
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/17-mau-disabled-discard.vsm	standalone	alu_int,mau	5	5	59298	109824	pass		ok	same	pass	pass b	899/48/53849/2579/0/2812	58.6
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/18-mau-disabled-mask-off.vsm	standalone	alu_int,mau	5	5	59298	109824	pass		ok	same	pass	pass b	899/48/53849/2579/0/2812	49.02
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/19-mau-disabled-narrow-off.vsm	standalone	alu_int,mau	5	5	59298	109824	pass		ok	same	pass	pass b	899/48/53849/2579/0/2812	53.21
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/21-mread-valid.vsm	standalone	alu_int,matrix	7	0	1904	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	29.74
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/22-mread-nop.vsm	standalone	alu_int,matrix	10	0	1857	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	31.37
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/23-mread-noforward.vsm	standalone	alu_int,matrix	8	0	1885	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	29.4
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/24-mread-noforward-alu.vsm	standalone	alu_int,matrix	8	0	1885	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	32.26
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/25-mread-disabled-write.vsm	standalone	alu_int,matrix	8	0	1885	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	32.45
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/26-mread-disabled-discard.vsm	standalone	alu_int,matrix	8	0	1885	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	33.79
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/27-mread-disabled-mask-off.vsm	standalone	alu_int,matrix	8	0	1885	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	23.65
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/28-mread-disabled-narrow-off.vsm	standalone	alu_int,matrix	8	0	1885	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	25.64
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/29-mread-disabled-chain.vsm	standalone	alu_int,matrix	9	0	1869	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	18.1
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/30-lbf-valid.vsm	standalone	alu_int,l1bm	4	4	12732	109824	pass		ok	same	pass	pass b	96/32/10774/917/0/1276	28.45
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/31-lbf-nop.vsm	standalone	alu_int,l1bm	7	7	12732	109824	pass		ok	same	pass	pass b	96/32/10785/897/0/1276	27.21
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/32-lbf-noforward.vsm	standalone	alu_int,l1bm	5	5	13711	109824	pass		ok	same	pass	pass b	144/48/11664/938/0/1276	22.4
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/33-lbf-noforward-alu.vsm	standalone	alu_int,l1bm	5	5	16213	109824	pass		ok	same	pass	pass b	144/48/14141/963/0/1276	38.17
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/00-alu-valid.vsm	standalone	alu_int	4	4	17098	109824	pass		ok	same	pass	pass b	880/32/12514/1739/0/2300	46.02
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/01-alu-nop.vsm	standalone	alu_int	7	7	17051	109824	pass		ok	same	pass	pass b	873/32/12504/1747/0/2300	40.88
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/02-alu-noforward.vsm	standalone	alu_int	5	5	18114	109824	pass		ok	same	pass	pass b	897/48/13398/1848/0/2300	40.32
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/03-alu-noforward-alu.vsm	standalone	alu_int	5	5	20576	109824	pass		ok	same	pass	pass b	929/48/15873/1803/0/2300	46.36
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/05-alu-disabled-discard.vsm	standalone	alu_int,mau	5	5	54057	109824	pass		ok	same	pass	pass b	913/48/48524/2649/0/2812	49.7
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/06-alu-disabled-mask-off.vsm	standalone	alu_int,mau	5	5	54057	109824	pass		ok	same	pass	pass b	913/48/48524/2649/0/2812	43.45
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/07-alu-disabled-narrow-off.vsm	standalone	alu_int,mau	5	5	54057	109824	pass		ok	same	pass	pass b	913/48/48524/2649/0/2812	49.15
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/11-alu-disabled-register-off.vsm	standalone	alu_int,mau	6	6	65482	109824	pass		ok	same	pass	pass b	944/64/58977/3607/0/3973	48.88
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/12-alu-disabled-register-focus.vsm	standalone	alu_int,mau	9	9	96837	109824	pass		ok	same	pass	pass b	1544/112/86758/6574/0/5893	70.86
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/12-mau-valid.vsm	standalone	alu_int,mau	4	4	49928	109824	pass		ok	same	pass	pass b	858/32/45391/1714/0/2812	44.64
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/13-mau-nop.vsm	standalone	alu_int,mau	7	7	49881	109824	pass		ok	same	pass	pass b	855/32/45391/1708/0/2812	51.96
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/13-mau-valid.vsm	standalone	alu_int,mau	4	4	49928	109824	pass		ok	same	pass	pass b	858/32/45391/1714/0/2812	47.98
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/14-mau-noforward.vsm	standalone	alu_int,mau	5	5	50931	109824	pass		ok	same	pass	pass b	933/48/46260/1767/0/2812	52.45
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/14-mau-nop.vsm	standalone	alu_int,mau	7	7	49881	109824	pass		ok	same	pass	pass b	855/32/45391/1708/0/2812	46.99
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/15-mau-noforward-alu.vsm	standalone	alu_int,mau	5	5	53346	109824	pass		ok	same	pass	pass b	892/48/48745/1738/0/2812	58.09
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/15-mau-noforward.vsm	standalone	alu_int,mau	5	5	50931	109824	pass		ok	same	pass	pass b	933/48/46260/1767/0/2812	55.8
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/16-mau-noforward-alu.vsm	standalone	alu_int,mau	5	5	53346	109824	pass		ok	same	pass	pass b	892/48/48745/1738/0/2812	50.54
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/17-mau-disabled-discard.vsm	standalone	alu_int,mau	5	5	59298	109824	pass		ok	same	pass	pass b	899/48/53849/2579/0/2812	50.94
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/18-mau-disabled-discard.vsm	standalone	alu_int,mau	5	5	59298	109824	pass		ok	same	pass	pass b	899/48/53849/2579/0/2812	53.18
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/18-mau-disabled-mask-off.vsm	standalone	alu_int,mau	5	5	59298	109824	pass		ok	same	pass	pass b	899/48/53849/2579/0/2812	49.83
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/19-mau-disabled-mask-off.vsm	standalone	alu_int,mau	5	5	59298	109824	pass		ok	same	pass	pass b	899/48/53849/2579/0/2812	49.85
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/19-mau-disabled-narrow-off.vsm	standalone	alu_int,mau	5	5	59298	109824	pass		ok	same	pass	pass b	899/48/53849/2579/0/2812	45.87
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/20-mau-disabled-narrow-off.vsm	standalone	alu_int,mau	5	5	59298	109824	pass		ok	same	pass	pass b	899/48/53849/2579/0/2812	46.92
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/21-mread-valid.vsm	standalone	alu_int,matrix	7	0	1904	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	35.26
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/22-mread-nop.vsm	standalone	alu_int,matrix	10	0	1857	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	33.38
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/22-mread-valid.vsm	standalone	alu_int,matrix	7	0	1904	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	34.81
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/23-mread-noforward.vsm	standalone	alu_int,matrix	8	0	1885	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	27.4
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/23-mread-nop.vsm	standalone	alu_int,matrix	10	0	1857	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	27.98
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/24-mread-noforward-alu.vsm	standalone	alu_int,matrix	8	0	1885	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	27.24
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/24-mread-noforward.vsm	standalone	alu_int,matrix	8	0	1885	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	30.98
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/25-mread-disabled-write.vsm	standalone	alu_int,matrix	8	0	1885	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	29.05
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/25-mread-noforward-alu.vsm	standalone	alu_int,matrix	8	0	1885	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	24.87
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/26-mread-disabled-discard.vsm	standalone	alu_int,matrix	8	0	1885	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	26.31
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/26-mread-disabled-write.vsm	standalone	alu_int,matrix	8	0	1885	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	24.72
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/27-mread-disabled-discard.vsm	standalone	alu_int,matrix	8	0	1885	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	21.82
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/27-mread-disabled-mask-off.vsm	standalone	alu_int,matrix	8	0	1885	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	21.72
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/28-mread-disabled-mask-off.vsm	standalone	alu_int,matrix	8	0	1885	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	20.24
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/28-mread-disabled-narrow-off.vsm	standalone	alu_int,matrix	8	0	1885	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	17.34
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/29-mread-disabled-chain.vsm	standalone	alu_int,matrix	9	0	1869	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	18.09
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/29-mread-disabled-narrow-off.vsm	standalone	alu_int,matrix	8	0	1885	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	18.86
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/30-lbf-valid.vsm	standalone	alu_int,l1bm	4	4	12732	109824	pass		ok	same	pass	pass b	96/32/10774/917/0/1276	21.81
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/30-mread-disabled-chain.vsm	standalone	alu_int,matrix	9	0	1869	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	18.87
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/31-lbf-nop.vsm	standalone	alu_int,l1bm	7	7	12732	109824	pass		ok	same	pass	pass b	96/32/10785/897/0/1276	21.76
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/31-lbf-valid.vsm	standalone	alu_int,l1bm	4	4	12732	109824	pass		ok	same	pass	pass b	96/32/10774/917/0/1276	31.56
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/32-lbf-noforward.vsm	standalone	alu_int,l1bm	5	5	13711	109824	pass		ok	same	pass	pass b	144/48/11664/938/0/1276	26.7
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/32-lbf-nop.vsm	standalone	alu_int,l1bm	7	7	12732	109824	pass		ok	same	pass	pass b	96/32/10785/897/0/1276	31.88
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/33-lbf-noforward-alu.vsm	standalone	alu_int,l1bm	5	5	16213	109824	pass		ok	same	pass	pass b	144/48/14141/963/0/1276	30.47
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/33-lbf-noforward.vsm	standalone	alu_int,l1bm	5	5	13711	109824	pass		ok	same	pass	pass b	144/48/11664/938/0/1276	34.3
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/34-lbf-noforward-alu.vsm	standalone	alu_int,l1bm	5	5	16213	109824	pass		ok	same	pass	pass b	144/48/14141/963/0/1276	31.06
+proofs_lean/evidence/forwarding/programs/00-alu-valid.vsm	standalone	alu_int	4	4	17098	109824	pass		ok	same	pass	pass b	880/32/12514/1739/0/2300	35.18
+proofs_lean/evidence/forwarding/programs/01-alu-nop.vsm	standalone	alu_int	7	7	17051	109824	pass		ok	same	pass	pass b	873/32/12504/1747/0/2300	31.76
+proofs_lean/evidence/forwarding/programs/02-alu-noforward.vsm	standalone	alu_int	5	5	18114	109824	pass		ok	same	pass	pass b	897/48/13398/1848/0/2300	35.43
+proofs_lean/evidence/forwarding/programs/03-alu-noforward-alu.vsm	standalone	alu_int	5	5	20576	109824	pass		ok	same	pass	pass b	929/48/15873/1803/0/2300	34.53
+proofs_lean/evidence/forwarding/programs/05-alu-disabled-discard.vsm	standalone	alu_int,mau	5	5	54057	109824	pass		ok	same	pass	pass b	913/48/48524/2649/0/2812	51.68
+proofs_lean/evidence/forwarding/programs/06-alu-disabled-mask-off.vsm	standalone	alu_int,mau	5	5	54057	109824	pass		ok	same	pass	pass b	913/48/48524/2649/0/2812	49.63
+proofs_lean/evidence/forwarding/programs/07-alu-disabled-narrow-off.vsm	standalone	alu_int,mau	5	5	54057	109824	pass		ok	same	pass	pass b	913/48/48524/2649/0/2812	51.43
+proofs_lean/evidence/forwarding/programs/11-alu-disabled-register-off.vsm	standalone	alu_int,mau	6	6	65482	109824	pass		ok	same	pass	pass b	944/64/58977/3607/0/3973	57.98
+proofs_lean/evidence/forwarding/programs/12-alu-disabled-register-focus.vsm	standalone	alu_int,mau	9	9	96837	109824	pass		ok	same	pass	pass b	1544/112/86758/6574/0/5893	59.93
+proofs_lean/evidence/forwarding/programs/13-mau-valid.vsm	standalone	alu_int,mau	4	4	49928	109824	pass		ok	same	pass	pass b	858/32/45391/1714/0/2812	49.71
+proofs_lean/evidence/forwarding/programs/14-mau-nop.vsm	standalone	alu_int,mau	7	7	49881	109824	pass		ok	same	pass	pass b	855/32/45391/1708/0/2812	51.52
+proofs_lean/evidence/forwarding/programs/15-mau-noforward.vsm	standalone	alu_int,mau	5	5	50931	109824	pass		ok	same	pass	pass b	933/48/46260/1767/0/2812	42.92
+proofs_lean/evidence/forwarding/programs/16-mau-noforward-alu.vsm	standalone	alu_int,mau	5	5	53346	109824	pass		ok	same	pass	pass b	892/48/48745/1738/0/2812	44.35
+proofs_lean/evidence/forwarding/programs/18-mau-disabled-discard.vsm	standalone	alu_int,mau	5	5	59298	109824	pass		ok	same	pass	pass b	899/48/53849/2579/0/2812	43.33
+proofs_lean/evidence/forwarding/programs/19-mau-disabled-mask-off.vsm	standalone	alu_int,mau	5	5	59298	109824	pass		ok	same	pass	pass b	899/48/53849/2579/0/2812	47.65
+proofs_lean/evidence/forwarding/programs/20-mau-disabled-narrow-off.vsm	standalone	alu_int,mau	5	5	59298	109824	pass		ok	same	pass	pass b	899/48/53849/2579/0/2812	48.77
+proofs_lean/evidence/forwarding/programs/22-mread-valid.vsm	standalone	alu_int,matrix	7	0	1904	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	30.63
+proofs_lean/evidence/forwarding/programs/23-mread-nop.vsm	standalone	alu_int,matrix	10	0	1857	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	30.31
+proofs_lean/evidence/forwarding/programs/24-mread-noforward.vsm	standalone	alu_int,matrix	8	0	1885	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	31.7
+proofs_lean/evidence/forwarding/programs/25-mread-noforward-alu.vsm	standalone	alu_int,matrix	8	0	1885	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	29.83
+proofs_lean/evidence/forwarding/programs/26-mread-disabled-write.vsm	standalone	alu_int,matrix	8	0	1885	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	36.14
+proofs_lean/evidence/forwarding/programs/27-mread-disabled-discard.vsm	standalone	alu_int,matrix	8	0	1885	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	33.18
+proofs_lean/evidence/forwarding/programs/28-mread-disabled-mask-off.vsm	standalone	alu_int,matrix	8	0	1885	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	34.7
+proofs_lean/evidence/forwarding/programs/29-mread-disabled-narrow-off.vsm	standalone	alu_int,matrix	8	0	1885	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	32.21
+proofs_lean/evidence/forwarding/programs/30-mread-disabled-chain.vsm	standalone	alu_int,matrix	9	0	1869	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	28.2
+proofs_lean/evidence/forwarding/programs/31-mread-disabled-alu-imm.vsm	standalone	alu_int,matrix	8	0	1885	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	30.98
+proofs_lean/evidence/forwarding/programs/32-mread-disabled-mau.vsm	standalone	alu_int,mau,matrix	8	0	1885	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3/1/24/0/0/256	28.2
+proofs_lean/evidence/forwarding/programs/33-lbf-valid.vsm	standalone	alu_int,l1bm	4	4	12732	109824	pass		ok	same	pass	pass b	96/32/10774/917/0/1276	29.36
+proofs_lean/evidence/forwarding/programs/34-lbf-nop.vsm	standalone	alu_int,l1bm	7	7	12732	109824	pass		ok	same	pass	pass b	96/32/10785/897/0/1276	30.22
+proofs_lean/evidence/forwarding/programs/35-lbf-noforward.vsm	standalone	alu_int,l1bm	5	5	13711	109824	pass		ok	same	pass	pass b	144/48/11664/938/0/1276	26.28
+proofs_lean/evidence/forwarding/programs/36-lbf-noforward-alu.vsm	standalone	alu_int,l1bm	5	5	16213	109824	pass		ok	same	pass	pass b	144/48/14141/963/0/1276	28.04
+proofs_lean/evidence/hm34/solution.vsm	standalone	fp,matrix	6	1	56949	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	317/17/53768/875/0/1924	50.47
+proofs_lean/evidence/hm35/solution.vsm	standalone	fp,matrix	6	1	56949	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	317/17/53768/875/0/1924	51.58
+proofs_lean/evidence/lbf-encoded/00-disabled-write/driver.vsm	standalone	alu_int	1	1	11626	109824	pass		ok	same	pass	pass b	48/16/8672/852/0/732	26.38
+proofs_lean/evidence/lbf-encoded/00-disabled-write/template.vsm	standalone	alu_int,l1bm	4	4	12732	109824	pass		ok	same	pass	pass b	96/32/10774/917/0/1308	39.61
+proofs_lean/evidence/lbf-encoded/01-disabled-discard/driver.vsm	standalone	alu_int	1	1	11626	109824	pass		ok	same	pass	pass b	48/16/8672/852/0/732	27.42
+proofs_lean/evidence/lbf-encoded/01-disabled-discard/template.vsm	standalone	alu_int,l1bm	4	4	12482	109824	pass		ok	same	pass	pass b	96/32/10548/893/0/796	34.28
+proofs_lean/evidence/lbf-encoded/02-disabled-mask-off/driver.vsm	standalone	alu_int	1	1	11626	109824	pass		ok	same	pass	pass b	48/16/8672/852/0/732	42.42
+proofs_lean/evidence/lbf-encoded/02-disabled-mask-off/template.vsm	standalone	alu_int,l1bm	4	4	12482	109824	pass		ok	same	pass	pass b	96/32/10548/893/0/796	45.29
+proofs_lean/evidence/lbf-encoded/03-disabled-narrow-off/driver.vsm	standalone	alu_int	1	1	11626	109824	pass		ok	same	pass	pass b	48/16/8672/852/0/732	44.34
+proofs_lean/evidence/lbf-encoded/03-disabled-narrow-off/template.vsm	standalone	alu_int,l1bm	4	4	12482	109824	pass		ok	same	pass	pass b	96/32/10548/893/0/796	46.45
+proofs_lean/evidence/lbf-encoded/04-disabled-chain/driver.vsm	standalone	alu_int	1	1	11626	109824	pass		ok	same	pass	pass b	48/16/8672/852/0/732	41.91
+proofs_lean/evidence/lbf-encoded/04-disabled-chain/template.vsm	standalone	alu_int,l1bm	5	5	23391	109824	pass		ok	same	pass	pass b	936/48/19689/1801/0/2332	36.82
+proofs_lean/evidence/lbf-encoded/05-after-alu-imm/driver.vsm	standalone	alu_int	1	1	6360	109824	pass		ok	same	pass	pass b	48/16/3360/898/0/732	33.05
+proofs_lean/evidence/lbf-encoded/05-after-alu-imm/template.vsm	standalone	alu_int,l1bm	4	4	12732	109824	pass		ok	same	pass	pass b	96/32/10774/917/0/1308	45.06
+proofs_lean/evidence/lbf-encoded/06-after-mau/driver.vsm	standalone	mau	1	1	16714	109824	pass		ok	same	pass	pass b	48/16/13722/890/0/1244	38.65
+proofs_lean/evidence/lbf-encoded/06-after-mau/template.vsm	standalone	alu_int,l1bm	4	4	12732	109824	pass		ok	same	pass	pass b	96/32/10774/917/0/1308	39.89
+proofs_lean/evidence/lbf-encoded/07-after-two-ordinary/driver.vsm	standalone	alu_int	2	2	15915	109824	pass		ok	same	pass	pass b	96/32/12032/1727/0/1244	45.1
+proofs_lean/evidence/lbf-encoded/07-after-two-ordinary/template.vsm	standalone	alu_int,l1bm	4	4	12732	109824	pass		ok	same	pass	pass b	96/32/10774/917/0/1308	45.32
+proofs_lean/evidence/lbf-encoded/08-producer-new/driver.vsm	standalone	l1bm	1	1	2635	109824	pass		ok	same	pass	pass b	48/16/1620/48/0/220	47.5
+proofs_lean/evidence/lbf-encoded/08-producer-new/intended.vsm	standalone	alu_int,l1bm	5	5	14505	109824	pass		ok	same	pass	pass b	144/48/12413/980/0/1308	50.93
+proofs_lean/evidence/lbf-encoded/08-producer-new/template.vsm	standalone	alu_int,l1bm	4	4	12732	109824	pass		ok	same	pass	pass b	96/32/10774/917/0/1308	50.97
+proofs_lean/evidence/lbf-encoded/09-noforward-producer-new/driver.vsm	standalone	l1bm	1	1	1931	109824	pass		ok	same	pass	pass b	48/16/916/48/0/220	44.11
+proofs_lean/evidence/lbf-encoded/09-noforward-producer-new/intended.vsm	standalone	alu_int,l1bm	5	5	13760	109824	pass		ok	same	pass	pass b	144/48/11698/950/0/1308	44.9
+proofs_lean/evidence/lbf-encoded/09-noforward-producer-new/template.vsm	standalone	alu_int,l1bm	4	4	12732	109824	pass		ok	same	pass	pass b	96/32/10774/917/0/1308	49.91
+proofs_lean/evidence/lbf-encoded/10-nop/driver.vsm	standalone	-	3	3	2015	109824	pass		ok	same	pass	pass b	0/0/0/0/0/220	43.93
+proofs_lean/evidence/lbf-encoded/10-nop/intended.vsm	standalone	alu_int,l1bm	7	7	12732	109824	pass		ok	same	pass	pass b	96/32/10785/897/0/1308	46.74
+proofs_lean/evidence/lbf-encoded/10-nop/template.vsm	standalone	alu_int,l1bm	4	4	12732	109824	pass		ok	same	pass	pass b	96/32/10774/917/0/1308	46.94
+proofs_lean/evidence/pkg36/solution.vsm	standalone	fp,matrix	6	1	56949	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	317/17/53768/875/0/1924	61.59
+proofs_lean/evidence/ul29/solution.vsm	standalone	alu_int,l1bm,l2bm,mv	8	8	29664	109824	pass		ok	same	pass	pass b	2587/64/21794/3016/0/3964	58.23
+research/experiments/algo-redesign/t_coord.vsm	standalone	alu_int,l1bm,l2bm,mv	19	19	214885	109824	mismatch(DRAM)	3584 differ, 0 only official, 0 only rtl	ok	differ(DRAM)	pass	pass c	5203/192/178713/8011/0/11052	73.71
+research/experiments/algo-redesign/t_coord2.vsm	standalone	alu_int,l1bm,l2bm,mv	20	20	214871	109824	mismatch(DRAM)	3584 differ, 0 only official, 0 only rtl	ok	differ(DRAM)	pass	pass c	5203/192/178713/8011/0/11052	75.97
+research/experiments/constants/base.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	1	18552	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	42.87
+research/experiments/constants/cand_c1_Tmoved.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18612	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	893/17/16110/824/0/1276	39.81
+research/experiments/constants/cand_c3_maskL56.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18612	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	893/17/16110/824/0/1276	41.75
+research/experiments/constants/cand_c4_32atL2.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	39.57
+research/experiments/constants/cand_d18_s28_13.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	31.78
+research/experiments/constants/cand_d18_s29_8.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	32.62
+research/experiments/constants/cand_m1_masklit.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	1	18552	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	32.54
+research/experiments/constants/cand_m2_l16mask.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	1	18552	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	27.75
+research/experiments/constants/del_11.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	25.55
+research/experiments/constants/del_12.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	32.27
+research/experiments/constants/del_13.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	29.61
+research/experiments/constants/del_14.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	30.62
+research/experiments/constants/del_16.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	30.04
+research/experiments/constants/del_17.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	32.22
+research/experiments/constants/del_18.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	28.85
+research/experiments/constants/del_19.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	28.93
+research/experiments/constants/del_2.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	2672646	109824	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	68835/1312/2473250/107257/0/145324	949.84
+research/experiments/constants/del_20.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	30.43
+research/experiments/constants/del_25.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	29.23
+research/experiments/constants/del_26.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	28.91
+research/experiments/constants/del_28.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	27.27
+research/experiments/constants/del_29.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	28.64
+research/experiments/constants/del_3.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	26.52
+research/experiments/constants/del_30.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	26.47
+research/experiments/constants/del_31.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	24.65
+research/experiments/constants/del_37.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	26.05
+research/experiments/constants/del_38.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	24.53
+research/experiments/constants/del_39.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	23.07
+research/experiments/constants/del_42.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	26.34
+research/experiments/constants/del_44.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	24.25
+research/experiments/constants/del_45.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	23.89
+research/experiments/constants/del_46.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	26.87
+research/experiments/constants/del_47.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	26.25
+research/experiments/constants/del_48.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	24.13
+research/experiments/constants/del_53.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	25.9
+research/experiments/constants/del_55.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	24.92
+research/experiments/constants/del_58.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	25.37
+research/experiments/constants/del_59.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	24.99
+research/experiments/constants/del_61.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	26.3
+research/experiments/constants/del_62.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	25.55
+research/experiments/constants/del_64.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	25.32
+research/experiments/constants/del_65.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	22.41
+research/experiments/constants/del_66.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	23.0
+research/experiments/constants/del_68.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	26.22
+research/experiments/constants/del_69.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	25.69
+research/experiments/constants/del_70.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	26.15
+research/experiments/constants/del_72.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	24.23
+research/experiments/constants/del_73.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	26.28
+research/experiments/constants/del_75.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	22.83
+research/experiments/constants/del_76.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	27.13
+research/experiments/constants/del_81.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	25.83
+research/experiments/constants/del_82.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	27.73
+research/experiments/constants/del_83.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	24.24
+research/experiments/constants/del_84.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	25.86
+research/experiments/constants/del_86.vsm	standalone	alu_int,fp,mau,matrix,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	24.8
+research/experiments/constants/del_89.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	26.67
+research/experiments/constants/del_9.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	22.26
+research/experiments/constants/del_90.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	26.21
+research/experiments/constants/del_92.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	23.19
+research/experiments/constants/del_93.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	24.77
+research/experiments/constants/host18_86.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	23.52
+research/experiments/constants/host18_89.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	27.59
+research/experiments/constants/host18_90.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	27.05
+research/experiments/digit-closedform/cand_r18.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	88	1	18622	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	23.35
+research/experiments/digit-closedform/cand_table_keep51.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	91	1	18580	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	25.49
+research/experiments/digit-closedform/cand_zero.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	88	1	18622	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	25.51
+research/experiments/fable52/v13_54.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	54	54	2578918	109824	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	29658/784/2454008/63690/0/90060	926.69
+research/experiments/fable52/v13_55.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	55	55	2579721	109824	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	29909/800/2454860/63411/0/90460	905.93
+research/experiments/fable52/v15_47.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	47	47	2777388	109824	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	37045/672/2642939/63907/0/93756	998.93
+research/experiments/fable52/v15_47_commented.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	47	47	2777388	109824	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	37045/672/2642939/63907/0/93756	985.8
+research/experiments/fable52/v15_47_fmt.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	47	47	2777388	109824	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	37045/672/2642939/63907/0/93756	1003.43
+research/experiments/fable52/v15_48.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	48	48	2847115	109824	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	37136/688/2710493/65536/0/97724	1015.29
+research/experiments/fable52/v15_49.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	49	49	2737078	109824	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	38035/704/2599996/64581/0/95100	986.96
+research/experiments/fable52/v15_50.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	50	50	2655735	109824	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	33108/720/2523419/64125/0/90364	927.41
+research/experiments/fable52/v15_51.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	51	51	2653213	109824	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	30395/736/2527147/64142/0/91596	949.66
+research/experiments/fable52/v1_181.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	181	23	321006	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 23	ok	-	-	E_UNSUPPORTED pe_mauc_mw	9389/353/290848/20320/0/23004	132.5
+research/experiments/fable52/v2_101.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	101	22	314794	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 22	ok	-	-	E_UNSUPPORTED pe_mauc_mw	7442/353/287132/19141/0/22620	133.71
+research/experiments/fable52/v2_118.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	118	22	314556	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 22	ok	-	-	E_UNSUPPORTED pe_mauc_mw	7442/353/287132/19141/0/22620	125.12
+research/experiments/fable52/v2_79.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	79	11	64905	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 11	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3124/177/51191/9423/0/10084	43.4
+research/experiments/fable52/v2_79_commented.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	79	11	64905	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 11	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3124/177/51191/9423/0/10084	44.35
+research/experiments/fable52/v2_82.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	82	17	93025	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 17	ok	-	-	E_UNSUPPORTED pe_mauc_mw	4704/273/72410/14666/0/15588	60.18
+research/experiments/fable52/v2_84.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	84	16	88567	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 16	ok	-	-	E_UNSUPPORTED pe_mauc_mw	4652/257/68997/13721/0/14820	57.02
+research/experiments/fable52/v2_87.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	87	21	111218	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 21	ok	-	-	E_UNSUPPORTED pe_mauc_mw	5680/337/86182/18101/0/19044	66.93
+research/experiments/fable52/v2_92.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	23.57
+research/experiments/fable52/v3_75.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	75	75	2850204	109824	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	32729/1120/2713191/72645/0/104860	1016.31
+research/experiments/fable52/v4_60.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	60	60	2645485	109824	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	31143/880/2514401/68408/0/99868	961.61
+research/experiments/fable52/v4_62.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	62	62	2697217	109824	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	31674/912/2565755/68235/0/100092	968.66
+research/experiments/fable52/v4_65.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	65	65	2840604	109824	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	31651/960/2704891/72460/0/104476	1009.84
+research/experiments/fable52/v4_66.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	66	66	2843031	109824	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	32970/976/2705823/72623/0/104988	1019.71
+research/experiments/fable52/v5_59.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	59	59	2671600	109824	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	31099/864/2540823/68028/0/99068	951.56
+research/experiments/fable52/v8_58.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	58	58	2493471	109824	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	29270/848/2367966/64782/0/94492	904.1
+research/experiments/fable52/v9_55.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	55	55	2558425	109824	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	29520/800/2433191/64300/0/95404	877.54
+research/experiments/fable52/v9_57.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	57	57	2557285	109824	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	29086/832/2432433/64360/0/94764	893.88
+research/experiments/fb52/prim_8lanes.vsm	standalone	alu_int,matrix	24	1	19518	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	25.82
+research/experiments/fb52/val_digit.vsm	standalone	alu_int,fp,mau,matrix	107	1	18356	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	26.66
+research/experiments/fb52/val_inv.vsm	standalone	alu_int,fp,mau,matrix	67	1	18916	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	27.53
+research/experiments/fb52/val_x.vsm	standalone	alu_int,mau,matrix	27	1	19476	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	30.77
+research/experiments/isa-analyst/progs/b_base.vsm	standalone	mv	1	1	2036	109824	pass		ok	same	pass	pass b	0/0/0/0/0/220	22.34
+research/experiments/isa-analyst/progs/b_mvd.vsm	standalone	mv	2	0	2284	0	E_RANGE	word 0 at word 0	range 0	-	-	E_RANGE as rust	0/0/0/0/0/220	23.15
+research/experiments/isa-analyst/progs/b_mvp_l2bm_par.vsm	standalone	mv	1	0	2298	0	E_RANGE	word 0 at word 0	range 0	-	-	E_RANGE as rust	0/0/0/0/0/220	25.51
+research/experiments/isa-analyst/progs/b_mvp_l2bm_single.vsm	standalone	mv	1	0	2298	0	E_RANGE	word 0 at word 0	range 0	-	-	E_RANGE as rust	0/0/0/0/0/220	23.44
+research/experiments/isa-analyst/progs/b_mvp_pdm.vsm	standalone	mv	2	0	2284	0	E_RANGE	word 0 at word 0	range 0	-	-	E_RANGE as rust	0/0/0/0/0/220	32.02
+research/experiments/isa-analyst/progs/b_mvr.vsm	standalone	mv	1	0	2106	0	E_RANGE	word 0 at word 0	range 0	-	-	E_RANGE as rust	0/0/0/0/0/220	28.61
+research/experiments/isa-analyst/progs/b_mvr2.vsm	standalone	mv	1	0	2298	0	E_RANGE	word 0 at word 0	range 0	-	-	E_RANGE as rust	0/0/0/0/0/220	25.06
+research/experiments/isa-analyst/progs/b_mvr4.vsm	standalone	mv	1	0	2170	0	E_RANGE	word 0 at word 0	range 0	-	-	E_RANGE as rust	0/0/0/0/0/220	23.53
+research/experiments/isa-analyst/progs/e2_l1bmd_extent.vsm	standalone	alu_int,l1bm	5	5	18873	109824	pass		ok	same	pass	pass b	96/32/15322/914/0/1260	25.31
+research/experiments/isa-analyst/progs/e2_multiwrite.vsm	standalone	alu_int,l1bm,l2bm	5	5	28094	109824	pass		ok	same	pass	pass b	359/32/23433/1758/0/2160	33.59
+research/experiments/isa-analyst/progs/e2_three_mem.vsm	standalone	alu_int,l1bm,l2bm	9	9	30901	109824	mismatch(L2BM)	217 differ, 0 only official, 0 only rtl	ok	differ(L2BM)	pass	pass c	398/48/25699/1773/0/2430	40.0
+research/experiments/isa-analyst/progs/t_base.vsm	standalone	mv	1	1	2036	109824	pass		ok	same	pass	pass b	0/0/0/0/0/220	24.1
+research/experiments/isa-analyst/progs/t_l2bm_dram.vsm	standalone	mv	1	1	2207	109824	pass		ok	same	pass	pass b	0/0/0/0/0/220	30.37
+research/experiments/isa-analyst/progs/t_mvp.vsm	standalone	mv	1	1	2240	109824	pass		ok	same	pass	pass b	0/0/0/0/0/220	30.47
+research/experiments/isa-analyst/progs/t_nop.vsm	standalone	alu_int	6	6	13387	109824	pass		ok	same	pass	pass b	299/16/10178/911/0/1372	34.3
+research/experiments/isa-analyst/progs/t_pdm_base.vsm	standalone	mv	1	1	2036	109824	pass		ok	same	pass	pass b	0/0/0/0/0/220	28.55
+research/experiments/lowerbound/cand_aluf.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	40.2
+research/experiments/lowerbound/cand_one_l2bmd.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	41.21
+research/experiments/lowerbound/nine_word.vsm	standalone	alu_int,l1bm,l2bm,mv	9	9	31878	109824	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	996/64/6919/1002/0/1500	40.86
+research/experiments/packer/baseline-93.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	1	18552	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	39.68
+research/experiments/packer/cand/c_direct_l2bm_dram.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm	91	1	18580	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	29.58
+research/experiments/packer/cand/c_direct_l2bm_dram_par.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm	91	1	18580	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	34.67
+research/experiments/packer/cand/c_l2bm512_to_d0.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm	91	1	18580	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	29.43
+research/experiments/packer/cand/c_mvd_only_then_dist.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	32.19
+research/experiments/packer/cand/c_skip_gather1.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	30.21
+research/experiments/packer/cand/c_skip_gather2.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	35.86
+research/experiments/packer/cand/c_skip_l1bmd.vsm	standalone	alu_int,fp,mau,matrix,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	34.82
+research/experiments/packer/probes/p02_pack_sim.vsm	standalone	alu_int	12	12	151198	109828	pass		ok	same	pass	pass b	5129/176/134440/9526/0/11873	75.12
+research/experiments/packer/probes/p03_dump_stages.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	1	18552	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	943/49/17942/920/0/1245	32.07
+research/experiments/packer/probes/p06_canvas.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	1	18552	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	9300/177/142420/6964/0/12676	87.34
+research/experiments/packer/probes/p07_tag_2block.vsm	standalone	alu_int,l1bm,l2bm,mv	21	21	140936	109824	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	2069/176/108892/7115/0/8428	72.42
+research/experiments/packer/probes/p10_l1bm_dup.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	1	18552	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	943/49/17942/920/0/1244	27.25
+research/experiments/packer/probes/p12_2block_pack.vsm	standalone	alu_int,l1bm,l2bm,mv	52	52	468929	109824	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	17829/528/401748/26463/0/36844	194.88
+research/experiments/packer/probes/p12_final_2block.vsm	standalone	alu_int,l1bm,l2bm,mv	51	51	468943	109824	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	17829/528/401751/26463/0/36844	185.27
+research/experiments/packer/probes/p13_flat_canvas_writes.vsm	standalone	alu_int	7	7	35380	109824	pass		ok	same	pass	pass b	1151/80/27767/4406/0/4964	35.57
+research/experiments/parent/dead_chain_84.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	84	1	18678	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	22.82
+research/experiments/resched/10.sumrow/base.vsm	solution	alu_int,fp,matrix,l1bm	16	3	36460	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 3	ok	-	-	E_UNSUPPORTED pe_mauc_mw	1670/49/29141/3834/0/3388	34.97
+research/experiments/resched/10.sumrow/best.vsm	solution	alu_int,fp,matrix,l1bm	15	3	36470	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 3	ok	-	-	E_UNSUPPORTED pe_mauc_mw	1670/49/29141/3834/0/3388	36.57
+research/experiments/resched/10.sumrow/probe_fmmul.vsm	solution	alu_int,fp,matrix	6	1	6322	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	66/17/3445/898/0/796	23.14
+research/experiments/resched/10.sumrow/probe_fpassa_t.vsm	solution	alu_int,fp	6	6	33796	109824	pass		ok	same	pass	pass b	1799/32/27128/2929/0/3460	35.07
+research/experiments/resched/10.sumrow/probe_peid_t.vsm	solution	alu_int	6	6	29428	109824	pass		ok	same	pass	pass b	1814/32/22774/2900/0/3460	32.88
+research/experiments/resched/10.sumrow/r15.vsm	solution	alu_int,fp,matrix,l1bm	15	3	36470	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 3	ok	-	-	E_UNSUPPORTED pe_mauc_mw	1670/49/29141/3834/0/3388	40.66
+research/experiments/resched/11.maxrow/d1.vsm	solution	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/260	23.97
+research/experiments/resched/11.maxrow/t1.vsm	solution	alu_int,fp	6	6	85231	109824	pass		ok	same	pass	pass b	3352/80/74318/5570/0/7940	62.62
+research/experiments/resched/11.square-sum/base.vsm	solution	alu_int,mau,l1bm	11	11	337875	109824	pass		ok	same	pass	pass b	9476/160/291828/8123/0/13760	138.34
+research/experiments/resched/12.divrow-vec/best.vsm	solution	alu_int,fp,mau,l1bm	28	28	705856	109824	pass		ok	same	pass	pass b	13745/416/672637/15756/0/37340	262.16
+research/experiments/resched/12.divrow-vec/p1.vsm	solution	alu_int,fp,mau,l1bm	28	28	705856	109824	pass		ok	same	pass	pass b	13745/416/672637/15756/0/37340	275.89
+research/experiments/resched/13.exp-low-prec/answer.vsm	solution	alu_int,fp,mau,l1bm	10	10	929246	109824	pass		ok	same	pass	pass b	12855/160/827475/13895/0/20764	329.13
+research/experiments/resched/13.exp-low-prec/c8.vsm	solution	alu_int,fp,mau,l1bm	8	8	771050	109824	pass		ok	same	pass	pass b	9669/128/656681/10555/0/17116	289.94
+research/experiments/resched/13.exp-low-prec/exp8.vsm	solution	alu_int,fp,mau,l1bm	8	8	770166	109824	pass		ok	same	pass	pass b	10441/128/654315/11265/0/17628	273.36
+research/experiments/resched/13.exp-low-prec/exp9.vsm	solution	alu_int,fp,mau	9	9	696599	109824	pass		ok	same	pass	pass b	11089/144/671409/12084/0/18588	259.76
+research/experiments/resched/14.exp/a14.vsm	solution	alu_int,mau,l1bm	14	14	814185	109824	pass		ok	same	pass	pass b	17121/224/775840/19102/0/28844	289.73
+research/experiments/resched/14.exp/exp14.vsm	solution	alu_int,mau,l1bm	14	14	814185	109824	pass		ok	same	pass	pass b	17162/224/775810/19091/0/28844	315.56
+research/experiments/resched/15.contains/c5_nohbfn.vsm	solution	alu_int,mau,matrix,l1bm	20	5	152497	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 5	ok	-	-	E_UNSUPPORTED pe_mauc_mw	3730/65/138460/8499/0/10452	69.39
+research/experiments/resched/16.count-up/base.vsm	solution	alu_int,mau,l1bm,l2bm,mv	21	1	8372	0	E_RANGE	word 1 at word 1	range 1	-	-	E_RANGE as rust	868/16/3705/2022/0/2012	31.93
+research/experiments/resched/16.count-up/dbg.vsm	solution	alu_int,mau,l1bm,l2bm,mv	21	1	8372	0	E_RANGE	word 1 at word 1	range 1	-	-	E_RANGE as rust	868/16/3705/2022/0/2017	27.97
+research/experiments/resched/16.count-up/proto_mv.vsm	solution	mv	7	1	3525	0	E_RANGE	word 1 at word 1	range 1	-	-	E_RANGE as rust	0/0/0/0/0/220	20.13
+research/experiments/resched/16.count-up/v1.vsm	solution	alu_int,l1bm,l2bm,mv	35	29	277230	0	E_RANGE	word 29 at word 29	range 29	-	-	E_RANGE as rust	8015/368/249331/15773/0/18652	141.52
+research/experiments/resched/16.onehot/c23.vsm	solution	alu_int,mau,l1bm	23	23	349064	109824	pass		ok	same	pass	pass b	13410/368/320062/11907/0/32268	163.24
+research/experiments/resched/17.transpose-mab/base.vsm	solution	alu_int,mau,l1bm	15	7	71084	0	E_RANGE	word 7 at word 7	range 7	-	-	E_RANGE as rust	5929/96/57339/3360/0/7956	46.45
+research/experiments/resched/25.hsv2rgb/dbg.vsm	solution	alu_int,fp,mau,l1bm	12	12	830835	109824	pass		ok	same	pass	pass b	17098/192/789940/20526/0/31148	331.81
+research/experiments/resched/25.hsv2rgb/t1.vsm	solution	alu_int,mau	4	4	61335	109824	pass		ok	same	pass	pass b	1034/32/56613/1723/0/2716	37.24
+research/experiments/resched/27.dram-ul-16-1024/base.vsm	solution	alu_int,l1bm,l2bm,mv	13	13	36856	109824	mismatch(DRAM,L2BM)	2816 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	2733/112/24162/3160/0/3724	33.32
+research/experiments/resched/27.dram-ul-16-1024/c3.vsm	solution	alu_int,l1bm,l2bm,mv	12	12	35234	109824	mismatch(DRAM,L2BM)	1792 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	2733/112/24162/3160/0/3724	42.02
+research/experiments/resched/27.dram-ul-16-1024/t1.vsm	solution	alu_int,l1bm,l2bm,mv	12	9	31497	0	E_RANGE	word 9 at word 9	range 9	-	-	E_RANGE as rust	2685/96/23246/3112/0/3724	42.46
+research/experiments/resched/27.dram-ul-16-1024/v_bar.vsm	solution	alu_int,l1bm,l2bm,mv	13	13	34189	109824	mismatch(DRAM,L2BM)	2816 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	2186/96/22725/2544/0/3212	44.57
+research/experiments/resched/27.dram-ul-16-1024/v_noimm.vsm	solution	alu_int,l1bm,l2bm,mv	13	13	50937	109824	mismatch(DRAM,L2BM)	2816 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	2709/112/38310/3127/0/3980	46.3
+research/experiments/resched/27.dram-ul-16-1024/v_t1.vsm	solution	alu_int,l1bm,l2bm,mv	12	12	30615	109824	mismatch(DRAM,L2BM)	2816 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	2013/96/19552/2247/0/2700	46.32
+research/experiments/resched/27.dram-ul-16-1024/v_t2.vsm	solution	alu_int,l1bm,l2bm,mv	12	12	33776	109824	mismatch(DRAM,L2BM)	2816 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	2010/96/22726/2266/0/2956	47.81
+research/experiments/resched/39.matmul-trb-pkg-lmdram-256-1024-16/best.vsm	solution	fp,matrix,l1bm,l2bm,mv	29	1	31098	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	314/17/28341/845/0/1428	53.49
+research/experiments/resched/39.matmul-trb-pkg-lmdram-256-1024-16/h1.vsm	solution	fp,matrix,l1bm,l2bm,mv	23	1	67317	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	320/17/64497/824/0/1428	54.65
+research/experiments/resched/39.matmul-trb-pkg-lmdram-256-1024-16/t2.vsm	solution	fp	1	1	68081	109824	pass		ok	same	pass	pass b	303/16/64929/874/0/1916	54.65
+research/experiments/resched/39.matmul-trb-pkg-lmdram-256-1024-16/v3.vsm	solution	fp,matrix,l1bm,l2bm,mv	29	1	31098	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	314/17/28341/845/0/1428	43.04
+research/experiments/resched/48.matmul/base.vsm	standalone	alu_int,fp,matrix,l1bm,l2bm,mv	61	0	1244	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	range 20	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/232	23.81
+research/experiments/resched/48.matmul/best.vsm	standalone	alu_int,fp,matrix,l1bm,l2bm,mv	58	0	1340	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	range 18	-	-	E_UNSUPPORTED pe_mauc_mw	65/1/34/0/0/268	21.38
+research/experiments/resched/48.matmul/c5.vsm	standalone	alu_int,fp,matrix,l1bm,l2bm,mv	59	0	1272	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	range 19	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/232	22.63
+research/experiments/resched/48.matmul/c6.vsm	standalone	alu_int,fp,matrix,l1bm,l2bm,mv	58	0	1340	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	range 18	-	-	E_UNSUPPORTED pe_mauc_mw	65/1/34/0/0/268	17.45
+research/experiments/resched/48.matmul/p1.vsm	standalone	alu_int,fp,matrix,l1bm,l2bm,mv	93	15	96820	0	E_RANGE	word 15 at word 15	range 15	-	-	E_RANGE as rust	336/112/89560/6011/0/7132	56.13
+research/experiments/resched/48.matmul/sh1.vsm	standalone	alu_int,fp,matrix,l1bm,l2bm,mv	60	0	1312	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	range 19	-	-	E_UNSUPPORTED pe_mauc_mw	65/1/34/0/0/268	19.44
+research/experiments/resched/48.matmul/t2.vsm	standalone	alu_int,fp,matrix,l1bm,l2bm,mv	59	0	1272	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	range 20	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/232	22.18
+research/experiments/resched/5.abs/base.vsm	solution	alu_int,mau,l1bm	13	13	580610	109824	pass		ok	same	pass	pass b	4913/208/547457/20508/0/30882	221.87
+research/experiments/resched/5.abs/probe1.vsm	solution	alu_int,mau	10	10	134378	109824	pass		ok	same	pass	pass b	2109/112/124224/6071/0/13724	73.44
+research/experiments/resched/5.abs/probe2.vsm	solution	alu_int,mau	9	9	155283	109824	pass		ok	same	pass	pass b	2435/112/144667/6198/0/11250	84.08
+research/experiments/resched/6.fadd-mul/dbg.vsm	solution	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/292	23.41
+research/experiments/resched/6.fadd-mul/ktest.vsm	solution	alu_int,mau	7	7	176766	109824	pass		ok	same	pass	pass b	4337/64/165004/5464/0/8348	91.22
+research/experiments/resched/6.subrow-vec/best.vsm	solution	alu_int,fp,mau,l1bm	22	22	629358	109824	pass		ok	same	pass	pass b	11325/352/600169/14868/0/35932	251.77
+research/experiments/resched/6.subrow-vec/cand22.vsm	solution	alu_int,fp,mau,l1bm	22	22	629358	109824	pass		ok	same	pass	pass b	11325/352/600169/14868/0/35932	251.49
+research/experiments/resched/6.subrow-vec/cand23.vsm	solution	alu_int,fp,mau,l1bm	23	23	467634	109824	pass		ok	same	pass	pass b	11149/368/440989/12427/0/32988	197.92
+research/experiments/resched/8.sumcol/base.vsm	solution	alu_int,l1bm,l2bm,mv	8	8	87906	109824	mismatch(DRAM,L2BM)	24 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	2542/64/21344/2976/0/3996	55.76
+research/experiments/resched/8.sumcol/best.vsm	solution	alu_int,l1bm,l2bm,mv	6	6	81705	109824	mismatch(DRAM,L2BM)	16 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	1863/48/16657/2128/0/2972	54.72
+research/experiments/resched/8.sumcol/c6a.vsm	solution	alu_int,l1bm,l2bm,mv	6	6	81705	109824	mismatch(DRAM,L2BM)	16 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	1863/48/16657/2128/0/2972	53.6
+research/experiments/resched/8.sumcol/c7a.vsm	solution	alu_int,l1bm,l2bm,mv	7	7	81693	109824	mismatch(DRAM,L2BM)	24 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	1863/48/16657/2128/0/2972	52.83
+research/experiments/resched/challenge-mid/14.mat-sq/base.vsm	solution	fp,matrix	10	0	1962	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/113/0/0/324	27.43
+research/experiments/resched/challenge-mid/18.inversion-small/base.vsm	solution	alu_int,mau,matrix,l1bm	9	2	19776	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 2	ok	-	-	E_UNSUPPORTED pe_mauc_mw	441/33/15493/1960/0/1857	35.84
+research/experiments/resched/challenge-mid/21.hello-world/base.vsm	solution	alu_int,mau,l1bm,l2bm,mv	9	9	192594	109824	mismatch(DRAM,L2BM)	8 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	3560/96/105468/6536/0/7148	95.06
+research/experiments/resched/challenge-mid/23.fizzbuzz-pe/base.vsm	solution	alu_int,mau,l1bm	9	9	377715	109824	pass		ok	same	pass	pass b	9755/144/351238/14118/0/17832	159.0
+research/experiments/resched/challenge-mid/23.fizzbuzz-pe/c8a.vsm	solution	alu_int,mau,l1bm	8	8	425746	109824	pass		ok	same	pass	pass b	8667/128/402032/12440/0/15855	178.23
+research/experiments/resched/challenge-mid/23.fizzbuzz-pe/full.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	34.29
+research/experiments/resched/challenge-mid/9.transpose-addr/base.vsm	solution	alu_int,fp,mau	10	10	359984	109824	pass		ok	same	pass	pass b	3084/160/341266/13609/0/25092	149.31
+research/experiments/resched/challenge-mid/9.transpose-addr/dirty10.vsm	solution	alu_int,fp,mau	10	10	359984	109824	pass		ok	same	pass	pass b	3084/160/341266/13609/0/25092	152.34
+research/experiments/resched/dar-sweep/17.dram-dl-256-16/d0.vsm	solution	l1bm,l2bm,mv	5	5	6302	109824	pass		ok	same	pass	pass b	358/32/3210/96/0/892	30.73
+research/experiments/resched/dar-sweep/18.dram-ul-256-16/a2.vsm	solution	l1bm,l2bm,mv	5	5	7400	109824	mismatch(DRAM,L2BM)	480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	351/32/3553/96/0/924	30.72
+research/experiments/resched/dram-sweep/17.dram-dl-256-16/base.vsm	solution	l1bm,l2bm,mv	5	5	6302	109824	pass		ok	same	pass	pass b	355/32/3224/96/0/892	30.24
+research/experiments/resched/dram-sweep/18.dram-ul-256-16/base.vsm	solution	l1bm,l2bm,mv	6	6	7121	109824	mismatch(DRAM,L2BM)	704 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	351/32/3553/96/0/924	30.63
+research/experiments/resched/dram-sweep/19.dram-dl-256-16p/base.vsm	solution	l1bm,l2bm,mv	19	19	49719	109824	pass		ok	same	pass	pass b	4980/288/38777/864/0/10492	52.15
+research/experiments/resched/dram-sweep/20.dram-ul-256-16p/base.vsm	solution	alu_int,l1bm,l2bm,mv	10	10	35595	109824	mismatch(DRAM,L2BM)	896 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	3634/96/25385/3112/0/5180	46.73
+research/experiments/resched/dram-sweep/21.dram-dl-256-16-l2b/base.vsm	solution	l1bm,l2bm,mv	12	12	26728	109824	pass		ok	same	pass	pass b	2536/160/20233/480/0/5372	41.94
+research/experiments/resched/dram-sweep/22.dram-dl-1024-16/base.vsm	solution	l1bm,l2bm,mv	8	8	18086	109824	pass		ok	same	pass	pass b	1309/96/11049/288/0/2812	34.11
+research/experiments/resched/dram-sweep/23.dram-dl-256-1024/base.vsm	solution	l1bm,l2bm,mv	68	0	1206	0	E_RANGE	word 0 at word 0	range 0	-	-	E_RANGE as rust	0/0/0/0/0/252	48.06
+research/experiments/resched/dram-sweep/24.dram-dl-16/base.vsm	solution	l1bm,l2bm,mv	4	4	5471	109824	pass		ok	same	pass	pass b	352/32/2902/96/0/484	29.58
+research/experiments/resched/dram-sweep/24.dram-dl-16/best.vsm	solution	l1bm,l2bm,mv	3	3	5808	109824	pass		ok	same	pass	pass b	354/32/3240/96/0/868	35.47
+research/experiments/resched/dram-sweep/24.dram-dl-16/c3.vsm	solution	l1bm,l2bm,mv	3	3	5808	109824	pass		ok	same	pass	pass b	354/32/3240/96/0/868	37.67
+research/experiments/resched/dram-sweep/24.dram-dl-16/c3m.vsm	solution	l1bm,l2bm,mv	3	3	5469	109824	pass		ok	same	pass	pass b	350/32/2905/96/0/484	39.51
+research/experiments/resched/dram-sweep/25.dram-ul-16/base.vsm	solution	l1bm,l2bm,mv	4	4	6263	109824	mismatch(DRAM,L2BM)	112 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	351/32/3553/96/0/900	33.21
+research/experiments/resched/dram-sweep/26.dram-dl-16-1024/base.vsm	solution	l1bm,l2bm,mv	39	4	18104	0	E_RANGE	word 4 at word 4	range 4	-	-	E_RANGE as rust	0/0/0/0/0/252	44.64
+research/experiments/resched/dram-sweep/27.dram-ul-16-1024/base.vsm	solution	alu_int,l1bm,l2bm,mv	13	13	36856	109824	mismatch(DRAM,L2BM)	2816 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	2733/112/24162/3160/0/3724	46.0
+research/experiments/resched/dram-sweep/28.dram-dl-16-16/base.vsm	solution	l1bm,l2bm,mv	7	7	15156	109824	mismatch(L1BM,L2BM,LM0)	1728 differ, 0 only official, 0 only rtl	ok	differ(L1BM,L2BM,LM0)	pass	pass c	1319/96/11096/288/0/2812	37.56
+research/experiments/resched/dram-sweep/29.dram-ul-16-16/base.vsm	solution	alu_int,l1bm,l2bm,mv	8	8	29581	109824	pass		ok	same	pass	pass b	2587/64/21794/3016/0/3996	45.28
+research/experiments/resched/dram-sweep/30.dram-dl-256/base.vsm	solution	alu_int,fp,mau,l1bm,l2bm,mv	10	10	172868	109824	pass		ok	same	pass	pass b	3858/144/158104/8622/0/15412	79.79
+research/experiments/resched/dram-sweep/31.dram-ul-256/base.vsm	solution	alu_int,l1bm,l2bm,mv	7	7	26715	109824	pass		ok	same	pass	pass b	2023/48/19972/2095/0/3084	40.91
+research/experiments/resched/matmul-sweep/37/best.vsm	standalone	fp,matrix	13	1	56181	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	329/17/53099/862/0/1396	48.12
+research/experiments/resched/matmul-sweep/37/c1.vsm	standalone	alu_int,fp,matrix,l1bm	14	0	1947	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	65/1/25/0/0/264	29.76
+research/experiments/resched/matmul-sweep/37/c2.vsm	standalone	alu_int,fp,matrix,l1bm	14	0	1947	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	unsupported	-	-	E_UNSUPPORTED pe_mauc_mw	65/1/25/0/0/264	35.25
+research/experiments/resched/matmul-sweep/37/c3.vsm	standalone	alu_int,fp,matrix,l1bm	14	0	1947	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	65/1/25/0/0/264	39.35
+research/experiments/resched/matmul-sweep/37/h13.vsm	standalone	fp,matrix	13	1	56181	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	329/17/53099/862/0/1396	45.29
+research/experiments/resched/matmul-sweep/38/best.vsm	standalone	fp,matrix,l1bm	15	1	56153	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	329/17/53099/862/0/1396	47.37
+research/experiments/resched/matmul-sweep/38/h15.vsm	standalone	fp,matrix,l1bm	15	1	56153	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	329/17/53099/862/0/1396	40.72
+research/experiments/resched/matmul-sweep/42/best.vsm	standalone	fp,matrix	9	0	1976	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/30/0/0/236	32.11
+research/experiments/resched/matmul-sweep/42/h9.vsm	standalone	fp,matrix	9	0	1976	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/30/0/0/236	31.24
+research/experiments/resched/matmul-sweep/44/best.vsm	standalone	fp,matrix	10	0	1962	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/30/0/0/236	25.96
+research/experiments/resched/matmul-sweep/44/h10.vsm	standalone	fp,matrix	10	0	1962	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/30/0/0/236	24.68
+research/experiments/resched/matmul-sweep/44/h11.vsm	standalone	fp,matrix	11	0	1948	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/30/0/0/236	24.98
+research/experiments/resched/matmul-sweep/45/best.vsm	standalone	fp,matrix	9	0	1976	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/30/0/0/236	28.44
+research/experiments/resched/matmul-sweep/45/h9.vsm	standalone	fp,matrix	9	0	1976	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/30/0/0/236	27.76
+research/experiments/resched/matmul-sweep/46/best.vsm	standalone	alu_int,fp,matrix,l1bm,l2bm,mv	21	0	1804	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/232	26.44
+research/experiments/resched/matmul-sweep/46/r21.vsm	standalone	alu_int,fp,matrix,l1bm,l2bm,mv	21	0	1804	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 0	ok	-	-	E_UNSUPPORTED pe_mauc_mw	19/1/26/0/0/232	23.48
+research/experiments/resched/matmul-sweep/47/best.vsm	standalone	alu_int,fp,matrix,l1bm	14	3	21998	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 3	ok	-	-	E_UNSUPPORTED pe_mauc_mw	1011/17/16794/2310/0/2280	27.48
+research/experiments/resched/matmul-sweep/47/d3.vsm	standalone	alu_int,fp,matrix,l1bm	14	3	21998	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 3	ok	-	-	E_UNSUPPORTED pe_mauc_mw	1011/17/16794/2310/0/2280	24.39
+research/experiments/resched/mnist-small/1.a-b/base.vsm	solution	alu_int,mau	3	3	144807	109824	pass		ok	same	pass	pass b	1598/48/138548/2670/0/5020	79.93
+research/experiments/resched/mnist-small/15.onehot-mini/base.vsm	solution	alu_int,mau,l1bm	7	7	261754	109824	pass		ok	same	pass	pass b	5883/112/243585/9151/0/12468	107.62
+research/experiments/resched/mnist-small/2.fmul7/base.vsm	solution	alu_int,mau	5	5	224233	109824	pass		ok	same	pass	pass b	4775/80/212055/5398/0/8476	95.9
+research/experiments/resched/mnist-small/7.sumcol-mini/base.vsm	solution	fp,mau	4	4	195481	109824	pass		ok	same	pass	pass b	3263/64/186706/3513/0/5636	90.05
+research/experiments/resched/mnist-small/7.sumcol-mini/s4_l1bm.vsm	solution	alu_int,l1bm	4	4	83291	109824	pass		ok	same	pass	pass b	2117/48/17817/2128/0/3620	55.0
+research/experiments/resched/mnist-small/9.sumrow-mini/base.vsm	solution	alu_int,fp,mau,matrix	6	2	122462	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 2	ok	-	-	E_UNSUPPORTED pe_mauc_mw	1340/33/116687/2502/0/3102	72.46
+research/experiments/resched/mnist-small/9.sumrow-mini/best.vsm	solution	alu_int,fp,mau,matrix	5	1	6284	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	66/17/3390/898/0/782	21.28
+research/experiments/resched/mnist-small/9.sumrow-mini/c4a.vsm	solution	alu_int,fp,matrix	4	1	6353	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	66/17/3445/898/0/790	21.76
+research/experiments/resched/mnist-small/9.sumrow-mini/c4b.vsm	solution	alu_int,fp,matrix	4	1	6353	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	66/17/3445/898/0/790	18.25
+research/experiments/resched/mnist-small/9.sumrow-mini/c5a.vsm	solution	alu_int,fp,mau,matrix	5	1	6284	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	66/17/3390/898/0/782	22.59
+research/experiments/resched/mnist-small/9.sumrow-mini/p1.vsm	solution	alu_int,fp,matrix	3	1	6365	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	66/17/3445/898/0/790	17.69
+research/experiments/resched/mnist-small/9.sumrow-mini/p2.vsm	solution	alu_int,fp,matrix	3	1	6365	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	66/17/3445/898/0/790	26.06
+research/experiments/resched/mnist-small/9.sumrow-mini/tc_tight.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/254	19.05
+research/experiments/resched/small-alu/22.bit-reverse/c9a.vsm	solution	alu_int,matrix,l1bm	9	9	326110	109824	pass		ok	same	pass	pass b	5715/144/227269/8004/0/10204	125.9
+research/experiments/resched/small-alu/22.bit-reverse/tc0.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	22.14
+research/experiments/resched/small-alu/22.bit-reverse/tc1.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	23.29
+research/experiments/resched/small-alu/22.bit-reverse/tc2.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	28.31
+research/experiments/resched/small-alu/22.bit-reverse/tc3.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	28.32
+research/experiments/resched/small-alu/24.log2/d7.vsm	solution	alu_int,mau,l1bm	7	7	508295	109824	pass		ok	same	pass	pass b	11720/112/482151/11350/0/20764	189.98
+research/experiments/resched/small-alu/24.log2/tc0.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	27.86
+research/experiments/resched/small-alu/24.log2/tc1.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	27.57
+research/experiments/resched/small-alu/24.log2/tc2.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	27.01
+research/experiments/resched/small-alu/7.mul2/d9.vsm	solution	fp,mau,l1bm	9	9	1048400	109824	pass		ok	same	pass	pass b	4131/144/988370/13437/0/23356	246.88
+research/experiments/superopt/best/93w_9b36e271ad.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	1	18552	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	35.4
+research/experiments/twoblock/base93.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	1	18552	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	37.31
+research/experiments/twoblock/const/del_18b_fold32_at_L2.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	37.38
+research/experiments/twoblock/const/t1_L17_host_immT.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	1	18552	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	37.46
+research/experiments/twoblock/const/t1b_L21_host_immT.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	1	18552	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	31.74
+research/experiments/twoblock/const/t2_imax_25_28_del18.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	30.7
+research/experiments/twoblock/const/t3_imin_del18.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	35.19
+research/experiments/twoblock/const/t4_w25eq8_del18.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	31.3
+research/experiments/twoblock/const/v1_32both_del18.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	31.84
+research/experiments/twoblock/const/v2_56at25_del18.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	30.35
+research/experiments/twoblock/const/v3_32at16_del18.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	31.15
+research/experiments/twoblock/const/v4_32at16_keep.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	1	18552	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	29.82
+research/experiments/twoblock/const/v5_32at25only_del18.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	29.1
+research/preliminary/fizzbuzz-delivery/vsm/aluf_92.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	33.52
+research/preliminary/fizzbuzz-delivery/vsm/delivery_tail.vsm	standalone	l1bm,l2bm,mv	8	8	27291	109824	pass		ok	same	pass	pass b	144/48/4128/144/0/492	31.61
+research/preliminary/fizzbuzz-delivery/vsm/mvp16384.vsm	standalone	mv	1	1	55393	109824	pass		ok	same	pass	pass b	0/0/0/0/0/220	39.71
+research/preliminary/fizzbuzz-delivery/vsm/nine_word.vsm	standalone	alu_int,l1bm,l2bm,mv	9	9	31878	109824	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	996/64/6919/1002/0/1500	34.87
+research/preliminary/fizzbuzz-delivery/vsm/one_l2bmd.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	34.66
+solutions/00_baseline_93.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	1	18552	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	31.93
+solutions/01_nearmiss_92.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	18566	0	E_UNSUPPORTED pe_mauc_mw	?mwrite at word 1	ok	-	-	E_UNSUPPORTED pe_mauc_mw	847/17/16110/824/0/1244	34.72
+solutions/02_fable_47.vsm	standalone	alu_int,fp,mau,l1bm,l2bm,mv	47	47	2777388	109824	mismatch(DRAM,L2BM)	4480 differ, 0 only official, 0 only rtl	ok	differ(DRAM,L2BM)	pass	pass c	37045/672/2642939/63907/0/93756	385.49
+testcases/add_colvec.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	28.58
+testcases/div_row.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	29.3
+testcases/dram_dl_1024_16.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	31.91
+testcases/dram_dl_16.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/228	35.66
+testcases/dram_dl_16_1024.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	29.74
+testcases/dram_dl_16_16.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	28.12
+testcases/dram_dl_256.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/228	27.73
+testcases/dram_dl_256_1024.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	46.23
+testcases/dram_dl_256_16.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	43.28
+testcases/dram_dl_256_16_l2b.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	43.06
+testcases/dram_dl_256_16p.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	42.46
+testcases/dram_ul_16.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/228	43.44
+testcases/dram_ul_16_1024.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	52.8
+testcases/dram_ul_16_16.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	51.28
+testcases/dram_ul_256.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	41.31
+testcases/dram_ul_256_16.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	43.32
+testcases/dram_ul_256_16p.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	45.3
+testcases/exp.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	45.24
+testcases/gather_sum.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	49.87
+testcases/mat_sub.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	46.31
+testcases/matmul_notr_pkg_lm_256_16_16.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	46.4
+testcases/matmul_tra_pkg_lmdram_16_256_1024.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	64.23
+testcases/matmul_tra_pkg_lmdram_16_256_16.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	50.05
+testcases/matmul_trb_pkg_lm_256_16_16.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	49.71
+testcases/matmul_trb_pkg_lmdram_256_1024_16.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	50.94
+testcases/max_row.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/260	40.43
+testcases/mul_const.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	41.59
+testcases/onehot.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	39.09
+testcases/relu.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	37.62
+testcases/relu_grad.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	33.91
+testcases/sub_rowvec.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/284	35.42
+testcases/sum_col.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/252	37.47
+testcases/sum_row.vsm	testcase	-	0	0	0	109824	pass		ok	same	pass	pass b	0/0/0/0/0/260	42.7
+viz/core/benchmarks/mnist_train_step.vsm	standalone	alu_int,fp,mau,matrix,l1bm,l2bm,mv	1395	0	265	0	E_RANGE	word 0 at word 0	range 0	-	-	E_RANGE as rust	60758/2561/1282040/46315/0/128348	191.45

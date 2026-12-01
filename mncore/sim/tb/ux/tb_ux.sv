@@ -5,9 +5,10 @@
 // run checks the same rows against the vectors). Default file: mncore/sim/tb/ux/fixed/stim.txt (the vectors_fixed rows;
 // pre-step writes it from vectors_fixed); +stim=<file> for another.
 // Per job: R0..R19 written through the client port, start, the YIELD outputs (block float) and the final
-// ZM / FM (MAU) or ZA / FA (FP ALU, block float) compared. Random stalls before yack. A reduction (kind 5,
-// the rrn vector rows) gives its 16 inputs instead of R0..R19 (the value of xi on ev, EXT = 1) and is
-// compared on za[63:0].
+// ZM / FM (MAU) or ZA / FA (FP ALU, block float) compared. Random stalls before yack. An L1BM reduction item
+// (kind 5, the rrn vector rows in its lanes) gives its 16 inputs of 128 bits instead of R0..R19 (ev: the long
+// word xi = {h, i} a clock after xi, as the L1BM's BSRAM source buffer; EXT = 1) and is compared on
+// za[63:0].
 // Last line PASS or FAIL.
 `timescale 1ns / 1ps
 module tb_ux;
@@ -25,12 +26,14 @@ module tb_ux;
     wire [127:0] za, zm;
     wire [3:0]   fa, fm;
     reg          yack = 1'b0;
-    wire [3:0]   xi;
-    reg  [63:0]  xin [0:15];
+    wire [4:0]   xi;
+    reg  [127:0] xin [0:15];
+    reg  [63:0]  ev_r;
+    always @(posedge clk) ev_r <= xi[4] ? xin[xi[3:0]][63:0] : xin[xi[3:0]][127:64];
     mn_ux #(.EXT(1)) dut (
         .clk(clk), .rst(rst), .start(start), .kind(kind), .job(job), .busy(busy), .done(done),
         .cw_en(cw_en), .cw_addr(cw_addr), .cw_data(cw_data), .za(za), .zm(zm), .fa(fa), .fm(fm),
-        .yield(yield), .yack(yack), .xi(xi), .ev(xin[xi]));
+        .yield(yield), .yack(yack), .xi(xi), .ev(ev_r));
 
     integer    fd, n, i, k, nout, nbad = 0, njobs = 0, seed = 1;
     longint    clocks = 0, t0;

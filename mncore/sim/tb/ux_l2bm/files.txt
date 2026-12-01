@@ -1,0 +1,16 @@
+# WP39: WP32's directed L2BM tests (mncore/sim/tb/l2bm/fixed/l1.tst; official-emulator results) on mn_l2bm
+# N_L1B = 1 with its reductions on the shared unit mn_ux (RRN = 3).
+top: tb_ux_l2bm
+rtl_top: mn_l2bm
+incdir: mncore/rtl/dec
+mncore/fpga/recipes/mn_ram_lut.v
+mncore/fpga/recipes/mn_ram_1r1w.v
+mncore/fpga/recipes/mn_mul_pipe.v
+mncore/rtl/fpu/mn_ux_rom.v
+mncore/rtl/fpu/mn_ux.v
+mncore/rtl/l1bm/mn_l1bm_rrn.v
+mncore/rtl/l1bm/mn_l1bm.v
+mncore/rtl/l2bm/mn_l2bm.v
+mncore/rtl/dec/mn_dec_j.v
+mncore/sim/tb/l2bm/tb_l2bm_env.v
+mncore/sim/tb/ux_l2bm/tb_ux_l2bm.v

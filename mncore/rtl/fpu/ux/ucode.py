@@ -25,7 +25,7 @@ J_DM0, J_DM1, J_RND, J_PA, J_ZC, J_NOMUL = 3, 4, 5, 6, 7, 8
 J_SA, J_SB, J_SC, J_EA, J_EB, J_EC = 9, 10, 11, 12, 13, 14
 J_UNS = 10
 # kinds (entry addresses): 0 MAU slot, 1 ALU (FP and integer), 2 block float, 3 / 4 imm (J = the payload;
-# 4: with u), 5 L1BM reduction (gen_rrn)
+# 4: with u), 5 an L1BM reduction item (gen_rrn)
 
 # ------------------------------------------------------------------------------------------ registers
 X0, Y0, A0, B0, C0 = 0, 4, 8, 12, 16
@@ -1527,37 +1527,84 @@ def gen_imm(g: Gen):
 
 
 # ------------------------------------------------------------------------------------------ RRN
-# The L1BM reduction network (mn_l1bm_rrn, WP31) on the unit (kind 5, mn_l1bm RRN = 3). Job word: J[2:0] op
-# (0 fadd, 1 max, 2 min, 3 iadd, 4 band, 5 and, 6 bor, 7 or), J[4:3] fmt (0 d / l, 1 f / i, 2 h / s), J[5]
-# out_half, J[6] two_stage, J[10:7] nin_m1, J[14:11] zgrp. Input i of a stage is read by SETI (index 4 g + i
-# in a first stage of two, else i) as EH / EL two clocks later; the result goes to ZA words 2 / 3 (za[63:0]).
-# The unit is the L1BM's alone while it commits (the PEs are done), so every register is free.
-J_RF, J_RH, J_ROH, J_RTWO = 3, 4, 5, 6
+# An L1BM reduction item on the unit (kind 5, mn_l1bm RRN = 3): one output long word, all its lanes. Job word:
+# J[2:0] op (0 fadd, 1 max, 2 min, 3 iadd, 4 band, 5 and, 6 bor, 7 or), J[4:3] fmt (the lane format of the
+# reduction: 0 d / l, 1 f / i, 2 h / s), J[5] out_half (fadd: the result rounded to half), J[6] two_stage,
+# J[10:7] nin_m1, J[14:11] zgrp, J[15] ext (the input halves extended to single), J[16] rnd (the singles
+# rounded to half), J[17] k (the output long word of the item), J[18] an L2BM item (mn_l2bm RRN = 3: two
+# inputs, input 0 of kind J[20:19], input 1 of kind J[22:21]: 0 the long word EV, 1 zero, 2 the identity of
+# op in every lane). Input long word {h, i} (i the input of a
+# stage: 4 g + i in a first stage of two, else i; h 0 the MSB long word, 1 the LSB one of the input) is read
+# by SETI {h, i} as EH / EL three clocks later (the L1BM's source buffer is a BSRAM). The result long word
+# goes to ZA words 2 / 3 (za[63:0]). The unit is the L1BM's alone while it commits (the PEs are done), so
+# every register is free.
+J_RF, J_RH, J_ROH, J_RTWO, J_RXT, J_RRN, J_RKK, J_RL2 = 3, 4, 5, 6, 15, 16, 17, 18
 
 
 def gen_rrn(g: Gen):
-    """mn_l1bm_rrn's arithmetic (viz/core rrn.rs), one stage after the other.
+    """mn_l1bm's reduction of one output long word (its lane layout) and mn_l1bm_rrn's arithmetic per lane.
 
-    fadd: pass 1 finds the largest exponent field EMX and the infinities, pass 2 aligns each input's
-    significand with 3 zero bits (hidden bit set; a zero exponent field or a shift over dmax adds nothing)
-    to EMX with round-to-nearest-even and adds it signed; the sum is normalised (MSB at bit 60), rounded once
-    into the output format and packed. The other operations run on MSB-aligned lanes (the 64-bit operations
-    then give the lane's wrap and sign) and return the lane in the low bits.
+    Lane layout (mn_l1bm): plain: 64 / width lanes, lane j of output long word k <- input long word k, lane
+    j; ext: 2 single lanes, lane j <- input MSB long word, half 2k + j, extended; rnd: 4 half lanes <- input
+    long word j / 2, single j % 2, rounded to half (fadd in the reduction, max / min with the ALU `r`
+    rounding); ext and rnd: 4 half lanes <- input MSB long word, half j, extended, rounded to half.
+    Per lane (viz/core rrn.rs): fadd: pass 1 finds the largest exponent field EMX and the infinities, pass 2
+    aligns each input's significand with 3 zero bits (hidden bit set; a zero exponent field or a shift over
+    dmax adds nothing) to EMX with round-to-nearest-even and adds it signed; the sum is normalised (MSB at
+    bit 60), rounded once into the output format and packed. The other operations run on MSB-aligned lanes
+    (the 64-bit operations then give the lane's wrap and sign) and return the lane in the low bits.
     """
     ST = 0                                               # R0..R7: first-stage results, group g at R[2g]
     VH, VL, AH, AL, EMX, FL, SH, SL = 8, 9, 10, 11, 12, 13, 14, 15
-    IX, GG, NL, OFM, IB, STG2, SGN, EX = 16, 17, 18, 19, 20, 21, 22, 23   # EX: also nsh
+    IX, GG, NL, OFM = 16, 17, 18, 19                     # GG: group 0..3 of a first stage, 4 the second
+    LANE, LSEL = 20, 21                                  # LSEL: bit 4 h, bit 1 the word, bit 0 the half
+    SGN, EX = 22, 23                                     # EX: also nsh
     T, T2, T3, T4, T5 = 24, 25, 26, 27, 28
+    OUTH, OUTL = 29, 30
     g.L("RRN")
-    g.mov(STG2, I(0))
+    g.mov(OUTH, I(0))
+    g.mov(OUTL, I(0))
+    g.mov(LANE, I(0))
+    # ---- a lane: its input (in_lo, in_ln) -> LSEL
+    g.L("RR_LANE")
+    lxt, lrn, lgo = g.lab("ln_xt"), g.lab("ln_rn"), g.lab("ln_go")
+    g.jb(J_RXT, lxt)
+    g.jb(J_RRN, lrn)
+    g.mov(T, "J")                                        # plain: in_lo = k, in_ln = j
+    g.shr(T, T, J_RKK)
+    g.and_(T, T, I(1))
+    g.or_(T2, LANE, ZR, cond="JMP", tgt=lgo)
+    g.L(lrn)                                             # rnd: in_lo = j[1], in_ln = j[0]
+    g.shr(T, LANE, 1)
+    g.and_(T2, LANE, I(1), cond="JMP", tgt=lgo)
+    g.L(lxt)                                             # ext: in_lo = 0, in_ln = rnd ? j : {k, j[0]}
+    g.mov(T, I(0))
+    g.or_(T2, LANE, ZR)
+    g.jb(J_RRN, lgo)
+    g.mov(T3, "J")
+    g.shr(T3, T3, J_RKK - 1)
+    g.and_(T3, T3, I(2))
+    g.and_(T2, LANE, I(1))
+    g.or_(T2, T2, T3)
+    g.L(lgo)
+    lh, lsd = g.lab("ls_h"), g.lab("ls_d")
+    g.shl(LSEL, T, 4)
+    g.jb(J_RXT, lh)                                      # input lanes of 16 bits: word in_ln[1], half in_ln[0]
+    g.jb(J_RH, lh)
+    g.njb(J_RF, lsd)                                     # 64: nothing to select
+    g.shl(T3, T2, 1)                                     # 32: word in_ln[0]
+    g.or_(LSEL, LSEL, T3, cond="JMP", tgt=lsd)
+    g.L(lh)
+    g.or_(LSEL, LSEL, T2)
+    g.L(lsd)
     g.mov(GG, I(0))
-    g.L("RR_GS")                                         # a stage
+    # ---- a stage
+    g.L("RR_GS")
     g.mov(IX, I(0))
     g.mov(EMX, I(0))
     g.mov(FL, I(0))
     g.mov(AH, I(0))
     g.mov(AL, I(0))
-    g.mov(IB, I(0))
     # output format: h with out_half in the second or only stage, else fmt
     lof, lof2 = g.lab("rr_of"), g.lab("rr_of2")
     g.mov(T, "J")
@@ -1565,7 +1612,7 @@ def gen_rrn(g: Gen):
     g.and_(OFM, OFM, I(3))
     g.njb(J_ROH, lof)
     g.njb(J_RTWO, lof2)
-    g.or_(T2, STG2, ZR, fe=1, cond="Z", tgt=lof)
+    g.sub(T2, GG, I(4), fe=1, cond="NZ", tgt=lof)        # a first stage of two: fmt
     g.L(lof2)
     g.mov(OFM, I(2))
     g.L(lof)
@@ -1575,12 +1622,11 @@ def gen_rrn(g: Gen):
     g.and_(NL, NL, I(15))
     g.njb(J_RTWO, lone)
     g.mov(NL, I(3))
-    g.or_(T2, STG2, ZR, fe=1, cond="NZ", tgt=lone)
-    g.shl(IB, GG, 2)                                     # first stage, group g: inputs 4 g ..
-    g.shr(T2, T, 11)
+    g.sub(T2, GG, I(4), fe=1, cond="Z", tgt=lone)        # the second stage
+    g.shr(T2, T, 11)                                     # first stage, group g: zgrp[g] gives 0
     g.setk(GG)
     g.fsr(T2, ZR, T2, "K")
-    g.and_(T2, T2, I(1), fe=1, cond="NZ", tgt="RR_Z")    # zgrp[g]: 0
+    g.and_(T2, T2, I(1), fe=1, cond="NZ", tgt="RR_Z")
     g.L(lone)
     g.and_(T2, T, I(7), fe=1, cond="NZ", tgt="RR_OTH")
     # ---- fadd, pass 1: EMX, infinities (FL bit 0 any, bit 1 a positive one)
@@ -1737,18 +1783,54 @@ def gen_rrn(g: Gen):
     g.L("RR_ST")
     lfin = g.lab("st_fin")
     g.njb(J_RTWO, lfin)
-    g.or_(T, STG2, ZR, fe=1, cond="NZ", tgt=lfin)
+    g.sub(T, GG, I(4), fe=1, cond="Z", tgt=lfin)
     g.add(T, GG, GG)
     g.setx(T)
     g.or_(ST, VH, ZR, xd=1)
     g.or_(ST + 1, VL, ZR, xd=1)
-    g.add(GG, GG, I(1))
-    g.sub(T, GG, I(4), fe=1, cond="NZ", tgt="RR_GS")
-    g.mov(STG2, I(1), cond="JMP", tgt="RR_GS")
+    g.add(GG, GG, I(1), cond="JMP", tgt="RR_GS")         # after group 3: GG = 4, the second stage
+    # ---- the lane's result: max / min with rnd rounded to half, then into the output long word
     g.L(lfin)
-    g.wz(2, VH, zm=False)
-    g.wz(3, VL, zm=False)
+    lnr = g.lab("ln_nr")
+    g.njb(J_RRN, lnr)
+    g.mov(T, "J")
+    g.and_(T, T, I(7), fe=1, cond="Z", tgt=lnr)          # fadd: rounded by the reduction
+    g.call("RR_RNDR")
+    g.L(lnr)
+    # o_fmt: rnd -> 16 bits, ext -> 32, else fmt
+    lof, loh, lnx, lf1, lh1, lh2, lnf, lnh = (g.lab(x) for x in ("o_f", "o_h", "o_nx", "o_f1", "o_h1", "o_h2",
+                                                                  "o_nf", "o_nh"))
+    g.jb(J_RRN, loh)
+    g.jb(J_RXT, lof)
+    g.jb(J_RH, loh)
+    g.jb(J_RF, lof)
+    g.mov(OUTH, VH)                                      # 64: the one lane
+    g.mov(OUTL, VL, cond="JMP", tgt="RR_OUT")
+    g.L(lof)                                             # 32: lane 0 -> OUTH, 1 -> OUTL
+    g.and_(T, LANE, I(1), fe=1, cond="NZ", tgt=lf1)
+    g.mov(OUTH, VL, cond="JMP", tgt=lnf)
+    g.L(lf1)
+    g.mov(OUTL, VL, cond="JMP", tgt=lnf)
+    g.L(loh)                                             # 16: lane j at bits 63 - 16 j
+    g.and_(T, LANE, I(1), fe=1, cond="NZ", tgt=lh1)
+    g.shl(VL, VL, 16)
+    g.L(lh1)
+    g.and_(T, LANE, I(2), fe=1, cond="NZ", tgt=lh2)
+    g.or_(OUTH, OUTH, VL, cond="JMP", tgt=lnh)
+    g.L(lh2)
+    g.or_(OUTL, OUTL, VL)
+    g.L(lnh)                                             # 4 lanes
+    g.add(LANE, LANE, I(1))
+    g.sub(T, LANE, I(4), fe=1, cond="NZ", tgt="RR_LANE")
+    g.jmp("RR_OUT")
+    g.L(lnf)                                             # 2 lanes
+    g.add(LANE, LANE, I(1))
+    g.sub(T, LANE, I(2), fe=1, cond="NZ", tgt="RR_LANE")
+    g.L("RR_OUT")
+    g.wz(2, OUTH, zm=False)
+    g.wz(3, OUTL, zm=False)
     g.done()
+    del lnx
     # ---- max min iadd band and bor or (FL: the and / or flag)
     g.L("RR_OTH")
     g.call("RR_GETV")
@@ -1822,19 +1904,137 @@ def gen_rrn(g: Gen):
     g.mov(VH, I(0))
     g.mov(VL, FL, cond="JMP", tgt="RR_ST")
     # ---- subroutines
-    g.L("RR_GETV")                                       # VH:VL = input IX of the stage
-    lg2 = g.lab("gv2")
-    g.or_(T, STG2, ZR, fe=1, cond="NZ", tgt=lg2)
-    g.add(T, IB, IX)
+    g.L("RR_GETV")                                       # VH:VL = input IX of the stage (the lane LSEL)
+    lg2, lx, lfw, lw1, lw2, lpk, lnorm, lret = (g.lab(x) for x in ("gv2", "gv_x", "gv_fw", "gv_w1", "gv_w2",
+                                                                    "gv_pk", "gv_n", "gv_r"))
+    lrd, lk1 = g.lab("gv_rd"), g.lab("gv_k1")
+    g.sub(T, GG, I(4), fe=1, cond="Z", tgt=lg2)
+    g.njb(J_RL2, lrd)                                    # an L1BM item: read the input
+    g.mov(T, "J")                                        # an L2BM item: the input's kind
+    g.shr(T, T, 19)
+    g.or_(T2, IX, ZR, fe=1, cond="Z", tgt=lk1)
+    g.shr(T, T, 2)
+    g.L(lk1)
+    g.and_(T, T, I(3), fe=1, cond="Z", tgt=lrd)          # 0: the long word
+    g.mov(VH, I(0))
+    g.sub(T2, T, I(1), fe=1, cond="NZ", tgt="RR_IDW")    # 2: the identity
+    g.mov(VL, I(0), cond="JMP", tgt="RR_GVX")            # 1: zero
+    g.L(lrd)
+    g.shl(T, GG, 2)
+    g.add(T, T, IX)
+    g.and_(T2, LSEL, I(16))
+    g.or_(T, T, T2)
     g.seti(T)
     g.nop()
+    g.nop()
     g.mov(VH, "EH")
-    g.mov(VL, "EL", cond="RET")
-    g.L(lg2)
+    g.mov(VL, "EL")
+    g.L("RR_GVX")                                        # the lane of the long word VH:VL
+    g.jb(J_RXT, lx)
+    g.jb(J_RH, lx)
+    g.njb(J_RF, lret)                                    # 64-bit lanes: the long word
+    g.and_(T, LSEL, I(2), fe=1, cond="NZ", tgt=lfw)      # 32: word LSEL[1]
+    g.mov(VL, VH)
+    g.L(lfw)
+    g.mov(VH, I(0), cond="RET")
+    g.L(lx)                                              # 16: word LSEL[1], half LSEL[0]
+    g.and_(T, LSEL, I(2), fe=1, cond="NZ", tgt=lw1)
+    g.mov(VL, VH)
+    g.L(lw1)
+    g.and_(T, LSEL, I(1), fe=1, cond="NZ", tgt=lw2)
+    g.shr(VL, VL, 16)
+    g.L(lw2)
+    g.shl(VL, VL, 16)
+    g.shr(VL, VL, 16)
+    g.mov(VH, I(0))
+    g.njb(J_RXT, lret)
+    # ext: half -> single (mn_l1bm h2s): exponent 0 -> 0, 63 -> 255, else + 96; sign and mantissa kept
+    g.shr(T, VL, 9)
+    g.and_(T, T, I(63), fe=1, cond="Z", tgt=lpk)
+    g.sub(T2, T, I(63), fe=1, cond="NZ", tgt=lnorm)
+    g.mov(T, I(255), cond="JMP", tgt=lpk)
+    g.L(lnorm)
+    g.add(T, T, I(96))
+    g.L(lpk)
+    g.shr(T2, VL, 15)
+    g.shl(T2, T2, 31)
+    g.shl(T, T, 23)
+    g.or_(T, T, T2)
+    g.and_(T2, VL, I(0x1FF))
+    g.shl(T2, T2, 14)
+    g.or_(VL, T, T2)
+    g.L(lret)
+    g.ret()
+    g.L(lg2)                                             # the second stage: the first-stage results
     g.add(T, IX, IX)
     g.setx(T)
     g.or_(VH, ST, ZR, am=1)
     g.or_(VL, ST + 1, ZR, am=1, cond="RET")
+    g.L("RR_IDW")                                        # VH:VL = the identity in every lane (mn_l2bm identw):
+    li1, lim, lia, lmf, lmh, laf, lah = (g.lab(x) for x in ("id1", "idm", "ida", "idmf", "idmh", "idaf", "idah"))
+    g.mov(VL, I(0))                                      # max / band all ones, min all ones but the signs,
+    g.mov(T, "J")                                        # and 1, the others 0
+    g.and_(T, T, I(7), cond="DISP", tgt="RR_IDT")
+    g.L("RR_IDT")
+    for h in ("RR_GVX", li1, lim, "RR_GVX", li1, lia, "RR_GVX", "RR_GVX"):
+        g.jmp(h)
+    g.L(li1)
+    g.sub(VH, ZR, I(1))
+    g.mov(VL, VH, cond="JMP", tgt="RR_GVX")
+    g.L(lim)
+    g.sub(VL, ZR, I(1))
+    g.shr(VH, VL, 1)
+    g.jb(J_RF, lmf)
+    g.jb(J_RH, lmh)
+    g.jmp("RR_GVX")
+    g.L(lmf)
+    g.mov(VL, VH, cond="JMP", tgt="RR_GVX")
+    g.L(lmh)
+    g.mov(VH, IH(0x7FFF))
+    g.or_(VH, VH, I(0x7FFF))
+    g.mov(VL, VH, cond="JMP", tgt="RR_GVX")
+    g.L(lia)
+    g.mov(VL, I(1))
+    g.jb(J_RF, laf)
+    g.jb(J_RH, lah)
+    g.jmp("RR_GVX")
+    g.L(laf)
+    g.mov(VH, I(1), cond="JMP", tgt="RR_GVX")
+    g.L(lah)
+    g.mov(VH, IH(1))
+    g.or_(VH, VH, I(1))
+    g.mov(VL, VH, cond="JMP", tgt="RR_GVX")
+    g.L("RR_RNDR")                                       # VL = the single VL rounded to half (mn_l1bm rnd_r)
+    lup, lnu, lz, lmx, le = g.lab("rn_up"), g.lab("rn_nu"), g.lab("rn_z"), g.lab("rn_mx"), g.lab("rn_e")
+    g.shl(T, VL, 9)
+    g.shr(T, T, 23)                                      # s[22:14]
+    g.shr(T2, VL, 13)
+    g.and_(T2, T2, I(1), fe=1, cond="Z", tgt=lnu)        # s[13] = 0: down
+    g.shl(T3, VL, 19)
+    g.or_(T3, T3, ZR, fe=1, cond="NZ", tgt=lup)          # s[12:0] != 0: up
+    g.and_(T3, T, I(1), fe=1, cond="Z", tgt=lnu)         # a tie: up when s[14] is odd
+    g.L(lup)
+    g.add(T, T, I(1))                                    # k (10 bits)
+    g.L(lnu)
+    g.shl(T2, VL, 1)
+    g.shr(T2, T2, 24)                                    # s[30:23]
+    g.shr(T3, T, 9)
+    g.add(T2, T2, T3)                                    # eh = s[30:23] + k[9]
+    g.and_(T, T, I(0x1FF))                               # k[8:0]
+    g.sub(T3, T2, I(96), fe=1, cond="N", tgt=lz)         # eh < 96: 0
+    g.sub(T4, T3, I(64), fe=1, cond="NN", tgt=lmx)       # eh > 159: 63
+    g.jmp(le)
+    g.L(lz)
+    g.mov(T3, I(0), cond="JMP", tgt=le)
+    g.L(lmx)
+    g.mov(T3, I(63))
+    g.L(le)
+    g.shr(T2, VL, 31)
+    g.shl(T2, T2, 15)
+    g.shl(T3, T3, 9)
+    g.or_(T, T, T3)
+    g.or_(VL, T, T2)
+    g.mov(VH, I(0), cond="RET")
     g.L("RR_UNPK")                                       # SGN, EX, SH:SL = sig << 3, T3 = emax, T4 = dmax
     luf, luh = g.lab("uf"), g.lab("uh")
     g.jb(J_RF, luf)

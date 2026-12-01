@@ -16,8 +16,9 @@
 //   MUL       P = A half * B half (16 x 16, one DSP with registers before and after: P is the product of
 //             the MUL two clocks earlier)
 //   flags     Z N C (fe), S (sticky, so); K (6 bits), X (5 bits) from SETK / SETX
-//   external  EXT = 1: xi (4 bits, SETI) is an output, ev the value of input xi, latched every clock (EV):
-//             the value of an index set by SETI is operand B two clocks later
+//   external  EXT = 1: xi (5 bits, SETI) is an output, ev the client's answer to xi a clock later (a BSRAM
+//             read), latched every clock (EV): the value of an index set by SETI is operand B three clocks
+//             later
 //   results   ZA / ZM (4 words each), FA / FM (4 bits each) from WZ / WF
 //   sequencer next = pc + 1, tgt (branch on the flags after the instruction, or on J[amt]), tgt +
 //             res[4:0] (DISP), CALL / RET (two-entry stack)
@@ -53,7 +54,7 @@ module mn_ux #(
     output reg  [3:0]   fm,
     output wire         yield,
     input  wire         yack,
-    output wire [3:0]   xi,
+    output wire [4:0]   xi,
     input  wire [63:0]  ev
 );
     // ------------------------------------------------------------------ micro-instruction fields
@@ -133,16 +134,16 @@ module mn_ux #(
     // ------------------------------------------------------------------ external value (EXT)
     generate
         if (EXT != 0) begin : g_ext
-            reg [3:0]  xi_q;
+            reg [4:0]  xi_q;
             reg [63:0] ev_q;
             always @(posedge clk) begin
                 ev_q <= ev;
-                if (run & (q_opc == O_SETI)) xi_q <= B[3:0];
+                if (run & (q_opc == O_SETI)) xi_q <= B[4:0];
             end
             assign xi  = xi_q;
             assign evq = ev_q;
         end else begin : g_noext
-            assign xi  = 4'd0;
+            assign xi  = 5'd0;
             assign evq = 64'd0;
             /* verilator lint_off UNUSEDSIGNAL */
             wire unused_ev = ^ev;

@@ -86,9 +86,9 @@ module tb_l1bm_env #(
     wire [63:0]  b_rsp_rdata;
 
     wire         rx_start, rx_busy, rx_done;
-    wire [14:0]  rx_job;
+    wire [17:0]  rx_job;
     wire [63:0]  rx_val, rx_res;
-    wire [3:0]   rx_idx;
+    wire [4:0]   rx_idx;
     mn_l1bm #(.N_MAB(N_MAB), .AW(10), .RRN(RRN), .CLEAR(1), .BS(BS)) dut (
         .clk(clk), .rst(rst),
         .ll(ll), .l1bm_bmode(bmode), .l1bm_lwrite(lwrite), .l1bm_rmode(rmode), .l1bm_me(me),
@@ -116,7 +116,7 @@ module tb_l1bm_env #(
             wire [127:0] u_za, u_zm;
             wire [3:0]   u_fa, u_fm;
             mn_ux #(.EXT(1)) u_ux (
-                .clk(clk), .rst(rst), .start(rx_start), .kind(3'd5), .job({17'd0, rx_job}), .busy(u_busy),
+                .clk(clk), .rst(rst), .start(rx_start), .kind(3'd5), .job({14'd0, rx_job}), .busy(u_busy),
                 .done(u_done), .cw_en(1'b0), .cw_addr(5'd0), .cw_data(32'd0), .za(u_za), .zm(u_zm), .fa(u_fa),
                 .fm(u_fm), .yield(u_yield), .yack(1'b0), .xi(rx_idx), .ev(rx_val));
             assign rx_busy = u_busy;
@@ -126,7 +126,7 @@ module tb_l1bm_env #(
             assign rx_busy = 1'b0;
             assign rx_done = 1'b0;
             assign rx_res  = 64'd0;
-            assign rx_idx  = 4'd0;
+            assign rx_idx  = 5'd0;
         end
     endgenerate
 

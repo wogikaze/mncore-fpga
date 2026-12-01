@@ -54,7 +54,9 @@ module mn_l2bm #(
     parameter AW    = 11,   // L2BM depth = 2**AW long words (contract L2BM_DEPTH = 2048; chip 15)
     parameter L1AW  = 10,   // L1BM depth 2**L1AW of the range checks (contract L1BM_DEPTH; chip 13)
     parameter RRN   = 1,    // 1: reductions on mn_l1bm_rrn (any N_L1B); 2: N_L1B = 1 only, one
-                            // value with zeros / identities per lane (small); 0: bor only (l2bm@)
+                            // value with zeros / identities per lane (small); 0: bor only (l2bm@);
+                            // 3: N_L1B = 1, REPLICA = 0: RRN 2's reductions on the shared unit mn_ux
+                            // (WP39, port rx_*, when red_ok)
     parameter DAR   = 1,    // 1: DAR (1024 x 32) and DAR buffer (512 x 32); 0: none (E_UNSUPPORTED)
     parameter CLEAR = 1,    // 1: after reset, clear the L2BM, the DAR and its buffer (idle = 0)
     parameter REPLICA = 0   // 1: absent L1Bs are copies of the implemented ones (WP37, see above)
@@ -118,7 +120,16 @@ module mn_l2bm #(
     //      where dar_re = 1, valid from the next clock, held while dar_re = 0
     input  wire         dar_re,
     input  wire [9:0]   dar_raddr,
-    output wire [31:0]  dar_rdata
+    output wire [31:0]  dar_rdata,
+    // ---- RRN = 3 (WP39): a reduction long word on mn_ux (kind 5, an L2BM item: J[18] = 1; inputs: L1B 0's
+    //      value or zero or the identity, and zero (absent members) or the identity), started when red_ok
+    //      (mn_core: the PEs are done, the unit is free); rx_val = the value while the item runs (else 0)
+    input  wire         red_ok,
+    output wire         rx_start,
+    output wire [22:0]  rx_job,
+    input  wire         rx_done,
+    input  wire [63:0]  rx_res,
+    output wire [63:0]  rx_val
 );
 `include "mn_jfields.vh"
 
@@ -497,7 +508,7 @@ module mn_l2bm #(
     endgenerate
     wire [63:0] rr_val = mem[rr_b] ? (prd[rr_b] ? lane_of(ib_rd, rfmt, lj) : 64'd0) : ident(rop, rfmt);
 
-    wire        rr_start = run & (st == S_RS) & (job == J_RED);
+    wire        rr_start = run & (st == S_RS) & (job == J_RED) & ((RRN != 3) | red_ok);
     wire        rr_done;
     wire [63:0] rr_res;
     generate
@@ -533,12 +544,33 @@ module mn_l2bm #(
                 assign rr_res  = red1w(rop, rfmt, x0, z);
                 wire unused_rr = ^{rr_start, rr_val, lj_last};
             end
+        end else if (RRN == 3) begin : g_rrnux
+            // RRN 2's inputs as the kinds of the unit's job (0 the value, 1 zero, 2 the identity): x0 is L1B
+            // 0's value (wbuf) or 0 or the identity, the other input zero (an absent member) or the identity
+            wire [2:0]  b0 = (bd == 2'b01) ? 3'd0 : {u[1:0], 1'b0};
+            wire [1:0]  k0 = mem[b0] ? ((b0 == 3'd0) ? 2'd0 : 2'd1) : 2'd2;
+            wire        z  = (bd == 2'b01) ? (|mem[7:1]) : mem[{u[1:0], 1'b1}];
+            assign rx_start = rr_start;
+            assign rx_job   = {z ? 2'd1 : 2'd2, k0, 1'b1, 7'd0, 4'd1, 1'b0, 1'b0, rfmt, rop};
+            assign rx_val   = (run & (st == S_RW)) ? wbuf : 64'd0;
+            assign rr_done  = rx_done;
+            assign rr_res   = rx_res;
+            assign rr_idx   = 3'd0;
+            wire unused_rr = ^{rr_val, lj_last};
         end else begin : g_norrn
             // bor only: the OR of the inputs, made while they are fetched
             assign rr_done = 1'b0;
             assign rr_idx  = 3'd0;
             assign rr_res  = 64'd0;
             wire unused_rr = ^{rr_start, rr_val, rop, lj_last};
+        end
+        if (RRN != 3) begin : g_norx
+            assign rx_start = 1'b0;
+            assign rx_job   = 23'd0;
+            assign rx_val   = 64'd0;
+            /* verilator lint_off UNUSEDSIGNAL */
+            wire unused_rx = ^{red_ok, rx_done, rx_res};
+            /* verilator lint_on UNUSEDSIGNAL */
         end
     endgenerate
 
@@ -779,12 +811,12 @@ module mn_l2bm #(
                         S_RS: if (RRN == 2) begin      // RRN = 2: the whole result now
                             wbuf <= rr_res;
                             st   <= S_L2W;
-                        end else begin                 // RRN = 1: rr_start
+                        end else if (rr_start) begin   // RRN = 1, 3: rr_start (3: when red_ok)
                             st <= S_RW;
                         end
-                        default: if (rr_done) begin   // S_RW (RRN = 1)
-                            wbuf <= put_lane(wbuf, rfmt, lj, rr_res);
-                            if (lj == lj_last) begin
+                        default: if (rr_done) begin   // S_RW (RRN = 1: a lane; 3: the long word)
+                            wbuf <= (RRN == 3) ? rr_res : put_lane(wbuf, rfmt, lj, rr_res);
+                            if ((RRN == 3) || (lj == lj_last)) begin
                                 st <= S_L2W;
                             end else begin
                                 lj <= lj + 2'd1;
@@ -862,6 +894,10 @@ module mn_l2bm #(
         if (!rst && run && (st == S_L1Q) && lb_req_ready && lb_req_err)
             $display("mn_l2bm: ERROR L1BM port error (L1B %0d address %0d)", lb_req_l1b, lb_req_addr);
     end
+`endif
+`ifndef SYNTHESIS
+    initial if ((RRN == 3) && ((N_L1B != 1) || (REPLICA != 0)))
+        $display("mn_l2bm: ERROR RRN = 3 needs N_L1B = 1 and REPLICA = 0");
 `endif
 endmodule
 `default_nettype wire

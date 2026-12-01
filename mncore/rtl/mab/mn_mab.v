@@ -135,11 +135,11 @@ module mn_mab #(
     input  wire         vs_rsp_valid,
     // ---- UX = 3 (WP39): the L1BM reductions on the unit (mn_pe_core rx_*; the result is the unit's za[63:0])
     input  wire         rx_start,
-    input  wire [14:0]  rx_job,
+    input  wire [22:0]  rx_job,
     output wire         rx_busy,
     output wire         rx_done,
     output wire [63:0]  rx_res,
-    output wire [3:0]   rx_idx,
+    output wire [4:0]   rx_idx,
     input  wire [63:0]  rx_val,
     input  wire [63:0]  vs_rsp_rdata
 );

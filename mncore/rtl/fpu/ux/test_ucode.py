@@ -82,15 +82,17 @@ class Engine:
         return out, n
 
     def rrn(self, job, xs):
-        """an L1BM reduction: xs = the 16 inputs (lane values in the low bits), result za[63:0]"""
+        """an L1BM reduction item: xs = the 16 inputs (128 bits each: the MSB long word, then the LSB one);
+        the result long word is za[63:0]"""
         s = self.sim
         xs = list(xs) + [0] * (16 - len(xs))
-        s.ext = lambda i: xs[i]
+        m64 = (1 << 64) - 1
+        s.ext = lambda i: (xs[i & 15] & m64) if (i >> 4) & 1 else (xs[i & 15] >> 64) & m64
         n = s.run(job, KIND_RRN)
         s.ext = None
         res = (s.ZA[2] << 32) | s.ZA[3]
         if self.stim is not None:
-            self.stim.write(f"{KIND_RRN} {job:08x} " + " ".join(f"{x:016x}" for x in xs) + f" 1 {res:032x} 0\n")
+            self.stim.write(f"{KIND_RRN} {job:08x} " + " ".join(f"{x:032x}" for x in xs) + f" 1 {res:032x} 0\n")
         return res, n
 
     def imm(self, kind, payload):
@@ -240,23 +242,17 @@ RRN_OPS = {"fadd": 0, "max": 1, "min": 2, "iadd": 3, "band": 4, "and": 5, "bor":
 RRN_FMT = {"d": 0, "l": 0, "f": 1, "i": 1, "h": 2, "s": 2}
 
 
-def h2s(h):
-    """the L1BM's extension of a half to single for hfadd (tb_l1bm_rrnchk h2s)"""
-    e = (h >> 9) & 63
-    if e == 0:
-        return 0
-    if e == 63:
-        return ((h >> 15) & 1) << 31 | 0xFF << 23
-    return ((h >> 15) & 1) << 31 | (e + 96) << 23 | (h & 0x1FF) << 14
-
-
-def rrn_job(op, fmt, oh, two, nin_m1, zgrp=0):
-    return op | fmt << 3 | oh << 5 | two << 6 | nin_m1 << 7 | zgrp << 11
+def rrn_job(op, fmt, oh, two, nin_m1, zgrp=0, xt=0, rn=0, kk=0):
+    return (op | fmt << 3 | oh << 5 | two << 6 | nin_m1 << 7 | zgrp << 11 | xt << 15 | rn << 16 |
+            kk << 17)
 
 
 def test_rrn(eng, d, maxrows, only):
-    """the rrn vectors (configuration as mncore/sim/tb/l1bm/gen_rrn_manifest.py); the two-stage files also
-    with zgrp: a random set of groups skipped (their inputs garbage) must equal those inputs zero"""
+    """the rrn vectors (configuration as mncore/sim/tb/l1bm/gen_rrn_manifest.py) as L1BM reduction items: the
+    rows of a file fill the lanes of the items (1 lane of 64 bits, 2 of 32, 4 of 16; the L1BM hfadd: the 4
+    halves of the inputs' MSB long word, extended and rounded to half), in the long word k of the inputs
+    (plain layout; the other long word random); every lane must give its row's result. The two-stage files
+    also with zgrp: a random set of groups skipped (their inputs garbage) must equal those inputs zero."""
     import random
     rng = random.Random(39)
     bad = tot = 0
@@ -268,40 +264,53 @@ def test_rrn(eng, d, maxrows, only):
         rrn = f.get("rrn")
         prec, opn = rrn[0], rrn[1:]
         nin = int(f.get("inputs"))
-        fmt, oh, ext = RRN_FMT[prec], 0, 0
+        fmt, oh, xt, rn = RRN_FMT[prec], 0, 0, 0
         l1 = name.startswith("l1bmr")
-        if prec == "h" and opn == "fadd" and l1:
-            fmt, oh, ext = 1, 1, 1
+        both = prec == "h" and opn == "fadd" and l1
+        if both:
+            fmt, oh, xt, rn = 1, 1, 1, 1          # L1BM hfadd: halves extended, single fadd, rounded to half
         two = 1 if (l1 and not name.startswith("l1bmr4")) else 0
-        job = rrn_job(RRN_OPS[opn], fmt, oh, two, 3 if two else nin - 1)
+        lw = 16 if both else (64, 32, 16)[RRN_FMT[prec]]     # bits of a lane
+        nl = 64 // lw
         nb = 0
         clk = []
         rows = f.rows[:maxrows] if maxrows else f.rows
-        for i, (inp, outp) in enumerate(rows):
-            xs = [h2s(x & 0xFFFF) if ext else x for x in inp[:nin]]
+        for c0 in range(0, len(rows), nl):
+            chunk = rows[c0:c0 + nl]
+            chunk = chunk + [chunk[0]] * (nl - len(chunk))
+            kk = 0 if both else rng.randrange(2)
+            job = rrn_job(RRN_OPS[opn], fmt, oh, two, 3 if two else nin - 1, xt=xt, rn=rn, kk=kk)
+            xs = []
+            for i in range(nin):
+                w = 0
+                for (inp, _) in chunk:
+                    w = (w << lw) | (inp[i] & ((1 << lw) - 1))
+                g = rng.getrandbits(64)
+                xs.append((g << 64) | w if kk else (w << 64) | g)
+            want = 0
+            for (_, outp) in chunk:
+                want = (want << lw) | (outp[0] & ((1 << lw) - 1))
             got, n = eng.rrn(job, xs)
             clk.append(n)
-            tot += 1
-            ok = got == outp[0]
+            tot += len(rows[c0:c0 + nl])
+            ok = got == want
             if ok and two:
                 m = rng.randrange(1, 16)
                 xz = [0 if (m >> (k // 4)) & 1 else x for k, x in enumerate(xs)]
-                xg = [rng.getrandbits(64 if fmt == 0 else 32 if fmt == 1 else 16) if (m >> (k // 4)) & 1 else x
-                      for k, x in enumerate(xs)]
+                xg = [rng.getrandbits(128) if (m >> (k // 4)) & 1 else x for k, x in enumerate(xs)]
                 r0, _ = eng.rrn(job, xz)
                 r1, _ = eng.rrn(job | m << 11, xg)
                 tot += 1
                 if r0 != r1:
                     ok = False
-                    print(f"  ZGRP {p.name} row {i + 2} m {m:x}: {r1:016x} vs {r0:016x}")
+                    print(f"  ZGRP {p.name} rows {c0 + 2}.. m {m:x}: {r1:016x} vs {r0:016x}")
             if not ok:
                 bad += 1
                 nb += 1
                 if nb <= 3:
-                    print(f"  MISMATCH {p.name} row {i + 2}: in {' '.join(f'{v:x}' for v in xs)} got {got:016x} "
-                          f"want {outp[0]:016x}")
-        print(f"{p.name:22s} rows {len(rows):6d} bad {nb:5d}  clocks avg {sum(clk) / max(1, len(clk)):.1f} "
-              f"max {max(clk, default=0)}")
+                    print(f"  MISMATCH {p.name} rows {c0 + 2}..{c0 + 1 + nl}: got {got:016x} want {want:016x}")
+        print(f"{p.name:22s} rows {len(rows):6d} bad {nb:5d}  clocks per item avg {sum(clk) / max(1, len(clk)):.1f} "
+              f"max {max(clk, default=0)} ({nl} lanes)")
     return tot, bad
 
 

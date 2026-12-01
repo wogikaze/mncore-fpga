@@ -12,9 +12,10 @@ Datapath (32 bits)
   P         product of the last MUL (16 x 16 bits, a DSP with registers before and after it):
             readable as operand B two clocks after the MUL, stable until two clocks after the next
   J         the job word (from the client at start)
-  XI, EV    the external index (4 bits, an output; SETI) and the external value (64 bits, an input latched
-            every clock: the value of XI of the clock before, so the value of an index set by SETI is
-            readable two clocks later as operand B: EH / EL)
+  XI, EV    the external index (5 bits, an output; SETI) and the external value (64 bits, an input latched
+            every clock): the client answers an index with a clock of latency (a BSRAM read), so EV holds
+            the value of the XI of two clocks before and the value of an index set by SETI is readable
+            three clocks later as operand B: EH / EL
   ZA[0..3] ZM[0..3] FA FM: the result registers (outputs), written by WZ / WF
 Micro-instruction (63 bits = 7 BSRAMs of 2048 x 9; see FIELDS):
   res = f(opc, A, B); A by am (R[ra], R[ra + X], a half of R[ra + (X >> 1)]); B by bsel: R[rb], imm,
@@ -187,6 +188,7 @@ class Sim:
         self.cycles = 0
         self.trace = None
         self.XI = 0
+        self.XI_D = 0              # XI of the clock before (the address of the client's BSRAM read)
         self.EV = 0
         self.ext = None            # the external value of an index: a function (the L1BM's inputs)
 
@@ -295,9 +297,10 @@ class Sim:
                 self.S = 0
             # registers effective the next clock
             self.P = self.mi[0] * self.mi[1]
-            self.EV = self.ext(self.XI) if self.ext is not None else 0
+            self.EV = self.ext(self.XI_D) if self.ext is not None else 0
+            self.XI_D = self.XI
             if opc == 23:
-                self.XI = B & 15
+                self.XI = B & 31
             if newmi is not None:
                 self.mi = newmi
             if opc == 16:

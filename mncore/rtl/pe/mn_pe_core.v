@@ -251,10 +251,10 @@ module mn_pe_core #(
     input  wire         bx_yack,
     // ---- UX = 3 (WP39): mn_core's L1BM runs its reductions on the unit (mn_l1bm RRN = 3), while it commits
     input  wire         rx_start,
-    input  wire [14:0]  rx_job,
+    input  wire [22:0]  rx_job,
     output wire         rx_busy,
     output wire         rx_done,
-    output wire [3:0]   rx_idx,
+    output wire [4:0]   rx_idx,
     input  wire [63:0]  rx_val,
     // ---- host port (between steps)
     input  wire         hp_req_valid,
@@ -284,6 +284,7 @@ module mn_pe_core #(
     localparam UXE  = (UX != 0);                   // the shared unit mn_ux (WP39)
     localparam UXI  = (UX >= 2);                   // ... also for the integer instructions
     localparam UXR  = (UX >= 3);                   // ... and for the L1BM reductions (rx_*)
+    localparam FH   = (VPE != 0) && MP;            // the forwarding registers have a host port (VPE)
     localparam GRND = (FPALU != 0) || MP;          // `r` applied at the gather (else in mn_alu_int)
     localparam MX   = (MAT != 0) && MP;            // the matrix unit of the MAB (WP36)
     // the matrix unit without the vector MAU: it also keeps the MAU result of the cycle and $mauf
@@ -751,7 +752,7 @@ module mn_pe_core #(
             end
             mn_ux #(.EXT(UXR ? 1 : 0)) u_ux (
                 .clk(clk), .rst(rst), .start(fp_go | mu_go | bf_go | rx_go), .kind(u_kind),
-                .job((fp_go & is_imm) ? d_imm32 : (fp_go | bf_go) ? j_alu : rx_go ? {17'd0, rx_job} : j_mau),
+                .job((fp_go & is_imm) ? d_imm32 : (fp_go | bf_go) ? j_alu : rx_go ? {9'd0, rx_job} : j_mau),
                 .busy(u_busy), .done(u_done),
                 .cw_en(step ? (g_on & g_toux) : bx_we), .cw_addr(step ? (gbase | {3'd0, gw}) : bx_addr),
                 .cw_data(step ? gword : bx_wdata),
@@ -800,7 +801,7 @@ module mn_pe_core #(
             assign bx_z     = 128'd0;
             assign rx_busy  = 1'b0;
             assign rx_done  = 1'b0;
-            assign rx_idx   = 4'd0;
+            assign rx_idx   = 5'd0;
             /* verilator lint_off UNUSEDSIGNAL */
             // UX = 0: the shared unit's ports from mn_mab / mn_core are not used
             wire unused_bx = ^{bx_we, bx_addr, bx_wdata, bx_start, bx_yack, rx_start, rx_job, rx_val};
@@ -940,7 +941,6 @@ module mn_pe_core #(
     // the host port of the PE memories (mn_pe_lsu), and of the forwarding registers (VPE)
     wire         l_hp_valid, l_hp_ready, l_hp_err, l_hp_rsp;
     wire [63:0]  l_hp_rdata;
-    localparam FH = (VPE != 0) && MP;
     generate
         if (!FH) begin : g_fwd
             mn_ram_lut #(.W(128), .AW(FA), .NR(1)) u_aluf (

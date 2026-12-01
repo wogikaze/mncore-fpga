@@ -30,7 +30,7 @@ module tb_l2bm_env #(
     parameter DAR   = 1,
     parameter TESTS = "mncore/sim/tb/l2bm/fixed/l1.tst",
     parameter PARG  = "l1=%s",     // plusarg that replaces TESTS
-    parameter TAG   = "l1"
+    parameter TAG   = "l1"     // (WP39: RRN = 3 runs the reductions on mn_ux, the unit ux_l2bm)
 ) (
     input  wire clk,
     input  wire go,
@@ -105,6 +105,9 @@ module tb_l2bm_env #(
     reg  [9:0]   dar_raddr = 10'd0;
     wire [31:0]  dar_rdata;
 
+    wire         rx_start, rx_done;
+    wire [22:0]  rx_job;
+    wire [63:0]  rx_res, rx_val;
     mn_l2bm #(.N_L1B(N_L1B), .AW(11), .L1AW(10), .RRN(RRN), .DAR(DAR), .CLEAR(1)) dut (
         .clk(clk), .rst(rst),
         .ll(ll), .l1bm_gwrite(gwrite), .l1bm_gadr(gadr), .l2bm_lwrite(l2_lwrite), .l2bm_bdmode(bdmode),
@@ -120,7 +123,26 @@ module tb_l2bm_env #(
         .b_req_valid(c_req_valid), .b_req_ready(c_req_ready), .b_req_we(c_req_we), .b_req_addr(c_req_addr),
         .b_req_wdata(c_req_wdata), .b_req_wmask(8'hff), .b_req_err(c_req_err),
         .b_rsp_valid(c_rsp_valid), .b_rsp_rdata(c_rsp_rdata),
-        .dar_re(dar_re), .dar_raddr(dar_raddr), .dar_rdata(dar_rdata));
+        .dar_re(dar_re), .dar_raddr(dar_raddr), .dar_rdata(dar_rdata),
+        .red_ok(1'b1), .rx_start(rx_start), .rx_job(rx_job), .rx_done(rx_done), .rx_res(rx_res),
+        .rx_val(rx_val));
+    generate
+        if (RRN == 3) begin : g_ux
+            // WP39: the shared unit, the L2BM's alone here (red_ok = 1)
+            wire         u_busy, u_yield;
+            wire [127:0] u_za, u_zm;
+            wire [3:0]   u_fa, u_fm;
+            wire [4:0]   u_xi;
+            mn_ux #(.EXT(1)) u_ux (
+                .clk(clk), .rst(rst), .start(rx_start), .kind(3'd5), .job({9'd0, rx_job}), .busy(u_busy),
+                .done(rx_done), .cw_en(1'b0), .cw_addr(5'd0), .cw_data(32'd0), .za(u_za), .zm(u_zm), .fa(u_fa),
+                .fm(u_fm), .yield(u_yield), .yack(1'b0), .xi(u_xi), .ev(rx_val));
+            assign rx_res = u_za[63:0];
+        end else begin : g_nux
+            assign rx_done = 1'b0;
+            assign rx_res  = 64'd0;
+        end
+    endgenerate
 
     // ------------------------------------------------------------------ the L1BMs
     // port B of L1B b: the testbench (tb_own, initial data and hashes) or the L2BM master port
