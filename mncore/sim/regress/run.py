@@ -838,6 +838,7 @@ def parser() -> argparse.ArgumentParser:
                                       "building one (e.g. a mutated RTL)")
     ap.add_argument("--quick", action="store_true",
                     help="WP43: per corpus group and per result class of the committed table, the shortest program")
+    ap.add_argument("--build-only", action="store_true", help="WP43: only compile tb_core (e.g. all.py's builds)")
     ap.add_argument("--official-jobs", type=int, default=12)
     ap.add_argument("--skip-official", action="store_true", help="use the cached official results only")
     ap.add_argument("--force-official", action="store_true")
@@ -963,7 +964,9 @@ def main(argv=None) -> int:
         sim = simexec.Sim("verilator", a.sim_bin)
     else:
         sim = compile_sim(log, a.define, backend)
-    prev = simexec.read_table(simexec.committed_table(BUILD, tag) or BUILD / f"results{tag}.tsv")
+    if a.build_only:
+        return 0
+    prev =simexec.read_table(simexec.committed_table(BUILD, tag) or BUILD / f"results{tag}.tsv")
     est = simexec.estimates(rows, BUILD, tag, backend, simexec.committed_table(BUILD, tag))
     if a.quick:
         rows = simexec.quick_rows(rows, prev, est)

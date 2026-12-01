@@ -20,6 +20,7 @@ Settings (environment of the Windows / Linux side):
   NANO20K_WSL_DISTRO  the WSL distribution (default Ubuntu)
   NANO20K_VL_CACHE    the cache directory on the Linux side (default $HOME/.cache/nano20k/verilator)
   NANO20K_VL_OPT      the C++ optimisation of the model (default -O2; part of the key)
+  NANO20K_VL_JOBS     the parallel jobs of a build (default: the cores of the Linux side)
   NANO20K_VL_PLUSARGS more plusargs of every run (e.g. +verilator+rand+reset+2 +verilator+seed+7)
 
 docs/tools.md has the installation (OSS CAD Suite for Linux under ~/opt in WSL, no sudo).
@@ -189,7 +190,7 @@ def build(files: list, top: str, defines=(), incdirs=(), log=print, jobs=None, e
         raise RuntimeError(inf["error"])
     defines = list(defines)
     key = source_key(files, incdirs, defines, top, extra_flags)
-    jobs = jobs or max(1, int(inf.get("nproc") or os.cpu_count() or 4))
+    jobs = jobs or int(os.environ.get("NANO20K_VL_JOBS") or 0) or max(1, int(inf.get("nproc") or os.cpu_count() or 4))
     args = [inf["verilator"]] + FLAGS + list(extra_flags) + ["--top-module", top, "-o", "Vtb", "-j", str(jobs)]
     args += ["-MAKEFLAGS", f"OPT_FAST={OPT}", "-MAKEFLAGS", f"OPT_SLOW=-O1", "-MAKEFLAGS", f"OPT_GLOBAL={OPT}"]
     args += [f"-I{rel(d)}" for d in incdirs]

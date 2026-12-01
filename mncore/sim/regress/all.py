@@ -25,7 +25,9 @@ detail, cls), e.g. the tables of an iverilog run.
 from __future__ import annotations
 
 import argparse
+import concurrent.futures as cf
 import csv
+import os
 import re
 import subprocess
 import sys
@@ -48,6 +50,24 @@ CONFIGS = [
 ]
 
 
+def prebuild(configs, sim: str, extra) -> None:
+    """Builds the Verilator models of the configurations at the same time (each with a share of the cores),
+    so that the runs below find them in the cache."""
+    t = time.time()
+    env = dict(os.environ, NANO20K_VL_JOBS=str(max(2, (os.cpu_count() or 4) // len(configs))))
+
+    def one(c):
+        name, args = c
+        cmd = [sys.executable, str(HERE / "run.py"), "--skip-official", "--skip-rust", "--sim", sim, "--build-only"]
+        r = subprocess.run(cmd + args + extra, cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", env=env)
+        return name, r.returncode, [ln for ln in (r.stdout + r.stderr).splitlines() if ln.startswith("[")]
+    with cf.ThreadPoolExecutor(max_workers=len(configs)) as ex:
+        for name, rc, lines in ex.map(one, configs):
+            print(f"[build] {name}: " + ("; ".join(lines) if rc == 0 else f"FAILED {lines}"), flush=True)
+    print(f"[build] {len(configs)} configurations in {time.time() - t:.0f} s", flush=True)
+
+
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else list(argv)
     extra = []
@@ -67,10 +87,13 @@ def main(argv=None) -> int:
     tables.mkdir(parents=True, exist_ok=True)
     rows, bad = [], 0
     t_all = time.time()
+    if a.sim != "iverilog" and len(names) > 1:
+        prebuild([(n, args) for n, args in CONFIGS if n in names], a.sim, extra)
     for name, args in CONFIGS:
         if name not in names:
             continue
         table = tables / f"results_{name}.tsv"
+        table.unlink(missing_ok=True)
         cmd = [sys.executable, str(HERE / "run.py"), "--skip-official", "--skip-rust", "--sim", a.sim,
                "--table", str(table)] + args + (["--quick"] if a.quick else []) + \
               (["-j", str(a.jobs)] if a.jobs else []) + extra
