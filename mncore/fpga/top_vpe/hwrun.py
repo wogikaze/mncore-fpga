@@ -34,6 +34,7 @@ import mnhost  # noqa: E402
 import ndmp  # noqa: E402
 
 LOCK = Path(r"C:\wgkz\nano20k\mncore\.board.lock")
+WINDOW = [0]                    # --window (WP43)
 DESIGN_ID = 0x06
 
 
@@ -77,7 +78,8 @@ def run_one(dev, path: str, row: dict, replica: bool) -> dict:
     prog = mnhost.parse_asm((job / "official.asm").read_text(encoding="utf-8"))
     res["words"] = len(prog.entries)
     t0 = time.monotonic()
-    r = mnhost.execute_program(dev, prog, mnhost.Topology(dev.info().topo), run_timeout=600.0)
+    r = mnhost.execute_program(dev, prog, mnhost.Topology(dev.info().topo), run_timeout=600.0,
+                               window=WINDOW[0])
     res["seconds"] = round(time.monotonic() - t0, 2)
     res["steps"] = r.stats["steps"]
     rst = (job / "rust.status").read_text().strip() if (job / "rust.status").exists() else "missing"
@@ -127,7 +129,10 @@ def main(argv=None) -> int:
     ap.add_argument("-o", "--output", help="results table (TSV)")
     ap.add_argument("--log", help="also append the console lines to this file")
     ap.add_argument("--no-lock-check", action="store_true")
+    ap.add_argument("--window", type=int, default=0,
+                    help="WP43: pipeline the d set / d get frames (response bytes in flight, e.g. 4096; 0: one at a time)")
     a = ap.parse_args(argv)
+    WINDOW[0] = a.window
 
     logf = open(a.log, "a", encoding="utf-8") if a.log else None
 

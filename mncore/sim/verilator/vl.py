@@ -20,6 +20,7 @@ Settings (environment of the Windows / Linux side):
   NANO20K_WSL_DISTRO  the WSL distribution (default Ubuntu)
   NANO20K_VL_CACHE    the cache directory on the Linux side (default $HOME/.cache/nano20k/verilator)
   NANO20K_VL_OPT      the C++ optimisation of the model (default -O2; part of the key)
+  NANO20K_VL_PLUSARGS more plusargs of every run (e.g. +verilator+rand+reset+2 +verilator+seed+7)
 
 docs/tools.md has the installation (OSS CAD Suite for Linux under ~/opt in WSL, no sudo).
 """
@@ -296,8 +297,41 @@ def runner() -> Runner:
 
 def run(binary: str, plusargs=(), timeout=None, cwd=None) -> Result:
     """Runs the model with the plusargs (paths in them must be Linux paths or relative to the repository root),
-    with +verilator+quiet (no simulation report)."""
-    return runner().run([binary] + list(plusargs) + ["+verilator+quiet"], cwd=cwd, timeout=timeout)
+    with +verilator+quiet (no simulation report) and the plusargs of NANO20K_VL_PLUSARGS (e.g.
+    "+verilator+rand+reset+2 +verilator+seed+7": the regs that no reset sets start random instead of 0)."""
+    extra = os.environ.get("NANO20K_VL_PLUSARGS", "").split()
+    return runner().run([binary] + list(plusargs) + extra + ["+verilator+quiet"], cwd=cwd, timeout=timeout)
+
+
+def compile_run(sim: str, files: list, cfg: dict, plusargs=(), out_dir=None, timeout=None, jobs=None):
+    """Compiles a testbench (files, the simrun cfg: top, incdir, define) on `sim` ('iverilog': out_dir/sim.vvp,
+    or 'verilator') and runs it from the repository root (the mutation scripts, mncore/sim/tb/*/mutate.py).
+    Returns (status, output, compiled): status 'ok', 'compile error' (output: the messages) or 'timeout';
+    compiled is the .vvp or the Linux path of the Verilator binary."""
+    defines, incdirs = cfg.get("define", []), cfg.get("incdir", [])
+    if sim == "verilator":
+        import io
+        import contextlib
+        err = io.StringIO()
+        try:
+            with contextlib.redirect_stderr(err):
+                b = build(files, cfg["top"], defines, incdirs, log=lambda s: None, jobs=jobs)
+        except RuntimeError as e:
+            return "compile error", f"{e}: {err.getvalue()}", None
+        r = run(b.path, plusargs, timeout=timeout)
+        return ("timeout" if r.timeout else "ok"), r.stdout, b.path
+    vvp = Path(out_dir) / "sim.vvp"
+    cmd = ["iverilog", "-g2012", "-Wall", "-Wno-timescale", "-o", str(vvp)]
+    cmd += [f"-I{d}" for d in incdirs] + [f"-D{d}" for d in defines] + ["-s", cfg["top"]] + list(files)
+    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    if r.returncode:
+        return "compile error", r.stdout + r.stderr, None
+    try:
+        r = subprocess.run(["vvp", "-n", str(vvp)] + list(plusargs), cwd=ROOT, capture_output=True, text=True,
+                           timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return "timeout", "", str(vvp)
+    return "ok", r.stdout, str(vvp)
 
 
 # ------------------------------------------------------------------------------------------------ cli

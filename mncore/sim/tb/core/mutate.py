@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 """Mutation check of the WP20 tests: each mutation must make the core unit test fail.
 
-    python mncore/sim/tb/core/mutate.py [--only NAME,...] [-j 6] [--corpus]
+    python mncore/sim/tb/core/mutate.py [--only NAME,...] [-j 6] [--corpus] [--sim iverilog|verilator]
 
 Every mutation changes one line of mn_pe_core.v or mn_core.v (a copy in build/mut/<name>/),
 recompiles tb_core and runs mncore/sim/tb/core/fixed/all.scr. With --corpus the corpus
 regression (mncore/sim/regress/run.py --skip-official --vvp ...) runs on the mutant too.
 Prints one line per mutation: detected (with the number of failed checks) or NOT DETECTED.
+--sim verilator (WP43): the mutants are built with Verilator (mncore/sim/verilator/vl.py) and the corpus
+regression runs on that build (run.py --sim-bin).
 """
 from __future__ import annotations
 
 import argparse
 import concurrent.futures as cf
+import os
 import re
 import subprocess
 import sys
@@ -21,6 +24,10 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 sys.path.insert(0, str(ROOT / "mncore" / "tools"))
 import simrun  # noqa: E402  (also puts OSS CAD Suite on PATH)
+sys.path.insert(0, str(ROOT / "mncore" / "sim" / "verilator"))
+import vl  # noqa: E402  (WP43)
+
+SIM = {"sim": "iverilog", "jobs": None}
 
 PE = "mncore/rtl/pe/mn_pe_core.v"
 CORE = "mncore/rtl/core/mn_core.v"
@@ -80,19 +87,16 @@ def run_mutation(m, corpus: bool):
     (mdir / Path(path).name).write_text(src.replace(old, new), encoding="utf-8", newline="\n")
     files, cfg = simrun.parse_files("core")
     files = [(mdir / Path(path).name).as_posix() if f == path else f for f in files]
-    vvp = mdir / "sim.vvp"
-    cmd = ["iverilog", "-g2012", "-Wall", "-Wno-timescale", "-o", str(vvp)]
-    cmd += [f"-I{d}" for d in cfg["incdir"]] + ["-s", cfg["top"]] + files
-    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
-    if r.returncode:
-        return name, what, "COMPILE ERROR " + (r.stdout + r.stderr)[-300:]
-    r = subprocess.run(["vvp", "-n", str(vvp), "+quiet"], cwd=ROOT, capture_output=True, text=True)
-    last = [ln for ln in r.stdout.splitlines() if ln.startswith(("PASS", "FAIL"))]
+    st, out, built = vl.compile_run(SIM["sim"], files, cfg, ["+quiet"], mdir, jobs=SIM["jobs"])
+    if st != "ok":
+        return name, what, "COMPILE ERROR " + out[-300:]
+    last = [ln for ln in out.splitlines() if ln.startswith(("PASS", "FAIL"))]
     verdict = last[-1] if last else "no verdict"
     res = "NOT DETECTED" if verdict.startswith("PASS") else f"detected ({verdict})"
     if corpus:
-        r = subprocess.run([sys.executable, str(ROOT / "mncore" / "sim" / "regress" / "run.py"), "--skip-official",
-                            "--vvp", str(vvp), "-j", "4"], cwd=ROOT, capture_output=True, text=True)
+        how = ["--vvp", built] if SIM["sim"] == "iverilog" else ["--sim-bin", built]
+        r = subprocess.run([sys.executable, str(ROOT / "mncore" / "sim" / "regress" / "run.py"), "--skip-official"]
+                           + how + ["-j", "4"], cwd=ROOT, capture_output=True, text=True)
         tail = [ln for ln in r.stdout.splitlines() if "pass" in ln.lower() and "/" in ln]
         res += f"; corpus: {tail[-1] if tail else '?'}"
     return name, what, res
@@ -103,7 +107,9 @@ def main(argv=None) -> int:
     ap.add_argument("--only")
     ap.add_argument("-j", "--jobs", type=int, default=6)
     ap.add_argument("--corpus", action="store_true")
+    ap.add_argument("--sim", choices=("iverilog", "verilator"), default="iverilog")
     a = ap.parse_args(argv)
+    SIM.update(sim=a.sim, jobs=max(1, (os.cpu_count() or 4) // a.jobs))
     only = set(a.only.split(",")) if a.only else None
     muts = [m for m in MUTATIONS if not only or m[0] in only]
     bad = 0

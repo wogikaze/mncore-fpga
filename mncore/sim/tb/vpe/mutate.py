@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Mutation check of the WP34 tests: each mutation of the virtual-PE RTL must make its suite fail.
 
-    python mncore/sim/tb/vpe/mutate.py [--only NAME,...] [-j 4]
+    python mncore/sim/tb/vpe/mutate.py [--only NAME,...] [-j 4] [--sim iverilog|verilator]
 
 Every mutation changes one line of the RTL (a copy in build/mut/<name>/), recompiles tb_core with the
 defines of the unit that should catch it (vpe/mab: the WP30 4-PE programs on one virtual MAB; vpe: the M2
@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures as cf
-import subprocess
+import os
 import sys
 from pathlib import Path
 
@@ -21,6 +21,10 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 sys.path.insert(0, str(ROOT / "mncore" / "tools"))
 import simrun  # noqa: E402  (also puts OSS CAD Suite on PATH)
+sys.path.insert(0, str(ROOT / "mncore" / "sim" / "verilator"))
+import vl  # noqa: E402  (WP43: --sim verilator)
+
+SIM = {"sim": "iverilog", "jobs": None}
 
 VPE = "mncore/rtl/vpe/mn_vpe.v"
 CTX = "mncore/rtl/vpe/mn_vpe_ctx.v"
@@ -99,18 +103,12 @@ def run_mutation(m):
     (mdir / Path(path).name).write_text(src.replace(old, new), encoding="utf-8", newline="\n")
     files, cfg = unit_cfg(unit)
     files = [(mdir / Path(path).name).as_posix() if f == path else f for f in files]
-    vvp = mdir / "sim.vvp"
-    cmd = ["iverilog", "-g2012", "-Wall", "-Wno-timescale", "-o", str(vvp)]
-    cmd += [f"-I{d}" for d in cfg["incdir"]] + [f"-D{d}" for d in cfg["define"]] + ["-s", cfg["top"]] + files
-    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
-    if r.returncode:
-        return name, what, "COMPILE ERROR " + (r.stdout + r.stderr)[-300:]
-    try:
-        # +stopfail: the script ends at the first mismatch (a detected mutation does not run the rest)
-        r = subprocess.run(["vvp", "-n", str(vvp), "+quiet", "+stopfail", "+maxclk=3000000"], cwd=ROOT,
-                           capture_output=True, text=True, timeout=14400)
-        out = r.stdout
-    except subprocess.TimeoutExpired:
+    # +stopfail: the script ends at the first mismatch (a detected mutation does not run the rest)
+    st, out, _ = vl.compile_run(SIM["sim"], files, cfg, ["+quiet", "+stopfail", "+maxclk=3000000"], mdir,
+                                timeout=14400, jobs=SIM["jobs"])
+    if st == "compile error":
+        return name, what, "COMPILE ERROR " + out[-300:]
+    if st == "timeout":
         return name, what, "detected (timeout)"
     verdicts = [ln for ln in out.splitlines() if ln.startswith(("PASS", "FAIL"))]
     v = verdicts[-1] if verdicts else "no verdict"
@@ -124,7 +122,10 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--only", help="comma separated mutation names")
     ap.add_argument("-j", "--jobs", type=int, default=4)
+    ap.add_argument("--sim", choices=("iverilog", "verilator"), default="iverilog",
+                    help="WP43: build the mutants with Verilator (mncore/sim/verilator/vl.py)")
     a = ap.parse_args(argv)
+    SIM.update(sim=a.sim, jobs=max(1, (os.cpu_count() or 4) // a.jobs))
     only = set(a.only.split(",")) if a.only else None
     muts = [m for m in MUTATIONS if not only or m[0] in only]
     ok = True

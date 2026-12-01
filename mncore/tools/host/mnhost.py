@@ -803,7 +803,7 @@ class RunResult:
 
 
 def execute_program(dev: Device, prog: AsmProgram, topo: Topology, smap: SpaceMap | None = None,
-                    run_timeout: float = 30.0, log=None) -> RunResult:
+                    run_timeout: float = 30.0, log=None, window: int = 0) -> RunResult:
     """Execute a parsed .asm (PROTOCOL.md section 6): RESET (the core clears the PE state), IMEM load in
     windows of the device depth, RUN segments split at the d lines, d set -> WR_MEM, d get -> RD_MEM.
 
@@ -816,7 +816,9 @@ def execute_program(dev: Device, prog: AsmProgram, topo: Topology, smap: SpaceMa
     the entry number in the window, the window base is added in stats["e_range_word"]).  A RUN that stops
     with WAIT (reason 4, WP33 / WP37: a wait without a completed MV of its tag; the official emulator
     blocks there for ever) ends the RUNs and the d sets, but the later d gets still read the state, like
-    the emulator's dump; stop is that STATUS (stats["wait_word"] the entry)."""
+    the emulator's dump; stop is that STATUS (stats["wait_word"] the entry).
+    window > 0 (WP43): the d set / d get frames are pipelined (Device._pipeline; mnrun uses 4096), instead of
+    one request and its response at a time."""
     smap = smap or SpaceMap(dev.info())
     inf = dev.info()
     depth = inf.imem_depth
@@ -881,14 +883,14 @@ def execute_program(dev: Device, prog: AsmProgram, topo: Topology, smap: SpaceMa
                 res.stats["dropped"] += len(words) - len(keep)
                 for run in _runs(keep):
                     sp, lc, a0 = smap.target(d.space, f, run[0][0])
-                    dev.write(sp, lc, a0, [v for _, v, _ in run], mask=run[0][2])
+                    dev.write(sp, lc, a0, [v for _, v, _ in run], mask=run[0][2], window=window)
             else:
                 res.stats["gets"] += 1
                 units = get_units(d)
                 vals: dict[int, int] = {}
                 for run in _addr_runs(lw for _, _, lw, _ in units if lw is not None and lw < dep):
                     sp, lc, a0 = smap.target(d.space, f, run[0])
-                    got = dev.read(sp, lc, a0, len(run))
+                    got = dev.read(sp, lc, a0, len(run), window=window)
                     res.stats["read_words"] += len(run)
                     vals.update(zip(run, got))
                 lt = loc_text(d.space, f)
