@@ -41,13 +41,40 @@ regress = hv.regress
 hv.DESIGN_ID = 0x08            # mn_top_m4
 hv.__doc__ = __doc__
 _vpe_tag = hv.rtl_tag
-RTL_TAG = [""]
+RTL_TAG = [None]               # --rtl-tag; None: from INFO (below)
 BUILD = [None]
+INFO = [None]                  # the device's last INFO (Device.info, wrapped below)
+_info = mnhost.Device.info
+
+
+def _keep_info(self, *a, **k):
+    inf = _info(self, *a, **k)
+    INFO[0] = inf
+    return inf
+
+
+mnhost.Device.info = _keep_info
 
 
 def rtl_tag(units: int, fpalu: int, mau: int, bfn: int, replica: int) -> str:
-    """the run.py table of the M4 configuration: the VPE tag and RTL_TAG (--rtl-tag)"""
-    return _vpe_tag(units, fpalu, mau, bfn, replica) + RTL_TAG[0]
+    """the run.py table of the M4 configuration: the VPE tag and RTL_TAG (--rtl-tag). Without --rtl-tag: "" for a
+    device without the matrix (simexec.COMMITTED: results_m4l2.tsv with the WP45 memories, results_vpe16.tsv for
+    M3's), and for one with the matrix (INFO flag bit 6) the tag of the regression configuration m4 (WP47:
+    --vpe 16 --define TB_UX=3 --define TB_L2SD=1 --define TB_L1AW=11 --define TB_VMAT=1, results_m4.tsv)."""
+    tag = RTL_TAG[0]
+    if tag is None:
+        inf = INFO[0]
+        mat = inf is not None and (inf.flags >> 6) & 1
+        tag = ""
+        if mat:
+            mem = regress.unit_depth_defines(inf.space_depth.get(mnhost.SPACES["L1BM"], 0),
+                                             inf.space_depth.get(mnhost.SPACES["L2BM"], 0)) \
+                if hasattr(regress, "unit_depth_defines") else []
+            # the order of all.py's m4 configuration: TB_UX, TB_L2SD, TB_L1AW, TB_VMAT
+            order = {"TB_L2SD": 0, "TB_L1AW": 1, "TB_L2AW": 2}
+            mem = sorted(mem, key=lambda d: order.get(d.split("=", 1)[0], 9))
+            tag = "_TB_UX3" + "".join(f"_{d.replace('=', '')}" for d in mem) + "_TB_VMAT1"
+    return _vpe_tag(units, fpalu, mau, bfn, replica) + tag
 
 
 hv.rtl_tag = rtl_tag
