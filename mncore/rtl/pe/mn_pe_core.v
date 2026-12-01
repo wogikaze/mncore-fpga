@@ -139,6 +139,11 @@
 // UX = 3: as UX = 2, and the L1BM of mn_core runs the lanes of its reductions on the unit (rx_*, mn_l1bm
 //   RRN = 3; the result is bx_z[63:0]) while it commits, when the PEs are done.
 // UX = 0: as before (the bx_* / rx_* inputs are not used).
+//
+// UX with MAT = 1 (WP46, the matrix on the virtual PEs of M3: mn_vpe VMAT): the matrix unit of mn_mab works as
+// with MAT alone (?mwrite, the transposed read, $mreadf, the matrix MAU); the matrix MAU's result register is
+// the MAU result of the cycle (as without the vector MAU: the next cycle is asked for after this one is
+// collected), the vector MAU instructions stay on mn_ux. Without MAT (or UX = 0) everything is as before.
 `default_nettype none
 module mn_pe_core #(
     parameter LM_AW  = 9,   // LM0/LM1 depth = 2**LM_AW long words per PE (contract LM_DEPTH; chip 11)
@@ -630,14 +635,17 @@ module mn_pe_core #(
     assign xg_valid = g_on & glow[0] & rdo_q;
     assign xg_cycle = iss_c;
     assign xg_x     = gbus_xy;
-    // check-only pass of a matrix MAU word: its x (MAU input a) of cycle iss_c
+    // check-only pass of a matrix MAU word: its x (MAU input a) of cycle iss_c; h with exta (the `r` of x, e.g.
+    // `hmfma $lx $llr[..]r ...`): the 4 singles of the port rounded to 4 halves, as the `r` of ?mwrite (WP46: seen
+    // in problems/challenge/18.inversion-small, which the 1-MAB matrix set did not have)
     assign mg_valid = MX & g_on & glow[2] & rdo_q;
     assign mg_cycle = iss_c;
-    assign mg_x     = gbus[127:64];
+    assign mg_x     = (mau_exta & (mau_dmode == 2'b10)) ? gbus_rr[127:64] : gbus[127:64];
     assign fr_req   = g_req & fr_g & ~fr_rdy;
     assign fr_sel   = (gcode == 4'd11);
     assign fr_cycle = iss_c;
-    assign fr_acc   = g_on & fr_g;
+    // (UX: the port goes into the unit a word per clock; the value is taken with the last word)
+    assign fr_acc   = g_on & fr_g & g_last;
     // normal step with a PE -> L1BM transfer: the L1BM operand of cycle iss_c, straight from the bus
     assign ls_we    = BX & g_on & glow[5];
     assign ls_cycle = iss_c;
@@ -655,7 +663,10 @@ module mn_pe_core #(
     // the matrix unit: one request per cycle, done after its work (mt_done / mw_done). Without the
     // vector MAU its result register is the MAU result of the cycle: the next cycle is asked for
     // after this one is collected.
-    assign mt_req   = iss_on & mt_on & ~mt_isd & (~MXS | (coll_c == iss_c));
+    // (with the shared unit there is no MAU result buffer either: as MXS; and the matrix unit's rounding jobs on the
+    // unit (mn_mab_mat RUX) come after the cycle's ALU job, whose operands they overwrite)
+    wire mt_ux_ok;
+    assign mt_req   = iss_on & mt_on & ~mt_isd & ((~MXS & ~UXE) | (coll_c == iss_c)) & mt_ux_ok;
     assign mw_req   = iss_on & mw_on & ~mw_isd;
     assign mt_cycle = iss_c;
     assign mt_y     = pc;
@@ -726,13 +737,19 @@ module mn_pe_core #(
             assign mau_ir = cyc_ok & ~u_busy & ~fp_go & (~fp_cyc | u_fpd);
             wire         mu_go  = mau_iv & mau_ir;
             wire         bf_go  = ~step & bx_start & ~u_busy;
+            // MX (WP46, mn_mab_mat RUX): during the step of a matrix MAU word, mn_mab's bx_* port is the matrix
+            // unit's: its rounding job (kind 6) with the inputs it writes (the step's gather is over by then)
+            reg          u_mrj;
+            wire         mr_go  = MX & step & mt_on & bx_start & ~u_busy & ~fp_go;
+            wire         cw_mx  = MX & step & bx_we;
             // UX = 3: a reduction lane of the L1BM (kind 5), taken when the unit is idle
             reg          rx_pend, u_rxj;
-            wire         rx_go  = UXR & (rx_start | rx_pend) & ~u_busy & ~fp_go & ~mu_go & ~bf_go;
+            wire         rx_go  = UXR & (rx_start | rx_pend) & ~u_busy & ~fp_go & ~mu_go & ~bf_go & ~mr_go;
             // the ALU job: kind 1, or an imm (UX = 2): kind 3 / 4 (u) with the payload as its word
             wire         is_imm = UXI & (alu_aluop == 5'b11111);
             wire [2:0]   u_kind = fp_go ? (is_imm ? (alu_uns ? 3'd4 : 3'd3) : 3'd1) : bf_go ? 3'd2 :
-                                  rx_go ? 3'd5 : 3'd0;
+                                  rx_go ? 3'd5 : mr_go ? 3'd6 : 3'd0;
+            assign mt_ux_ok = ~fp_cyc | u_fpd;
             // dvfma / dvmul u / d: only PE 0, 1 (u) or 2, 3 (d) multiply (mn_mau_vec q_mul)
             wire         nomul  = (mau_dmode == 2'b00) & ~mau_passa & (mau_mdw_side != pos_p[1]);
             wire [31:0]  j_mau  = {17'd0, mau_extc, mau_extb, mau_exta, mau_signc, mau_signb, mau_signa, nomul,
@@ -751,11 +768,12 @@ module mn_pe_core #(
                 endcase
             end
             mn_ux #(.EXT(UXR ? 1 : 0)) u_ux (
-                .clk(clk), .rst(rst), .start(fp_go | mu_go | bf_go | rx_go), .kind(u_kind),
+                .clk(clk), .rst(rst), .start(fp_go | mu_go | bf_go | rx_go | mr_go), .kind(u_kind),
                 .job((fp_go & is_imm) ? d_imm32 : (fp_go | bf_go) ? j_alu : rx_go ? {9'd0, rx_job} : j_mau),
                 .busy(u_busy), .done(u_done),
-                .cw_en(step ? (g_on & g_toux) : bx_we), .cw_addr(step ? (gbase | {3'd0, gw}) : bx_addr),
-                .cw_data(step ? gword : bx_wdata),
+                .cw_en((step & ~cw_mx) ? (g_on & g_toux) : bx_we),
+                .cw_addr((step & ~cw_mx) ? (gbase | {3'd0, gw}) : bx_addr),
+                .cw_data((step & ~cw_mx) ? gword : bx_wdata),
                 .za(u_za), .zm(u_zm), .fa(u_fa), .fm(u_fm), .yield(u_yield), .yack(bx_yack),
                 .xi(rx_idx), .ev(rx_val));
             always @(posedge clk) begin
@@ -764,12 +782,14 @@ module mn_pe_core #(
                     u_bfj   <= 1'b0;
                     u_fpd   <= 1'b0;
                     u_rxj   <= 1'b0;
+                    u_mrj   <= 1'b0;
                     rx_pend <= 1'b0;
                 end else begin
-                    if (fp_go | mu_go | bf_go | rx_go) begin
+                    if (fp_go | mu_go | bf_go | rx_go | mr_go) begin
                         u_fpj <= fp_go;
                         u_bfj <= bf_go;
                         u_rxj <= rx_go;
+                        u_mrj <= mr_go;
                     end
                     rx_pend <= UXR & (rx_start | rx_pend) & ~rx_go;
                     if (fp_go) u_fpd <= 1'b0;
@@ -781,19 +801,24 @@ module mn_pe_core #(
             assign fp_z    = u_za;
             assign fp_f    = u_fa;
             assign fp_err  = 1'b0;
-            assign mau_got = u_done & ~u_fpj & ~u_bfj & ~u_rxj;
+            // WP46 (MX): a matrix MAU word's result is the matrix unit's result register (held until its next
+            // request, which waits for the collect: mt_req)
+            assign mau_got = (u_done & ~u_fpj & ~u_bfj & ~u_rxj & ~u_mrj) | mt_got;
             assign rx_busy = UXR & (rx_pend | (u_busy & u_rxj));
             assign rx_done = UXR & u_done & u_rxj;
-            assign maub_rd = {u_fm, u_zm};
+            assign maub_rd = (MX & mat_act) ? {mt_flags, mt_z} : {u_fm, u_zm};
             assign bx_busy  = u_busy;
-            assign bx_done  = u_done & u_bfj;
+            assign bx_done  = u_done & (u_bfj | u_mrj);
             assign bx_yield = u_yield;
-            assign bx_z     = u_za;
+            // (the rounding job's result is its ZM word 0, read by mn_mab_mat from bx_z[127:96]: ZA holds the
+            // cycle's ALU result until the collect)
+            assign bx_z     = {u_mrj ? u_zm[127:96] : u_za[127:96], u_za[95:0]};
             /* verilator lint_off UNUSEDSIGNAL */
             // the units' own operand registers and the matrix ports have no reader with the shared unit
             wire unused_ux = ^{pa, pb, pc, mt_got, mau_isela, mau_iselb, mau_iselc};
             /* verilator lint_on UNUSEDSIGNAL */
         end else begin : g_noux
+            assign mt_ux_ok = 1'b1;
             assign ux_busy  = 1'b0;
             assign bx_busy  = 1'b0;
             assign bx_done  = 1'b0;
@@ -1164,8 +1189,8 @@ module mn_pe_core #(
 
 `ifndef SYNTHESIS
     initial begin
-        if (UX != 0 && (FPALU != 1 || MAU == 0 || MAT != 0))
-            $display("mn_pe_core: ERROR UX needs FPALU = 1, MAU = 1 and MAT = 0");
+        if (UX != 0 && (FPALU != 1 || MAU == 0))
+            $display("mn_pe_core: ERROR UX needs FPALU = 1 and MAU = 1");
     end
     // simulation checks of the internal protocol
     always @(posedge clk) begin

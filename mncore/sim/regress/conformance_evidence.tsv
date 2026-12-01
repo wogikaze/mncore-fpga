@@ -277,5 +277,18 @@ m3	research/experiments/resched/48.matmul/p1.vsm	E_RANGE as rust	range 15	L1BM b
 m3	research/experiments/resched/dram-sweep/23.dram-dl-256-1024/base.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
 m3	research/experiments/resched/dram-sweep/26.dram-dl-16-1024/base.vsm	E_RANGE as rust	range 4	L2BM beyond 2,048 long words						
 m3	viz/core/benchmarks/mnist_train_step.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
-m4l2	problems/challenge/20.fizzbuzz/lpha100.vsm	mismatch (rust parse_error)	parse_error	rtl 0 where it differs (units)	4480					DRAM,L2BM
-m4l2	research/experiments/resched/48.matmul/p1.vsm	E_RANGE as rust	range 15	L1BM beyond 2,048 long words						
+m4mat	docs/mnist-golf/submissions/48.matmul-tra-pkg-lmdram-16-256-1024.vsm	E_RANGE as rust	range 20	L1BM beyond 1,024 long words						
+m4mat	mncompile/benchmarks/results/48.matmul-tra-pkg-lmdram-16-256-1024/kernel.vsm	E_RANGE as rust	range 64	L2BM beyond 2,048 long words						
+m4mat	problems/48.matmul-tra-pkg-lmdram-16-256-1024/answer.vsm	E_RANGE as rust	range 18	L1BM beyond 1,024 long words						
+m4mat	problems/48.matmul-tra-pkg-lmdram-16-256-1024/main.vsm	E_RANGE as rust	range 20	L1BM beyond 1,024 long words						
+m4mat	research/experiments/constants/del_42.vsm	mismatch	ok		5697	1370	4327	1370	0000000000000000/0000000000000030;0000000000000000/0000000000000031;0000000000000000/0000000000000032;0000000000000000/0000000000000033;0000000000000000/0000000000000034;0000000000000000/0000000000000035;0000000000000000/0000003000000030;0000000000000000/0000003000000031;...	DRAM,GRF1,L1BM,L2BM,LM0,OMR
+m4mat	research/experiments/resched/48.matmul/base.vsm	E_RANGE as rust	range 20	L1BM beyond 1,024 long words						
+m4mat	research/experiments/resched/48.matmul/best.vsm	E_RANGE as rust	range 18	L1BM beyond 1,024 long words						
+m4mat	research/experiments/resched/48.matmul/c5.vsm	E_RANGE as rust	range 19	L1BM beyond 1,024 long words						
+m4mat	research/experiments/resched/48.matmul/c6.vsm	E_RANGE as rust	range 18	L1BM beyond 1,024 long words						
+m4mat	research/experiments/resched/48.matmul/p1.vsm	E_RANGE as rust	range 15	L1BM beyond 1,024 long words						
+m4mat	research/experiments/resched/48.matmul/sh1.vsm	E_RANGE as rust	range 19	L1BM beyond 1,024 long words						
+m4mat	research/experiments/resched/48.matmul/t2.vsm	E_RANGE as rust	range 20	L1BM beyond 1,024 long words						
+m4mat	viz/core/benchmarks/mnist_train_step.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m4l2	problems/challenge/20.fizzbuzz/lpha100.vsm	mismatch (rust parse_error)		no RTL dump						
+m4l2	research/experiments/resched/48.matmul/p1.vsm	E_RANGE as rust								

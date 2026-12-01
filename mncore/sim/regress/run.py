@@ -38,6 +38,9 @@ all.py (every configuration in one command).
    the implemented PEs (LM0 / LM1 2**lm-aw, GRF0 / GRF1, T, OMR) and the L1BM / L2BM / DRAM of the M2
    probe; the reference is the official (pass b) or the reduced-topology Rust simulator (pass c), as
    --m2 (topology l2b=1,l1b=1,mab=N_MAB,lm=2**lm-aw). Results in build/vpe<N_MAB>_lm<lm-aw>/.
+   --vpe N --matrix (WP46): only the programs the official ran that have the matrix group; with
+   --define TB_VMAT=1 (mn_core VMAT: the matrix register of every virtual MAB in the SDRAM) and TB_UX=3 this is
+   the configuration m4mat (M3 with the matrix).
 
 --pes 1 (default, WP20): the 1-PE core (mn_core N_PE = 1, LM 512 long words), PE n0c0b0m0p0.
 --pes 4 (WP30): one MAB of 4 PEs on the time-multiplexed core (mn_core N_PE = 4, LM_AW = 8:
@@ -992,6 +995,11 @@ def main(argv=None) -> int:
     def selected(r) -> bool:
         reasons = set(filter(None, r.get("pe1_reason", "").split(";")))
         if a.vpe and not a.m2:
+            if a.matrix:
+                # WP46 (m4mat: --vpe 16 --matrix --define TB_VMAT=1): the programs the official ran that have the
+                # matrix group (?mwrite / ?mread / ?mfma, msl / msr)
+                return r.get("official") == "ok" and any(
+                    x.startswith("groups:") and "matrix" in x.split(":", 1)[1].split("+") for x in reasons)
             return r.get("official") == "ok"     # WP34: every program the official ran
         if a.m2:
             return r.get("official") == "ok" and m2_ok(reasons)
@@ -1014,7 +1022,7 @@ def main(argv=None) -> int:
     if a.m2:
         what = "left out of pe1 for the l1bm / l2bm / mv groups" + (" (with matrix)" if a.matrix else "")
     if a.vpe and not a.m2:
-        what = "that the official ran"
+        what = "that the official ran" + (" with the matrix group" if a.matrix else "")
     if a.vpe:
         what += f" on the virtual PEs: {N_MAB} MAB(s), LM {LM_LW} long words"
     log(f"[regress] {len(rows)} programs {what}")

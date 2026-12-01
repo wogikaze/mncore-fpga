@@ -145,6 +145,9 @@ module mn_core #(
     parameter [19:0] GRF_BASE  = 20'hA0000,   // VPE: the region in the SDRAM (long words, aligned)
     parameter [19:0] CTX_BASE  = 20'hA8000,
     parameter [19:0] LM_BASE   = 20'hC0000,
+    parameter VMAT    = 0,           // VPE (WP46): 1 the matrix register of every virtual MAB, in the SDRAM at
+                                     //    MAT_BASE (mn_vpe VMAT; with UX = 3 the M3 core with the matrix)
+    parameter [19:0] MAT_BASE  = 20'hA9000,   // VMAT: 16 MABs x 256 long words (0xA9000 .. 0xA9FFF)
     parameter L2SD    = 0,           // M2 (WP45): 1 the L2BM in the SDRAM at L2_BASE (mn_l2bm SD = 1; use L2_AW = 15,
                                      //    the chip's 32,768 long words, and VPE = 1: SDCLR clears the VPE region)
     parameter [19:0] L2_BASE   = 20'hB0000,   // L2SD: the L2BM region of the SDRAM (long words, aligned to 2**15)
@@ -497,6 +500,7 @@ module mn_core #(
             /* verilator lint_on UNUSEDSIGNAL */
             mn_vpe #(.LM_AW(LM_AW), .GRF_AW(GRF_AW), .FPALU(FPALU), .MAU(MAU), .BFN(BFN), .MAT(MAT),
                      .BM(MU ? 1 : 0), .N_MAB(NM), .UX(UX),
+                     .VMAT(VMAT), .MAT_BASE(MAT_BASE),
                      .POS_N({30'd0, PE_LOC[11:10]}), .POS_C({31'd0, PE_LOC[9]}), .POS_B({29'd0, PE_LOC[8:6]}),
                      .POS_M({28'd0, PE_LOC[5:2]}), .GRF_BASE(GRF_BASE), .CTX_BASE(CTX_BASE),
                      .LM_BASE(LM_BASE), .CXALL(VPE_CXALL)) u_vpe (
@@ -531,12 +535,16 @@ module mn_core #(
             wire        u_rx_busy, u_rx_done;   // one MAB: the L1BM reductions are its own (RRN 1 / 2)
             wire [63:0] u_rx_res;
             wire [4:0]  u_rx_idx;
+            wire        u_mx_used;   // VMAT (WP46): the virtual PEs only
+            wire [63:0] u_mx_q;
             /* verilator lint_on UNUSEDSIGNAL */
             mn_mab #(.LM_AW(LM_AW), .GRF_AW(GRF_AW), .FPALU(FPALU), .MAU(MAU), .N_PE(N_PE), .BFN(BFN),
                      .MAT(MAT), .BM(MU ? 1 : 0), .UX(UX),
                      .POS_N({30'd0, PE_LOC[11:10]}), .POS_C({31'd0, PE_LOC[9]}), .POS_B({29'd0, PE_LOC[8:6]}),
                      .POS_M({28'd0, PE_LOC[5:2]}), .POS_P(0)) u_mab (
                 .clk(clk), .rst(rst),
+                .mx_used(u_mx_used), .mx_we(1'b0), .mx_wa(8'd0), .mx_wd(64'd0), .mx_re(1'b0), .mx_ra(8'd0),
+                .mx_q(u_mx_q),
                 .start(pe_start), .ready(pe_ready), .jw(jw), .vm(4'd0), .chk_only(1'b0), .nochk(1'b0),
                 .cx_use(u_cx_use), .done(pe_done), .st(pe_st), .st_field(pe_field),
                 .trap_wr(trap_wr), .trap_mem(trap_mem), .trap_cycle(trap_cycle), .trap_addr(trap_addr),
