@@ -17,6 +17,12 @@ RRN の縮約、折り返しレジスタ `$lbi`、フォワーディングレジ
 | --- | --- | --- |
 | `N_MAB` | 1 | L1B の MAB 数（1〜16、契約 §3）。MAB 0〜N_MAB-1 が存在する |
 | `AW` | 10 | L1BM の深さ 2^AW 長語（契約 `L1BM_DEPTH` = 1024。実チップは 13）。WP45 の M4 の記憶は 11（2,048 長語、BSRAM 8。`mn_core` の `L1_AW`、L2BM の範囲検査 `L1AW` も同じ値。リセット後の消去は 2,048 クロック） |
+
+`BS` = 1 の BSRAM 版のバッファ（ソースバッファ、`$lbf`、`$lbi`）は、少なくとも 256 項目にした（WP45。アドレスは上位を 0 で伸ばす）。項目の数が N_MAB で決まる 16 項目のままだと、yosys は LUT RAM に置くため。
+
+- 1 MAB でも BSRAM に置ける。`mn_core` の `L1BS` = 1 で、BS = 1、RRN 1（UX ≥ 3 では 3）、`mn_vpe` の `LBS` = 1 になる。
+- 費用: 1 MAB の M4（UX 3）で RAM16SDP4 −96、BSRAM +12、LUT 換算 −1,447。
+- 16 MAB では項目の数が同じ 256 なので、回路は変わらない。
 | `RRN` | 1 | 1: 縮約に `mn_l1bm_rrn` を使う（任意の N_MAB）。2: N_MAB = 1 専用の小さな縮約（各レーンが MAB 0 の値と 0 の縮約になることを使う）。0: 縮約を持たない（l1bmr / l1bmr4 は E_UNSUPPORTED） |
 | `CLEAR` | 1 | 1: リセット後に L1BM と `$lbi` を 0 にする（2^AW クロック、その間 `idle` = 0） |
 | `REPLICA` | 0 | 1: 複製規則（WP37、`mncore/wp/WP-3x.md` の M2 の判断）。存在しない MAB m を MAB m mod N_MAB の複製とみなす（下の「存在しない MAB」）。N_MAB は 2 のべき |

@@ -4,7 +4,8 @@
     python mncore/sim/tb/m4l2/lint_cfg.py [-j N]
 
 mn_core through mn_m4l2_harness (M3's parameters with L2SD = 1, L2_AW = 15, L1_AW = 11) and its variants: DAR,
-SDCLR = 0, one MAB, the separate units (UX 0 / 1), L2SD = 0 with L1_AW 11 (M3 + the L1BM of 2,048 long words);
+SDCLR = 0, one MAB (also with L1BS = 1: the L1BM buffers in BSRAM), the separate units (UX 0 / 1), L2SD = 0 with
+L1_AW 11 (M3 + the L1BM of 2,048 long words); mn_core with one MAB and L1BS (also with MAT, and L1BS without VPE);
 mn_core directly (the BSRAM M2 with L1_AW 11); mn_l2bm on its own with SD = 1 / 0 (AW 15 / 11, RRN 0 / 1 / 2 / 3,
 DAR 0 / 1, N_L1B 8 with SD). Prints one line per configuration and PASS / FAIL at the end. The configurations
 of WP34 / WP37: mncore/sim/tb/vpe/lint_cfg.py, mncore/sim/tb/m2/lint_cfg.py.
@@ -34,6 +35,9 @@ def main() -> int:
             ("mn_m4l2_harness", dict(L2_DAR=1), files, inc),
             ("mn_m4l2_harness", dict(SDCLR=0), files, inc),
             ("mn_m4l2_harness", dict(N_MAB=1), files, inc),
+            ("mn_m4l2_harness", dict(N_MAB=1, L1BS=1), files, inc),
+            ("mn_m4l2_harness", dict(N_MAB=1, L1BS=1, L2SD=0, L2_AW=11, L1_AW=10), files, inc),
+            ("mn_m4l2_harness", dict(L1BS=1), files, inc),
             ("mn_m4l2_harness", dict(L2SD=0, L2_AW=11), files, inc),
             ("mn_m4l2_harness", dict(L2SD=0, L2_AW=11, L1_AW=10), files, inc),
             ("mn_m4l2_harness", dict(L2_AW=11), files, inc),
@@ -43,7 +47,11 @@ def main() -> int:
              vfiles, vinc),
             ("mn_core", dict(N_PE=4, VPE=1, M2=1, N_MAB=1, LM_AW=11, L2SD=1, L2_AW=15, L1_AW=11, L2_DAR=1),
              vfiles, vinc),
-            ("mn_core", dict(N_PE=4, VPE=1, M2=1, N_MAB=16, LM_AW=11, L1_AW=11), vfiles, vinc)]
+            ("mn_core", dict(N_PE=4, VPE=1, M2=1, N_MAB=16, LM_AW=11, L1_AW=11), vfiles, vinc),
+            ("mn_core", dict(N_PE=4, VPE=1, M2=1, N_MAB=1, LM_AW=11, L1_AW=11, L2SD=1, L2_AW=15, L1BS=1), vfiles, vinc),
+            ("mn_core", dict(N_PE=4, VPE=1, M2=1, N_MAB=1, LM_AW=11, MAT=1, L1BS=1), vfiles, vinc),
+            ("mn_core", dict(N_PE=4, VPE=0, M2=1, LM_AW=8, L1BS=1), vfiles, vinc),
+            ("mn_vpe", dict(N_MAB=1, BM=1, L1BS=1), vfiles, vinc)]
     for sd, aw in ((1, 15), (0, 11)):
         for rrn, dar in ((2, 0), (2, 1), (1, 0), (0, 0), (3, 0)):
             cfgs.append(("mn_l2bm", dict(N_L1B=1, AW=aw, L1AW=11, RRN=rrn, DAR=dar, SD=sd), l2files, inc))
