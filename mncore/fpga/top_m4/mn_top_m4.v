@@ -73,6 +73,8 @@ module mn_top_m4 #(
     parameter integer CL        = 2,
     parameter integer RDX       = (SDR_SYNC != 0) ? 0 : 1,
     parameter HASH          = 1,
+    parameter HOST_DIVW     = 16,         // brd_host_if DIVW (WP47: 16 bits of the Q8 bit period, i.e. 106 kbaud and
+                                          // up at 27 MHz; the default 24 of the other designs reaches 1.6 kbaud)
     parameter LED_DIM_BITS  = 10
 ) (
     input  wire        clk,
@@ -158,7 +160,7 @@ module mn_top_m4 #(
     wire [31:0] core_steps;
     wire        dbg_rx_byte, dbg_tx_byte, dbg_err, dbg_probation;
     brd_host_if #(
-        .CLK_HZ(CLK_HZ), .BAUD(BAUD), .TIMEOUT_CYC(TIMEOUT_CYC), .PROBATION_CYC(PROBATION_CYC),
+        .CLK_HZ(CLK_HZ), .BAUD(BAUD), .DIVW(HOST_DIVW), .TIMEOUT_CYC(TIMEOUT_CYC), .PROBATION_CYC(PROBATION_CYC),
         .DESIGN_ID(8'h08), .INFO_FLAGS(INFO_FL), .IMEM_DEPTH(IMEM_DEPTH),
         .TOPO(TOPO), .SPACE_DEPTH(SPACE_DEPTH), .HASH(HASH)
     ) u_host (
