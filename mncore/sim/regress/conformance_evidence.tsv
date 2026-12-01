@@ -1,0 +1,279 @@
+config	path	result	rust	cause	n_off	n_rust	n_off_rust	n_off_only	rust_pairs	spaces
+m2	docs/mnist-golf/submissions/23.dram-dl-256-1024.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m2	docs/mnist-golf/submissions/26.dram-dl-16-1024.vsm	E_RANGE as rust	range 4	L2BM beyond 2,048 long words						
+m2	mncompile/benchmarks/results/17.transpose-mab/kernel.vsm	E_RANGE as rust	range 36	LM0 beyond 512 words						
+m2	mncompile/benchmarks/results/23.dram-dl-256-1024/kernel.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m2	mncompile/benchmarks/results/26.dram-dl-16-1024/kernel.vsm	E_RANGE as rust	range 1	L2BM beyond 2,048 long words						
+m2	problems/23.dram-dl-256-1024/answer.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m2	problems/23.dram-dl-256-1024/main.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m2	problems/26.dram-dl-16-1024/answer.vsm	E_RANGE as rust	range 4	L2BM beyond 2,048 long words						
+m2	problems/26.dram-dl-16-1024/main.vsm	E_RANGE as rust	range 4	L2BM beyond 2,048 long words						
+m2	problems/27.dram-ul-16-1024/main.vsm	E_RANGE as rust	range 12	L2BM beyond 2,048 long words						
+m2	problems/challenge/16.count-up/answer.vsm	E_RANGE as rust	range 1	L1BM beyond 1,024 long words						
+m2	problems/challenge/16.count-up/main.vsm	E_RANGE as rust	range 1	L1BM beyond 1,024 long words						
+m2	problems/challenge/17.transpose-mab/answer.vsm	E_RANGE as rust	range 2	LM0 beyond 512 words						
+m2	problems/challenge/17.transpose-mab/main.vsm	E_RANGE as rust	range 2	LM0 beyond 512 words						
+m2	problems/challenge/19.inversion/answer.vsm	E_RANGE as rust	range 4	LM0 beyond 512 words						
+m2	problems/challenge/19.inversion/main.vsm	E_RANGE as rust	range 4	LM0 beyond 512 words						
+m2	problems/challenge/20.fizzbuzz/answer.vsm	E_RANGE as rust	range 9	LM0 beyond 512 words						
+m2	problems/challenge/20.fizzbuzz/lpha100.vsm	E_RANGE	parse_error	MV c2p d /n4096 beyond L2BM / PDM / DRAM						
+m2	research/experiments/fable52/v13_54.vsm	E_RANGE as rust	range 9	LM0 beyond 512 words						
+m2	research/experiments/fable52/v13_55.vsm	E_RANGE as rust	range 10	LM0 beyond 512 words						
+m2	research/experiments/fable52/v15_47.vsm	E_RANGE as rust	range 9	LM0 beyond 512 words						
+m2	research/experiments/fable52/v15_47_commented.vsm	E_RANGE as rust	range 9	LM0 beyond 512 words						
+m2	research/experiments/fable52/v15_47_fmt.vsm	E_RANGE as rust	range 9	LM0 beyond 512 words						
+m2	research/experiments/fable52/v15_48.vsm	E_RANGE as rust	range 8	LM0 beyond 512 words						
+m2	research/experiments/fable52/v15_49.vsm	E_RANGE as rust	range 10	LM0 beyond 512 words						
+m2	research/experiments/fable52/v15_50.vsm	E_RANGE as rust	range 13	LM0 beyond 512 words						
+m2	research/experiments/fable52/v15_51.vsm	E_RANGE as rust	range 11	LM0 beyond 512 words						
+m2	research/experiments/fable52/v3_75.vsm	E_RANGE as rust	range 23	LM0 beyond 512 words						
+m2	research/experiments/fable52/v4_60.vsm	E_RANGE as rust	range 16	LM0 beyond 512 words						
+m2	research/experiments/fable52/v4_62.vsm	E_RANGE as rust	range 23	LM0 beyond 512 words						
+m2	research/experiments/fable52/v4_65.vsm	E_RANGE as rust	range 19	LM0 beyond 512 words						
+m2	research/experiments/fable52/v4_66.vsm	E_RANGE as rust	range 16	LM0 beyond 512 words						
+m2	research/experiments/fable52/v5_59.vsm	E_RANGE as rust	range 21	LM0 beyond 512 words						
+m2	research/experiments/fable52/v8_58.vsm	E_RANGE as rust	range 26	LM0 beyond 512 words						
+m2	research/experiments/fable52/v9_55.vsm	E_RANGE as rust	range 15	LM0 beyond 512 words						
+m2	research/experiments/fable52/v9_57.vsm	E_RANGE as rust	range 15	LM0 beyond 512 words						
+m2	research/experiments/isa-analyst/progs/b_mvd.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m2	research/experiments/isa-analyst/progs/b_mvp_l2bm_par.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m2	research/experiments/isa-analyst/progs/b_mvp_l2bm_single.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m2	research/experiments/isa-analyst/progs/b_mvp_pdm.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m2	research/experiments/isa-analyst/progs/b_mvr.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m2	research/experiments/isa-analyst/progs/b_mvr2.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m2	research/experiments/isa-analyst/progs/b_mvr4.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m2	research/experiments/resched/16.count-up/base.vsm	E_RANGE as rust	range 1	L1BM beyond 1,024 long words						
+m2	research/experiments/resched/16.count-up/dbg.vsm	E_RANGE as rust	range 1	L1BM beyond 1,024 long words						
+m2	research/experiments/resched/16.count-up/proto_mv.vsm	E_RANGE as rust	range 1	L2BM beyond 2,048 long words						
+m2	research/experiments/resched/16.count-up/v1.vsm	E_RANGE as rust	range 29	L2BM beyond 2,048 long words						
+m2	research/experiments/resched/17.transpose-mab/base.vsm	E_RANGE as rust	range 2	LM0 beyond 512 words						
+m2	research/experiments/resched/27.dram-ul-16-1024/t1.vsm	E_RANGE as rust	range 9	L2BM beyond 2,048 long words						
+m2	research/experiments/resched/dram-sweep/23.dram-dl-256-1024/base.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m2	research/experiments/resched/dram-sweep/26.dram-dl-16-1024/base.vsm	E_RANGE as rust	range 4	L2BM beyond 2,048 long words						
+m2	solutions/02_fable_47.vsm	E_RANGE as rust	range 9	LM0 beyond 512 words						
+m2rep	docs/mnist-golf/submissions/12.divrow-vec.vsm	mismatch	ok		480	480	480	0		LM1
+m2rep	docs/mnist-golf/submissions/14.exp.vsm	mismatch	ok		16	76	76	0		LM1
+m2rep	docs/mnist-golf/submissions/16.onehot.vsm	mismatch	ok		101	60	60	48		LM1
+m2rep	docs/mnist-golf/submissions/18.dram-ul-256-16.vsm	mismatch	ok		704	448	704	0		DRAM,L2BM
+m2rep	docs/mnist-golf/submissions/20.dram-ul-256-16p.vsm	mismatch	ok		896	896	896	0		DRAM,L2BM
+m2rep	docs/mnist-golf/submissions/23.dram-dl-256-1024.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m2rep	docs/mnist-golf/submissions/26.dram-dl-16-1024.vsm	E_RANGE as rust	range 4	L2BM beyond 2,048 long words						
+m2rep	docs/mnist-golf/submissions/27.dram-ul-16-1024.vsm	mismatch	ok		3296	2272	3296	0		DRAM,L1BM,L2BM
+m2rep	docs/mnist-golf/submissions/31.dram-ul-256.vsm	mismatch	ok		360	360	168	192		DRAM,L1BM,L2BM
+m2rep	docs/mnist-golf/submissions/6.subrow-vec.vsm	mismatch	ok		448	448	448	0		LM1
+m2rep	docs/mnist-golf/submissions/8.sumcol.vsm	mismatch	ok		208	208	48	160		DRAM,L1BM,L2BM
+m2rep	mncompile/benchmarks/results/11.square-sum/kernel.vsm	mismatch	ok		12	12	12	0		L1BM,L2BM,LM1
+m2rep	mncompile/benchmarks/results/12.divrow-vec/kernel.vsm	mismatch	ok		960	960	960	0		L1BM,LM1
+m2rep	mncompile/benchmarks/results/16.count-up/kernel.vsm	mismatch	ok		18640	4304	18640	0		DRAM,L1BM,L2BM
+m2rep	mncompile/benchmarks/results/16.onehot/kernel.vsm	mismatch	ok		198	90	122	80		L1BM,LM1
+m2rep	mncompile/benchmarks/results/17.transpose-mab/kernel.vsm	E_RANGE as rust	range 36	LM0 beyond 512 words						
+m2rep	mncompile/benchmarks/results/18.dram-ul-256-16/kernel.vsm	mismatch	ok		704	448	704	0		DRAM,L2BM
+m2rep	mncompile/benchmarks/results/18.inversion-small/kernel.vsm	mismatch	ok		8	8	8	0		L1BM,LM1
+m2rep	mncompile/benchmarks/results/19.inversion/kernel.vsm	mismatch	ok		132	132	132	0		L1BM,L2BM,LM1
+m2rep	mncompile/benchmarks/results/20.dram-ul-256-16p/kernel.vsm	mismatch	ok		1440	1440	1440	0		DRAM,L1BM,L2BM
+m2rep	mncompile/benchmarks/results/20.fizzbuzz/kernel.vsm	mismatch	ok		4656	1076	4660	0		DRAM,L1BM,L2BM
+m2rep	mncompile/benchmarks/results/23.dram-dl-256-1024/kernel.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m2rep	mncompile/benchmarks/results/26.dram-dl-16-1024/kernel.vsm	E_RANGE as rust	range 1	L2BM beyond 2,048 long words						
+m2rep	mncompile/benchmarks/results/27.dram-ul-16-1024/kernel.vsm	mismatch	ok		4304	4304	4304	0		DRAM,L1BM,L2BM
+m2rep	mncompile/benchmarks/results/6.subrow-vec/kernel.vsm	mismatch	ok		960	960	960	0		L1BM,LM1
+m2rep	mncompile/benchmarks/results/8.sumcol/kernel.vsm	mismatch	ok		16	16	16	0		DRAM,L2BM
+m2rep	problems/12.divrow-vec/answer.vsm	mismatch	ok		480	480	480	0		LM1
+m2rep	problems/14.exp/answer.vsm	mismatch	ok		16	16	16	0		LM1
+m2rep	problems/16.onehot/answer.vsm	mismatch	ok		101	60	60	48		LM1
+m2rep	problems/18.dram-ul-256-16/answer.vsm	mismatch	ok		704	448	704	0		DRAM,L2BM
+m2rep	problems/18.dram-ul-256-16/main.vsm	mismatch	ok		704	448	704	0		DRAM,L2BM
+m2rep	problems/20.dram-ul-256-16p/answer.vsm	mismatch	ok		896	896	896	0		DRAM,L2BM
+m2rep	problems/23.dram-dl-256-1024/answer.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m2rep	problems/23.dram-dl-256-1024/main.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m2rep	problems/26.dram-dl-16-1024/answer.vsm	E_RANGE as rust	range 4	L2BM beyond 2,048 long words						
+m2rep	problems/26.dram-dl-16-1024/main.vsm	E_RANGE as rust	range 4	L2BM beyond 2,048 long words						
+m2rep	problems/27.dram-ul-16-1024/answer.vsm	mismatch	ok		3296	2272	3296	0		DRAM,L1BM,L2BM
+m2rep	problems/27.dram-ul-16-1024/main.vsm	E_RANGE as rust	range 12	L2BM beyond 2,048 long words						
+m2rep	problems/31.dram-ul-256/answer.vsm	mismatch	ok		360	360	168	192		DRAM,L1BM,L2BM
+m2rep	problems/6.subrow-vec/answer.vsm	mismatch	ok		416	416	416	0		LM1
+m2rep	problems/8.sumcol/answer.vsm	mismatch	ok		160	160	40	120		DRAM,L1BM,L2BM
+m2rep	problems/8.sumcol/main.vsm	mismatch	ok		32	32	32	0		DRAM,L2BM
+m2rep	problems/challenge/11.square-sum/answer.vsm	mismatch	ok		52	52	52	0		GRF0,GRF1,L1BM,LM1
+m2rep	problems/challenge/11.square-sum/main.vsm	mismatch	ok		52	52	52	0		GRF0,GRF1,L1BM,LM1
+m2rep	problems/challenge/16.count-up/answer.vsm	E_RANGE as rust	range 1	L1BM beyond 1,024 long words						
+m2rep	problems/challenge/16.count-up/main.vsm	E_RANGE as rust	range 1	L1BM beyond 1,024 long words						
+m2rep	problems/challenge/17.transpose-mab/answer.vsm	E_RANGE as rust	range 2	LM0 beyond 512 words						
+m2rep	problems/challenge/17.transpose-mab/main.vsm	E_RANGE as rust	range 2	LM0 beyond 512 words						
+m2rep	problems/challenge/19.inversion/answer.vsm	E_RANGE as rust	range 4	LM0 beyond 512 words						
+m2rep	problems/challenge/19.inversion/main.vsm	E_RANGE as rust	range 4	LM0 beyond 512 words						
+m2rep	problems/challenge/20.fizzbuzz/answer.vsm	E_RANGE as rust	range 9	LM0 beyond 512 words						
+m2rep	problems/challenge/20.fizzbuzz/lpha100.vsm	E_RANGE	parse_error	MV c2p d /n4096 beyond L2BM / PDM / DRAM						
+m2rep	problems/challenge/25.hsv2rgb/answer.vsm	mismatch	ok		60	68	76	4		GRF0,LM1,T
+m2rep	problems/challenge/25.hsv2rgb/main.vsm	mismatch	ok		60	68	76	4		GRF0,LM1,T
+m2rep	research/experiments/fable52/v13_54.vsm	E_RANGE as rust	range 9	LM0 beyond 512 words						
+m2rep	research/experiments/fable52/v13_55.vsm	E_RANGE as rust	range 10	LM0 beyond 512 words						
+m2rep	research/experiments/fable52/v15_47.vsm	E_RANGE as rust	range 9	LM0 beyond 512 words						
+m2rep	research/experiments/fable52/v15_47_commented.vsm	E_RANGE as rust	range 9	LM0 beyond 512 words						
+m2rep	research/experiments/fable52/v15_47_fmt.vsm	E_RANGE as rust	range 9	LM0 beyond 512 words						
+m2rep	research/experiments/fable52/v15_48.vsm	E_RANGE as rust	range 8	LM0 beyond 512 words						
+m2rep	research/experiments/fable52/v15_49.vsm	E_RANGE as rust	range 10	LM0 beyond 512 words						
+m2rep	research/experiments/fable52/v15_50.vsm	E_RANGE as rust	range 13	LM0 beyond 512 words						
+m2rep	research/experiments/fable52/v15_51.vsm	E_RANGE as rust	range 11	LM0 beyond 512 words						
+m2rep	research/experiments/fable52/v3_75.vsm	E_RANGE as rust	range 23	LM0 beyond 512 words						
+m2rep	research/experiments/fable52/v4_60.vsm	E_RANGE as rust	range 16	LM0 beyond 512 words						
+m2rep	research/experiments/fable52/v4_62.vsm	E_RANGE as rust	range 23	LM0 beyond 512 words						
+m2rep	research/experiments/fable52/v4_65.vsm	E_RANGE as rust	range 19	LM0 beyond 512 words						
+m2rep	research/experiments/fable52/v4_66.vsm	E_RANGE as rust	range 16	LM0 beyond 512 words						
+m2rep	research/experiments/fable52/v5_59.vsm	E_RANGE as rust	range 21	LM0 beyond 512 words						
+m2rep	research/experiments/fable52/v8_58.vsm	E_RANGE as rust	range 26	LM0 beyond 512 words						
+m2rep	research/experiments/fable52/v9_55.vsm	E_RANGE as rust	range 15	LM0 beyond 512 words						
+m2rep	research/experiments/fable52/v9_57.vsm	E_RANGE as rust	range 15	LM0 beyond 512 words						
+m2rep	research/experiments/isa-analyst/progs/b_mvd.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m2rep	research/experiments/isa-analyst/progs/b_mvp_l2bm_par.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m2rep	research/experiments/isa-analyst/progs/b_mvp_l2bm_single.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m2rep	research/experiments/isa-analyst/progs/b_mvp_pdm.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m2rep	research/experiments/isa-analyst/progs/b_mvr.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m2rep	research/experiments/isa-analyst/progs/b_mvr2.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m2rep	research/experiments/isa-analyst/progs/b_mvr4.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m2rep	research/experiments/isa-analyst/progs/e2_l1bmd_extent.vsm	mismatch	ok		240	180	240	0		L1BM
+m2rep	research/experiments/isa-analyst/progs/e2_multiwrite.vsm	mismatch	ok		60	45	60	0		L1BM
+m2rep	research/experiments/isa-analyst/progs/e2_three_mem.vsm	mismatch	ok		344	279	365	0		L1BM,L2BM
+m2rep	research/experiments/lowerbound/nine_word.vsm	mismatch	ok		3584	1256	4840	0		DRAM
+m2rep	research/experiments/packer/probes/p07_tag_2block.vsm	mismatch	ok		4712	987	4712	0		DRAM,L1BM,L2BM
+m2rep	research/experiments/packer/probes/p12_2block_pack.vsm	mismatch	ok		4712	1128	4712	0		DRAM,L1BM,L2BM
+m2rep	research/experiments/packer/probes/p12_final_2block.vsm	mismatch	ok		4712	1128	4712	0		DRAM,L1BM,L2BM
+m2rep	research/experiments/resched/11.square-sum/base.vsm	mismatch	ok		52	52	52	0		GRF0,GRF1,L1BM,LM1
+m2rep	research/experiments/resched/12.divrow-vec/best.vsm	mismatch	ok		480	480	480	0		LM1
+m2rep	research/experiments/resched/12.divrow-vec/p1.vsm	mismatch	ok		480	480	480	0		LM1
+m2rep	research/experiments/resched/14.exp/a14.vsm	mismatch	ok		16	16	16	0		LM1
+m2rep	research/experiments/resched/14.exp/exp14.vsm	mismatch	ok		16	16	16	0		LM1
+m2rep	research/experiments/resched/16.count-up/base.vsm	E_RANGE as rust	range 1	L1BM beyond 1,024 long words						
+m2rep	research/experiments/resched/16.count-up/dbg.vsm	E_RANGE as rust	range 1	L1BM beyond 1,024 long words						
+m2rep	research/experiments/resched/16.count-up/proto_mv.vsm	E_RANGE as rust	range 1	L2BM beyond 2,048 long words						
+m2rep	research/experiments/resched/16.count-up/v1.vsm	E_RANGE as rust	range 29	L2BM beyond 2,048 long words						
+m2rep	research/experiments/resched/16.onehot/c23.vsm	mismatch	ok		43	15	32	13		LM1
+m2rep	research/experiments/resched/17.transpose-mab/base.vsm	E_RANGE as rust	range 2	LM0 beyond 512 words						
+m2rep	research/experiments/resched/25.hsv2rgb/dbg.vsm	mismatch	ok		60	68	76	4		GRF0,LM1,T
+m2rep	research/experiments/resched/27.dram-ul-16-1024/base.vsm	mismatch	ok		3296	2272	3296	0		DRAM,L1BM,L2BM
+m2rep	research/experiments/resched/27.dram-ul-16-1024/c3.vsm	mismatch	ok		2272	2272	2272	0		DRAM,L1BM,L2BM
+m2rep	research/experiments/resched/27.dram-ul-16-1024/t1.vsm	E_RANGE as rust	range 9	L2BM beyond 2,048 long words						
+m2rep	research/experiments/resched/27.dram-ul-16-1024/v_bar.vsm	mismatch	ok		3296	2272	3296	0		DRAM,L1BM,L2BM
+m2rep	research/experiments/resched/27.dram-ul-16-1024/v_noimm.vsm	mismatch	ok		3296	2272	3296	0		DRAM,L1BM,L2BM
+m2rep	research/experiments/resched/27.dram-ul-16-1024/v_t1.vsm	mismatch	ok		3296	2272	3296	0		DRAM,L1BM,L2BM
+m2rep	research/experiments/resched/27.dram-ul-16-1024/v_t2.vsm	mismatch	ok		3296	2272	3296	0		DRAM,L1BM,L2BM
+m2rep	research/experiments/resched/6.subrow-vec/best.vsm	mismatch	ok		416	416	416	0		LM1
+m2rep	research/experiments/resched/6.subrow-vec/cand22.vsm	mismatch	ok		416	416	416	0		LM1
+m2rep	research/experiments/resched/6.subrow-vec/cand23.vsm	mismatch	ok		448	448	448	0		LM1
+m2rep	research/experiments/resched/8.sumcol/base.vsm	mismatch	ok		208	208	48	160		DRAM,L1BM,L2BM
+m2rep	research/experiments/resched/8.sumcol/best.vsm	mismatch	ok		160	160	40	120		DRAM,L1BM,L2BM
+m2rep	research/experiments/resched/8.sumcol/c6a.vsm	mismatch	ok		160	160	40	120		DRAM,L1BM,L2BM
+m2rep	research/experiments/resched/8.sumcol/c7a.vsm	mismatch	ok		208	208	48	160		DRAM,L1BM,L2BM
+m2rep	research/experiments/resched/dar-sweep/18.dram-ul-256-16/a2.vsm	mismatch	ok		480	448	480	0		DRAM,L2BM
+m2rep	research/experiments/resched/dram-sweep/18.dram-ul-256-16/base.vsm	mismatch	ok		704	448	704	0		DRAM,L2BM
+m2rep	research/experiments/resched/dram-sweep/20.dram-ul-256-16p/base.vsm	mismatch	ok		896	896	896	0		DRAM,L2BM
+m2rep	research/experiments/resched/dram-sweep/23.dram-dl-256-1024/base.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m2rep	research/experiments/resched/dram-sweep/26.dram-dl-16-1024/base.vsm	E_RANGE as rust	range 4	L2BM beyond 2,048 long words						
+m2rep	research/experiments/resched/dram-sweep/27.dram-ul-16-1024/base.vsm	mismatch	ok		3296	2272	3296	0		DRAM,L1BM,L2BM
+m2rep	research/experiments/resched/dram-sweep/31.dram-ul-256/base.vsm	mismatch	ok		360	360	168	192		DRAM,L1BM,L2BM
+m2rep	research/experiments/resched/mnist-small/7.sumcol-mini/s4_l1bm.vsm	mismatch	ok		32	32	24	8		LM1
+m2rep	research/preliminary/fizzbuzz-delivery/vsm/nine_word.vsm	mismatch	ok		3584	1256	4840	0		DRAM
+m2rep	solutions/02_fable_47.vsm	E_RANGE as rust	range 9	LM0 beyond 512 words						
+vpe1	docs/mnist-golf/submissions/23.dram-dl-256-1024.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+vpe1	docs/mnist-golf/submissions/26.dram-dl-16-1024.vsm	E_RANGE as rust	range 4	L2BM beyond 2,048 long words						
+vpe1	mncompile/benchmarks/results/23.dram-dl-256-1024/kernel.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+vpe1	mncompile/benchmarks/results/26.dram-dl-16-1024/kernel.vsm	E_RANGE as rust	range 1	L2BM beyond 2,048 long words						
+vpe1	problems/23.dram-dl-256-1024/answer.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+vpe1	problems/23.dram-dl-256-1024/main.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+vpe1	problems/26.dram-dl-16-1024/answer.vsm	E_RANGE as rust	range 4	L2BM beyond 2,048 long words						
+vpe1	problems/26.dram-dl-16-1024/main.vsm	E_RANGE as rust	range 4	L2BM beyond 2,048 long words						
+vpe1	problems/27.dram-ul-16-1024/main.vsm	E_RANGE as rust	range 12	L2BM beyond 2,048 long words						
+vpe1	problems/challenge/16.count-up/answer.vsm	E_RANGE as rust	range 1	L1BM beyond 1,024 long words						
+vpe1	problems/challenge/16.count-up/main.vsm	E_RANGE as rust	range 1	L1BM beyond 1,024 long words						
+vpe1	problems/challenge/17.transpose-mab/answer.vsm	E_RANGE as rust	range 7	L1BM beyond 1,024 long words						
+vpe1	problems/challenge/17.transpose-mab/main.vsm	E_RANGE as rust	range 7	L1BM beyond 1,024 long words						
+vpe1	problems/challenge/20.fizzbuzz/answer.vsm	mismatch	ok		5560	12	5560	0	ceb145a2cec7ef10/ceb145a3cec7ef10	DRAM,GRF0,GRF1,L1BM,L2BM,LM0,LM1,OMR,T
+vpe1	problems/challenge/20.fizzbuzz/lpha100.vsm	E_RANGE	parse_error	MV c2p d /n4096 beyond L2BM / PDM / DRAM						
+vpe1	research/experiments/fable52/v13_54.vsm	mismatch	ok		5210	12	5210	0	ceb145a2cec7ef10/ceb145a3cec7ef10	DRAM,GRF0,GRF1,L1BM,L2BM,LM0,OMR,T
+vpe1	research/experiments/fable52/v13_55.vsm	mismatch	ok		5210	12	5210	0	ceb145a2cec7ef10/ceb145a3cec7ef10	DRAM,GRF0,GRF1,L1BM,L2BM,LM0,OMR,T
+vpe1	research/experiments/fable52/v15_47.vsm	mismatch	ok		5560	12	5560	0	ceb145a2cec7ef10/ceb145a3cec7ef10	DRAM,GRF0,GRF1,L1BM,L2BM,LM0,LM1,OMR,T
+vpe1	research/experiments/fable52/v15_47_commented.vsm	mismatch	ok		5560	12	5560	0	ceb145a2cec7ef10/ceb145a3cec7ef10	DRAM,GRF0,GRF1,L1BM,L2BM,LM0,LM1,OMR,T
+vpe1	research/experiments/fable52/v15_47_fmt.vsm	mismatch	ok		5560	12	5560	0	ceb145a2cec7ef10/ceb145a3cec7ef10	DRAM,GRF0,GRF1,L1BM,L2BM,LM0,LM1,OMR,T
+vpe1	research/experiments/fable52/v15_48.vsm	mismatch	ok		5668	24	5668	0	ceb145a2cec7ef10/ceb145a3cec7ef10	DRAM,GRF0,GRF1,L1BM,L2BM,LM0,LM1,OMR,T
+vpe1	research/experiments/fable52/v15_49.vsm	mismatch	ok		5680	12	5680	0	ceb145a2cec7ef10/ceb145a3cec7ef10	DRAM,GRF0,GRF1,L1BM,L2BM,LM0,LM1,OMR,T
+vpe1	research/experiments/fable52/v15_50.vsm	mismatch	ok		5752	12	5752	0	ceb145a2cec7ef10/ceb145a3cec7ef10	DRAM,GRF0,GRF1,L1BM,L2BM,LM0,LM1,OMR,T
+vpe1	research/experiments/fable52/v15_51.vsm	mismatch	ok		5140	12	5140	0	ceb145a2cec7ef10/ceb145a3cec7ef10	DRAM,GRF0,GRF1,L1BM,L2BM,LM0,LM1,OMR,T
+vpe1	research/experiments/fable52/v9_55.vsm	mismatch	ok		5210	12	5210	0	ceb145a2cec7ef10/ceb145a3cec7ef10	DRAM,GRF0,GRF1,L1BM,L2BM,LM0,OMR,T
+vpe1	research/experiments/fable52/v9_57.vsm	mismatch	ok		5198	12	5198	0	ceb145a2cec7ef10/ceb145a3cec7ef10	DRAM,GRF0,GRF1,L1BM,L2BM,OMR,T
+vpe1	research/experiments/isa-analyst/progs/b_mvd.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+vpe1	research/experiments/isa-analyst/progs/b_mvp_l2bm_par.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+vpe1	research/experiments/isa-analyst/progs/b_mvp_l2bm_single.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+vpe1	research/experiments/isa-analyst/progs/b_mvp_pdm.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+vpe1	research/experiments/isa-analyst/progs/b_mvr.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+vpe1	research/experiments/isa-analyst/progs/b_mvr2.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+vpe1	research/experiments/isa-analyst/progs/b_mvr4.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+vpe1	research/experiments/resched/16.count-up/base.vsm	E_RANGE as rust	range 1	L1BM beyond 1,024 long words						
+vpe1	research/experiments/resched/16.count-up/dbg.vsm	E_RANGE as rust	range 1	L1BM beyond 1,024 long words						
+vpe1	research/experiments/resched/16.count-up/proto_mv.vsm	E_RANGE as rust	range 1	L2BM beyond 2,048 long words						
+vpe1	research/experiments/resched/16.count-up/v1.vsm	E_RANGE as rust	range 29	L2BM beyond 2,048 long words						
+vpe1	research/experiments/resched/17.transpose-mab/base.vsm	E_RANGE as rust	range 7	L1BM beyond 1,024 long words						
+vpe1	research/experiments/resched/27.dram-ul-16-1024/t1.vsm	E_RANGE as rust	range 9	L2BM beyond 2,048 long words						
+vpe1	research/experiments/resched/dram-sweep/23.dram-dl-256-1024/base.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+vpe1	research/experiments/resched/dram-sweep/26.dram-dl-16-1024/base.vsm	E_RANGE as rust	range 4	L2BM beyond 2,048 long words						
+vpe1	solutions/02_fable_47.vsm	mismatch	ok		5560	12	5560	0	ceb145a2cec7ef10/ceb145a3cec7ef10	DRAM,GRF0,GRF1,L1BM,L2BM,LM0,LM1,OMR,T
+vpe16	docs/mnist-golf/submissions/23.dram-dl-256-1024.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+vpe16	docs/mnist-golf/submissions/26.dram-dl-16-1024.vsm	E_RANGE as rust	range 4	L2BM beyond 2,048 long words						
+vpe16	mncompile/benchmarks/results/23.dram-dl-256-1024/kernel.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+vpe16	mncompile/benchmarks/results/26.dram-dl-16-1024/kernel.vsm	E_RANGE as rust	range 1	L2BM beyond 2,048 long words						
+vpe16	problems/23.dram-dl-256-1024/answer.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+vpe16	problems/23.dram-dl-256-1024/main.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+vpe16	problems/26.dram-dl-16-1024/answer.vsm	E_RANGE as rust	range 4	L2BM beyond 2,048 long words						
+vpe16	problems/26.dram-dl-16-1024/main.vsm	E_RANGE as rust	range 4	L2BM beyond 2,048 long words						
+vpe16	problems/27.dram-ul-16-1024/main.vsm	E_RANGE as rust	range 12	L2BM beyond 2,048 long words						
+vpe16	problems/challenge/16.count-up/answer.vsm	E_RANGE as rust	range 1	L1BM beyond 1,024 long words						
+vpe16	problems/challenge/16.count-up/main.vsm	E_RANGE as rust	range 1	L1BM beyond 1,024 long words						
+vpe16	problems/challenge/17.transpose-mab/answer.vsm	E_RANGE as rust	range 7	L1BM beyond 1,024 long words						
+vpe16	problems/challenge/17.transpose-mab/main.vsm	E_RANGE as rust	range 7	L1BM beyond 1,024 long words						
+vpe16	problems/challenge/20.fizzbuzz/lpha100.vsm	E_RANGE	parse_error	MV c2p d /n4096 beyond L2BM / PDM / DRAM						
+vpe16	research/experiments/isa-analyst/progs/b_mvd.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+vpe16	research/experiments/isa-analyst/progs/b_mvp_l2bm_par.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+vpe16	research/experiments/isa-analyst/progs/b_mvp_l2bm_single.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+vpe16	research/experiments/isa-analyst/progs/b_mvp_pdm.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+vpe16	research/experiments/isa-analyst/progs/b_mvr.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+vpe16	research/experiments/isa-analyst/progs/b_mvr2.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+vpe16	research/experiments/isa-analyst/progs/b_mvr4.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+vpe16	research/experiments/resched/16.count-up/base.vsm	E_RANGE as rust	range 1	L1BM beyond 1,024 long words						
+vpe16	research/experiments/resched/16.count-up/dbg.vsm	E_RANGE as rust	range 1	L1BM beyond 1,024 long words						
+vpe16	research/experiments/resched/16.count-up/proto_mv.vsm	E_RANGE as rust	range 1	L2BM beyond 2,048 long words						
+vpe16	research/experiments/resched/16.count-up/v1.vsm	E_RANGE as rust	range 29	L2BM beyond 2,048 long words						
+vpe16	research/experiments/resched/17.transpose-mab/base.vsm	E_RANGE as rust	range 7	L1BM beyond 1,024 long words						
+vpe16	research/experiments/resched/27.dram-ul-16-1024/t1.vsm	E_RANGE as rust	range 9	L2BM beyond 2,048 long words						
+vpe16	research/experiments/resched/48.matmul/p1.vsm	E_RANGE as rust	range 15	L1BM beyond 1,024 long words						
+vpe16	research/experiments/resched/dram-sweep/23.dram-dl-256-1024/base.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+vpe16	research/experiments/resched/dram-sweep/26.dram-dl-16-1024/base.vsm	E_RANGE as rust	range 4	L2BM beyond 2,048 long words						
+vpe16	viz/core/benchmarks/mnist_train_step.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m3	docs/mnist-golf/submissions/23.dram-dl-256-1024.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m3	docs/mnist-golf/submissions/26.dram-dl-16-1024.vsm	E_RANGE as rust	range 4	L2BM beyond 2,048 long words						
+m3	mncompile/benchmarks/results/23.dram-dl-256-1024/kernel.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m3	mncompile/benchmarks/results/26.dram-dl-16-1024/kernel.vsm	E_RANGE as rust	range 1	L2BM beyond 2,048 long words						
+m3	problems/23.dram-dl-256-1024/answer.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m3	problems/23.dram-dl-256-1024/main.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m3	problems/26.dram-dl-16-1024/answer.vsm	E_RANGE as rust	range 4	L2BM beyond 2,048 long words						
+m3	problems/26.dram-dl-16-1024/main.vsm	E_RANGE as rust	range 4	L2BM beyond 2,048 long words						
+m3	problems/27.dram-ul-16-1024/main.vsm	E_RANGE as rust	range 12	L2BM beyond 2,048 long words						
+m3	problems/challenge/16.count-up/answer.vsm	E_RANGE as rust	range 1	L1BM beyond 1,024 long words						
+m3	problems/challenge/16.count-up/main.vsm	E_RANGE as rust	range 1	L1BM beyond 1,024 long words						
+m3	problems/challenge/17.transpose-mab/answer.vsm	E_RANGE as rust	range 7	L1BM beyond 1,024 long words						
+m3	problems/challenge/17.transpose-mab/main.vsm	E_RANGE as rust	range 7	L1BM beyond 1,024 long words						
+m3	problems/challenge/20.fizzbuzz/lpha100.vsm	E_RANGE	parse_error	MV c2p d /n4096 beyond L2BM / PDM / DRAM						
+m3	research/experiments/isa-analyst/progs/b_mvd.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m3	research/experiments/isa-analyst/progs/b_mvp_l2bm_par.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m3	research/experiments/isa-analyst/progs/b_mvp_l2bm_single.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m3	research/experiments/isa-analyst/progs/b_mvp_pdm.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m3	research/experiments/isa-analyst/progs/b_mvr.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m3	research/experiments/isa-analyst/progs/b_mvr2.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m3	research/experiments/isa-analyst/progs/b_mvr4.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m3	research/experiments/resched/16.count-up/base.vsm	E_RANGE as rust	range 1	L1BM beyond 1,024 long words						
+m3	research/experiments/resched/16.count-up/dbg.vsm	E_RANGE as rust	range 1	L1BM beyond 1,024 long words						
+m3	research/experiments/resched/16.count-up/proto_mv.vsm	E_RANGE as rust	range 1	L2BM beyond 2,048 long words						
+m3	research/experiments/resched/16.count-up/v1.vsm	E_RANGE as rust	range 29	L2BM beyond 2,048 long words						
+m3	research/experiments/resched/17.transpose-mab/base.vsm	E_RANGE as rust	range 7	L1BM beyond 1,024 long words						
+m3	research/experiments/resched/27.dram-ul-16-1024/t1.vsm	E_RANGE as rust	range 9	L2BM beyond 2,048 long words						
+m3	research/experiments/resched/48.matmul/p1.vsm	E_RANGE as rust	range 15	L1BM beyond 1,024 long words						
+m3	research/experiments/resched/dram-sweep/23.dram-dl-256-1024/base.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						
+m3	research/experiments/resched/dram-sweep/26.dram-dl-16-1024/base.vsm	E_RANGE as rust	range 4	L2BM beyond 2,048 long words						
+m3	viz/core/benchmarks/mnist_train_step.vsm	E_RANGE as rust	range 0	L2BM beyond 2,048 long words						

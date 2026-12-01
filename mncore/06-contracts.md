@@ -163,6 +163,8 @@ L1BM n0c0b0 0x0010 0000000000000000
 - unit テストも `simrun.py <unit> --sim verilator` で回せる（iverilog で 10 分を超えるものも 1.5 分以内）。
 - `all.py` は公式と Rust の結果のキャッシュ（`sim/regress/build/`）を前提にする。新しい worktree ではまず `run.py` を `--skip-official` なしで回してキャッシュを作る。
 - 構成を足すときは `run.py` の `setup()` に足し、`all.py` の `CONFIGS` と `simexec.COMMITTED` に 1 行ずつ足す。
+  - あわせて `conformance.py` の `SIM` にも足す（足さないとスクリプトが止まる）。実機の表は `conformance.HW` に足す。
+- 回帰の表（`results*.tsv`）や実機の表を変えたら、`conformance.py --collect`、`conformance.py` の順に実行し、`conformance.py --check` が通る状態でコミットする（`docs/conformance.md` は生成物。手で直さない）。
 
 ## 6. RTL の規約
 
