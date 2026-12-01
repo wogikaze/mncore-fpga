@@ -95,6 +95,8 @@ def main(argv=None) -> int:
     ap.add_argument("--program", action="store_true")
     ap.add_argument("--fs")
     ap.add_argument("--files", help="another file list (default files.txt; e.g. a trial with other RTL)")
+    ap.add_argument("--router", choices=("router1", "router2"), help="nextpnr --router (default nextpnr's)")
+    ap.add_argument("--pnr-tag", default="", help="suffix of the nextpnr products (pnr<seed><tag>.json, logs)")
     a = ap.parse_args(argv)
 
     if a.fs:
@@ -142,11 +144,12 @@ def main(argv=None) -> int:
     t_pnr = time.time()
 
     def start(seed):
-        pnr = d / f"pnr{seed}.json"
-        log = open(d / f"nextpnr{seed}.log", "w", encoding="utf-8")
+        pnr = d / f"pnr{seed}{a.pnr_tag}.json"
+        log = open(d / f"nextpnr{seed}{a.pnr_tag}.log", "w", encoding="utf-8")
         cmd = ["nextpnr-himbaechel", "--json", str(synth), "--write", str(pnr), "--device", DEVICE,
                "--vopt", f"family={FAMILY}", "--vopt", f"cst={(HERE / 'top_m4.cst').as_posix()}",
-               "--freq", str(freq), "--seed", seed, "--timing-allow-fail"]
+               "--freq", str(freq), "--seed", seed, "--timing-allow-fail"] + \
+              (["--router", a.router] if a.router else [])
         print(f"== nextpnr seed {seed} ({freq} MHz)", flush=True)
         procs[seed] = (subprocess.Popen(cmd, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, text=True), log,
                        time.time())
@@ -161,7 +164,7 @@ def main(argv=None) -> int:
                 continue
             log.close()
             del procs[seed]
-            out = (d / f"nextpnr{seed}.log").read_text(encoding="utf-8", errors="replace")
+            out = (d / f"nextpnr{seed}{a.pnr_tag}.log").read_text(encoding="utf-8", errors="replace")
             if pr.returncode:
                 err = re.findall(r"ERROR: .*", out)
                 lines.append(f"seed {seed}: nextpnr failed ({time.time() - t0:.0f} s): "
@@ -179,7 +182,7 @@ def main(argv=None) -> int:
             lines.append(f"  utilisation: {util}")
             print("\n".join(lines[-2:]), flush=True)
             if ok:
-                done[seed] = (min(p["clocks"].values()), d / f"pnr{seed}.json")
+                done[seed] = (min(p["clocks"].values()), d / f"pnr{seed}{a.pnr_tag}.json")
                 if not a.all_seeds:
                     todo.clear()
                     for s2 in list(procs):
@@ -196,14 +199,14 @@ def main(argv=None) -> int:
         (d / "summary.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
         print(lines[-1])
         return 1
-    fs = d / "top_m4.fs"
+    fs = d / f"top_m4{a.pnr_tag}.fs"
     print("== gowin_pack", flush=True)
     rc, out = run(["gowin_pack", "-c", "-d", FAMILY, "-o", fs, best[1]], d / "pack.log")
     if rc:
         print(out[-2000:])
         return 1
     lines.append(f"bitstream: {fs.relative_to(ROOT).as_posix()} (seed {best[0]})")
-    (d / "summary.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (d / f"summary{a.pnr_tag}.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(lines[-1], flush=True)
     if a.program:
         if shutil.which("openFPGALoader") is None:
