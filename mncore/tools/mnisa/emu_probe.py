@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Emulator experiments behind spec/isa (run inside WSL; stdlib only).
 
-    wsl -d Ubuntu -e python3 /mnt/c/.../mncore/tools/mnisa/emu_probe.py
+    wsl -d Ubuntu -e python3 "$(wslpath -u <repository>)/mncore/tools/mnisa/emu_probe.py"
 
 Each experiment assembles a tiny program with assemble3 (flat), edits bits of one j word, runs
 gpfn3_package_main and compares the 'd get' dumps. The official binaries are only called.
@@ -9,12 +9,26 @@ gpfn3_package_main and compares the 'd get' dumps. The official binaries are onl
   l1bm     j[187..190] is the MAB number and j[191..194] the reduction opcode
   rsv      j[162..165] (rsv_162 / rsv_164) do not change the result
 """
+import glob
 import os
 import subprocess
 import sys
 import tempfile
 
-ENV = os.path.expanduser(os.environ.get("MNCORE_EMUENV", "~/wgkz/mncore/judge/judge-py/mncore2_emuenv"))
+
+def emuenv() -> str:
+    """$MNCORE_EMUENV, else the first default place with assemble3 (docs/tools.md, mncore/tools/sitepaths.py)."""
+    if os.environ.get("MNCORE_EMUENV"):
+        return os.path.expanduser(os.environ["MNCORE_EMUENV"])
+    home = os.path.expanduser("~")
+    for pat in ("mncore/judge/judge-py/mncore2_emuenv", "*/mncore/judge/judge-py/mncore2_emuenv"):
+        for d in sorted(glob.glob(os.path.join(home, pat))):
+            if os.access(os.path.join(d, "assemble3"), os.X_OK):
+                return d
+    sys.exit("official tools not found: set MNCORE_EMUENV to the directory of assemble3 (docs/tools.md)")
+
+
+ENV = emuenv()
 A, EMU = f"{ENV}/assemble3", f"{ENV}/gpfn3_package_main"
 
 

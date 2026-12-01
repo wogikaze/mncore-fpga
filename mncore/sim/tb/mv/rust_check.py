@@ -21,9 +21,11 @@ ROOT = HERE.parents[3]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "mncore" / "tools" / "golden"))
 from mvemu import rline, run  # noqa: E402
+import goldenlib  # noqa: E402
 
 BUILD = HERE / "build"
-EXE = Path(r"C:\wgkz\nano20k\mncore\golden_rs\target\release\golden_dump.exe")
+# WP02's golden_dump: $NANO20K_GOLDEN_DUMP, else the build of mncore/golden_rs in this checkout (docs/tools.md)
+EXE = goldenlib.golden_dump_exe()
 
 
 def dval(a):

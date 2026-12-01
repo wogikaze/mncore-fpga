@@ -21,7 +21,17 @@
 # The assembler binary is only called, never copied (contract section 9).
 set -u
 ulimit -c 0
-A=${ASSEMBLE3:-$HOME/wgkz/mncore/judge/judge-py/mncore2_emuenv/assemble3}
+# assemble3: $ASSEMBLE3, else in $MNCORE_EMUENV, else in the first of the default places (docs/tools.md)
+A=${ASSEMBLE3:-}
+if [ -z "$A" ]; then
+  E=${MNCORE_EMUENV:-}; E=${E/#\~/$HOME}
+  if [ -z "$E" ]; then
+    for d in "$HOME"/mncore/judge/judge-py/mncore2_emuenv "$HOME"/*/mncore/judge/judge-py/mncore2_emuenv; do
+      if [ -x "$d/assemble3" ]; then E=$d; break; fi
+    done
+  fi
+  A=$E/assemble3
+fi
 LIST=$1
 OUT=$2
 MODES=${3:-flat}

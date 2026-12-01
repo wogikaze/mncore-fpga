@@ -1,8 +1,17 @@
 #!/bin/bash
 # assemble3 を差分オラクルとして、PE 命令語 (426bit) のどのビットが変わるかを見る最小プローブ。
-# WSL (Ubuntu) で実行:  wsl -d Ubuntu -- bash /mnt/c/wgkz/nano20k/mncore/tools/probe_bits.sh
-# 前提: ~/wgkz/mncore/judge (setup_judge.sh で展開済み)
-A=${ASSEMBLE3:-~/wgkz/mncore/judge/judge-py/mncore2_emuenv/assemble3}
+# WSL (Ubuntu) で実行: リポジトリの直下から  wsl -d Ubuntu -- bash mncore/tools/probe_bits.sh
+# 前提: assemble3 の場所は $ASSEMBLE3、$MNCORE_EMUENV、既定の探索の順（docs/tools.md）
+A=${ASSEMBLE3:-}
+if [ -z "$A" ]; then
+  E=${MNCORE_EMUENV:-}; E=${E/#\~/$HOME}
+  if [ -z "$E" ]; then
+    for d in "$HOME"/mncore/judge/judge-py/mncore2_emuenv "$HOME"/*/mncore/judge/judge-py/mncore2_emuenv; do
+      if [ -x "$d/assemble3" ]; then E=$d; break; fi
+    done
+  fi
+  A=$E/assemble3
+fi
 base=""
 for src in \
   'lpassa $lm0v $ln0v' \

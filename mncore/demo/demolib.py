@@ -111,13 +111,15 @@ def recorded_path(d: Demo) -> Path:
 
 
 def official_tools() -> bool:
-    """The official assembler and emulator are reachable in WSL."""
-    test = f"test -x {gl.EMU_DIR_WSL}/assemble3 && test -x {gl.EMU_DIR_WSL}/gpfn3_package_main"
-    cmd = ["wsl", "-d", gl.WSL_DISTRO, "--", "bash", "-lc", test] if os.name == "nt" else ["bash", "-lc", test]
+    """The official assembler and emulator are reachable in WSL: in $MNCORE_EMUENV, else in the first of the
+    default places (docs/tools.md, mncore/tools/sitepaths.py)."""
+    test = gl.sitepaths.emuenv_shell('test -x "$E/assemble3" && test -x "$E/gpfn3_package_main"\n')
+    # the script goes on stdin: through the command line of wsl.exe the $ variables would be expanded early
+    cmd = ["wsl", "-d", gl.WSL_DISTRO, "--", "bash", "-l", "-s"] if os.name == "nt" else ["bash", "-l", "-s"]
     if not shutil.which(cmd[0]):
         return False
     try:
-        r = subprocess.run(cmd, capture_output=True, timeout=60)
+        r = subprocess.run(cmd, input=test.encode("utf-8"), capture_output=True, timeout=60)
         return r.returncode == 0
     except (OSError, subprocess.TimeoutExpired):
         return False
@@ -278,8 +280,9 @@ def ensure_bitstreams(bits: list, out: Out, build: bool = True, report_only: boo
 
 # ----------------------------------------------------------------------------------------- board lock
 class BoardLock:
-    """contract 06 section 9: C:\\wgkz\\nano20k\\mncore\\.board.lock with the WP number and the start time.
-    On another checkout (the lock's directory does not exist) there is nothing to lock."""
+    """contract 06 section 9: the board lock (mncore/.board.lock of the main checkout, or $NANO20K_BOARD_LOCK;
+    mnrun.LOCK) with the WP number and the start time. When the lock's directory does not exist there is nothing
+    to lock."""
 
     def __init__(self, who: str, out: Out, path: Path = mnrun.LOCK, force: bool = False):
         self.who, self.out, self.path, self.force = who, out, path, force

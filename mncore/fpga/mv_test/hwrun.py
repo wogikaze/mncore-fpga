@@ -10,7 +10,7 @@ run the same way through the UART host protocol (mncore/rtl/board/PROTOCOL.md, m
   J / M -> WR_IMEM; R -> RUN(0, entries), wait, STATUS against the expected stop record;
   K / B (hashes of 64 long words; B is a backdoor read in the testbench) -> RD_MEM.
 The expected values are the official emulator's (contract 06 section 1). The board must be
-locked first (contract 06 section 9): C:\\wgkz\\nano20k\\mncore\\.board.lock.
+locked first (contract 06 section 9): mncore/.board.lock of the main checkout (or $NANO20K_BOARD_LOCK).
 """
 from __future__ import annotations
 
@@ -28,7 +28,11 @@ import mnhost  # noqa: E402
 from l1prog import SplitMix64  # noqa: E402
 from l2prog import styled  # noqa: E402
 
-LOCK = Path(r"C:\wgkz\nano20k\mncore\.board.lock")
+sys.path.insert(0, str(ROOT / "mncore" / "tools"))
+import sitepaths  # noqa: E402  (WP42b: the paths of the machine)
+
+# contract 06 section 9: $NANO20K_BOARD_LOCK, else mncore/.board.lock of the main checkout (docs/tools.md)
+LOCK = sitepaths.board_lock()
 DESIGN_ID = 0x33
 M64 = (1 << 64) - 1
 

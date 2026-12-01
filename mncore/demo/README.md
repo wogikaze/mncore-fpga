@@ -31,7 +31,7 @@ MN-Core 2 の公式アセンブラ `assemble3` が出力した機械語（flat �
 - **OSS CAD Suite**（yosys、nextpnr-himbaechel、gowin_pack、openFPGALoader）。`PATH` にない場合は `%LOCALAPPDATA%\Programs\oss-cad-suite` を探す（`docs/tools.md`）。
 - **Python 3.13** と `mncore/requirements.txt`（pyserial、pyyaml）。
 - **submodule** `third_party/mncore`（問題の .vsm とテストケース）。
-- **公式ツール（任意）**: WSL の Ubuntu の `~/wgkz/mncore/judge/judge-py/mncore2_emuenv/` にある `assemble3` と `gpfn3_package_main`。**正解の表示（照合）とアセンブルにだけ使う。** 場所は環境変数 `MNCORE_EMU_DIR_WSL`、ディストリビューションは `MNCORE_WSL_DISTRO` で変えられる。
+- **公式ツール（任意）**: WSL の Ubuntu にある `assemble3` と `gpfn3_package_main`。**正解の表示（照合）とアセンブルにだけ使う。** 場所は環境変数 `MNCORE_EMUENV`（WSL から見たディレクトリ）。設定がなければ WSL のホームの `mncore/judge/judge-py/mncore2_emuenv`、その 1 段下の `*/mncore/judge/judge-py/mncore2_emuenv` の順に探す。ディストリビューションは `NANO20K_WSL_DISTRO` で変えられる（`docs/tools.md`）。
   - 公式ツールがなければ（または `--no-official`）、`programs/*.main.asm`（公式アセンブラの出力をコミットしたもの）をテストケースの `d` 行と組み合わせて実行し、`programs/*.official.ndmp`（公式エミュレータの出力を記録したもの）と照合する。公式のバイナリそのものは含まない。
 
 ## 手順
@@ -64,7 +64,7 @@ py -3.13 -m venv .venv
   - `hello.py --rule zero`: 存在しないユニットを 0 とみなす規則（下の「しくみ」）。文字列は "Hello, world!" にならない（公式エミュレータとは縮約の分だけ違う）。M2a のビットストリームが要る。
   - `fizzbuzz.py --input testcase`: 1, 2, 3, ... の代わりに問題のテストケース（乱数）を使う。
 - 終わると、最後に書いたデザイン（M2aR、M2a、L1MAU、V64 のどれか）が FPGA に残る。どれも LED 0 だけを暗く点ける（契約 §7 の LED の方針）。
-- このリポジトリのボードを複数の作業で共有しているときは、スクリプトが `C:\wgkz\nano20k\mncore\.board.lock` を取り、終わったら消す（契約 §9）。ほかの作業のロック（2 時間以内）があれば止まる。そのディレクトリがない環境ではロックしない。
+- スクリプトはボードのロック（メインのチェックアウトの `mncore/.board.lock`、または環境変数 `NANO20K_BOARD_LOCK` のファイル）を取り、終わったら消す（契約 §9。ボードを複数の作業で共有するため）。ほかの作業のロック（2 時間以内）があれば止まる。そのディレクトリがない環境ではロックしない。
 
 ## 所要時間
 

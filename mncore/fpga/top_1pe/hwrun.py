@@ -17,7 +17,8 @@ also checked against what the RTL simulation of the same configuration gave (bui
 FPALU=1, build/results_TB_FPALU<N>.tsv otherwise, from `run.py --define TB_FPALU=<N>`): "as rtl" when both
 agree (a pass, or a stop at the same word with the same reason). --fpalu is the FPALU of the bitstream on
 the board (default 3, mncore/fpga/top_1pe/build.py's default). The board must be locked first (contract 06
-section 9): C:\\wgkz\\nano20k\\mncore\\.board.lock must exist (with the WP number and the start time).
+section 9): the board lock (mncore/.board.lock of the main checkout, or $NANO20K_BOARD_LOCK) must exist
+(with the WP number and the start time).
 """
 from __future__ import annotations
 
@@ -35,7 +36,11 @@ import run as regress  # noqa: E402  (also: goldenlib, ndmp, mnhost)
 import mnhost  # noqa: E402
 import ndmp  # noqa: E402
 
-LOCK = Path(r"C:\wgkz\nano20k\mncore\.board.lock")
+sys.path.insert(0, str(ROOT / "mncore" / "tools"))
+import sitepaths  # noqa: E402  (WP42b: the paths of the machine)
+
+# contract 06 section 9: $NANO20K_BOARD_LOCK, else mncore/.board.lock of the main checkout (docs/tools.md)
+LOCK = sitepaths.board_lock()
 WINDOW = [0]                    # --window (WP43)
 DESIGN_ID = 0x02
 

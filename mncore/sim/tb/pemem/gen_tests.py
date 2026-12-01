@@ -32,6 +32,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 BUILD = HERE / "build"
 EMU_DIR = BUILD / "emu"
+sys.path.insert(0, str(HERE.parents[2] / "tools"))
+import sitepaths  # noqa: E402  (WP42b: the paths of the machine)
 LM_AW = 9  # must match tb_pemem (LM depth 512 long words = 1024 words)
 
 # host port spaces (rtl/board/PROTOCOL.md v1)
@@ -244,8 +246,11 @@ def dget_lines(pes):
 
 # ---------------------------------------------------------------- WSL batch
 def to_wsl(p: Path) -> str:
-    s = str(p.resolve()).replace("\\", "/")
-    return f"/mnt/{s[0].lower()}{s[2:]}" if s[1] == ":" else s
+    """The path as WSL sees it (mncore/tools/sitepaths.py: the mount point from wslpath)."""
+    s = str(p.resolve())
+    if len(s) < 2 or s[1] != ":":
+        return s.replace("\\", "/")
+    return sitepaths.to_wsl(s)
 
 
 def run_emulator(names, jobs):
@@ -254,8 +259,9 @@ def run_emulator(names, jobs):
     lf.write_bytes((HERE / "emu_batch.sh").read_bytes().replace(b"\r", b""))
     script = to_wsl(lf)
     if os.name == "nt":
-        cmd = ["wsl", "-d", os.environ.get("MNISA_WSL_DISTRO", "Ubuntu"), "-e", "bash", script,
-               to_wsl(EMU_DIR), str(jobs)]
+        # MNCORE_EMUENV of the Windows side goes along (wsl.exe does not pass the environment)
+        cmd = ["wsl", "-d", sitepaths.wsl_distro(), "-e"] + sitepaths.wsl_env() + ["bash", script,
+                                                                                   to_wsl(EMU_DIR), str(jobs)]
     else:
         cmd = ["bash", script, str(EMU_DIR), str(jobs)]
     r = subprocess.run(cmd, capture_output=True, text=True)

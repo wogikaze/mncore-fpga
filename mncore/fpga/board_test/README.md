@@ -18,12 +18,14 @@
 .\mncore\fpga\board_test\build.ps1 -Program   # SRAM に書き込む（Flash には書かない）
 ```
 
-実機を使う前に `C:\wgkz\nano20k\mncore\.board.lock` を取ること（契約 §9）。
+実機を使う前にボードのロック（メインのチェックアウトの `mncore\.board.lock`、または環境変数 `NANO20K_BOARD_LOCK`。`docs/tools.md`）を取ること（契約 §9）。
 
 ## 試験
 
+リポジトリの直下から:
+
 ```powershell
-$py = "C:\wgkz\nano20k\.venv\Scripts\python.exe"
+$py = ".venv\Scripts\python.exe"
 & $py mncore\tools\host\hwtest.py               # WP04 の受入試験一式（PASS / FAIL）
 & $py mncore\tools\host\mnhost.py bench         # 1/2/3 Mbaud で 64 KiB の書き込み・読み出し・照合と速度
 ```

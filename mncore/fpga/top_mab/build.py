@@ -19,7 +19,7 @@ top_mab.fs, yosys.log, nextpnr<seed>.log, summary.txt (utilisation, Fmax, critic
 
 --program loads the bitstream with `openFPGALoader -b tangnano20k <fs>` into the SRAM only (volatile;
 the Flash is never written, contract 06 section 9). Take the board lock first:
-C:\\wgkz\\nano20k\\mncore\\.board.lock (the main checkout's path).
+mncore/.board.lock of the main checkout, or $NANO20K_BOARD_LOCK (docs/tools.md).
 """
 from __future__ import annotations
 

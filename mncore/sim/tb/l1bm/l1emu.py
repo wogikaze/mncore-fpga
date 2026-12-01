@@ -24,16 +24,18 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 sys.path.insert(0, str(ROOT / "mncore" / "tools" / "golden"))
 import norm_gpfn3  # noqa: E402
+sys.path.insert(0, str(ROOT / "mncore" / "tools"))
+import sitepaths  # noqa: E402  (WP42b: the paths of the machine)
 
-WSL_DISTRO = "Ubuntu"
+WSL_DISTRO = sitepaths.wsl_distro()
 
 
 def to_wsl(p: Path) -> str:
+    """The path as WSL sees it (sitepaths.to_wsl: the mount point from wslpath)."""
     s = str(Path(p).resolve())
-    m = re.match(r"^([A-Za-z]):[\\/](.*)$", s)
-    if not m:
+    if not re.match(r"^([A-Za-z]):[\\/]", s):
         return s
-    return f"/mnt/{m.group(1).lower()}/" + m.group(2).replace("\\", "/")
+    return sitepaths.to_wsl(s)
 
 
 @dataclass
@@ -110,7 +112,8 @@ def run_programs(progs: Dict[str, str], workdir: Path, jobs: int = 8, clean: boo
                 for n in missing:
                     src = workdir / (f"{n}.vsm" if n in progs else f"{n}.asmin")
                     shutil.copyfile(src, run_dir / src.name)
-            cmd = ["wsl", "-d", WSL_DISTRO, "--", "bash", to_wsl(HERE / "emu_batch.sh"), to_wsl(run_dir), str(jobs)]
+            cmd = ["wsl", "-d", WSL_DISTRO, "--"] + sitepaths.wsl_env() + \
+                ["bash", to_wsl(HERE / "emu_batch.sh"), to_wsl(run_dir), str(jobs)]
             if os.name != "nt":
                 cmd = ["bash", str(HERE / "emu_batch.sh"), str(run_dir), str(jobs)]
             r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")

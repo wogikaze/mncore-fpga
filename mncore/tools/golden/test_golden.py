@@ -236,7 +236,17 @@ class GoldenlibTest(unittest.TestCase):
 
     def test_to_wsl(self):
         if sys.platform == "win32":
-            self.assertEqual(gl.to_wsl(Path("C:/wgkz/x y/a.vsm")), "/mnt/c/wgkz/x y/a.vsm")
+            # the mount point comes from wslpath (or NANO20K_WSL_MOUNT): check the mapping under a given one
+            import os
+            old = os.environ.get("NANO20K_WSL_MOUNT")
+            os.environ["NANO20K_WSL_MOUNT"] = "/w"
+            try:
+                self.assertEqual(gl.to_wsl(Path("C:/work/x y/a.vsm")), "/w/c/work/x y/a.vsm")
+            finally:
+                if old is None:
+                    os.environ.pop("NANO20K_WSL_MOUNT", None)
+                else:
+                    os.environ["NANO20K_WSL_MOUNT"] = old
 
 
 class RustCrossCheck(unittest.TestCase):
