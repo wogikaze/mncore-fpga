@@ -113,15 +113,23 @@ def info() -> dict:
             _info = {"error": "no WSL (wsl.exe)"}
             return _info
         env = f'NANO20K_VERILATOR={shlex.quote(os.environ.get("NANO20K_VERILATOR", ""))}\n'
-        try:
-            r = bash(env + FIND, timeout=60)
-        except (OSError, subprocess.TimeoutExpired) as e:
-            _info = {"error": f"cannot start the Linux side: {e}"}
-            return _info
         d = {}
-        for line in r.stdout.decode("utf-8", "replace").splitlines():
-            k, _, v = line.partition(" ")
-            d[k.lower()] = v.strip()
+        for attempt in range(3):          # a start of WSL can fail when many start at once: try again
+            try:
+                r = bash(env + FIND, timeout=60)
+            except (OSError, subprocess.TimeoutExpired) as e:
+                _info = {"error": f"cannot start the Linux side: {e}"}
+                continue
+            out = r.stdout.decode("utf-8", "replace")
+            d = {}
+            for line in out.splitlines():
+                k, _, v = line.partition(" ")
+                d[k.lower()] = v.strip()
+            if "verilator" in d or "none" in d:
+                break
+            _info = {"error": f"no answer from the Linux side: {(out + r.stderr.decode('utf-8', 'replace'))[-300:]}"}
+        else:
+            return _info
         if "verilator" not in d:
             _info = {"error": "no Verilator on the Linux side (docs/tools.md)"}
         elif not d.get("cxx"):
