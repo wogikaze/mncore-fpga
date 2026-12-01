@@ -1,0 +1,60 @@
+# hwrun vpe 2026-12-01 19:24:27: design 0x07, 27000000 Hz, 2000000 baud, imem 512, topo (1, 1, 1, 16, 4), LM 2048, units L1BM / L2BM / MV, FPALU=1 MAU=1 BFN=1 REPLICA=0, rtl table vpe16_lm11/results_TB_UX3.tsv (811 rows), 94 programs
+[1/94] pass c                   as rtl     47 words    47 steps 109824 lw   14.52 s  research/experiments/fable52/v15_47_fmt.vsm 4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[2/94] pass c                   as rtl     48 words    48 steps 109824 lw   14.89 s  research/experiments/fable52/v15_48.vsm 4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[3/94] pass c                   as rtl     49 words    49 steps 109824 lw   18.30 s  research/experiments/fable52/v15_49.vsm 4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[4/94] pass c                   as rtl     50 words    50 steps 109824 lw   16.93 s  research/experiments/fable52/v15_50.vsm 4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[5/94] pass c                   as rtl     51 words    51 steps 109824 lw   16.76 s  research/experiments/fable52/v15_51.vsm 4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[6/94] pass c                   as rtl     75 words    75 steps 109824 lw   17.58 s  research/experiments/fable52/v3_75.vsm 4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[7/94] pass c                   as rtl     60 words    60 steps 109824 lw   15.81 s  research/experiments/fable52/v4_60.vsm 4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[8/94] pass c                   as rtl     62 words    62 steps 109824 lw   16.88 s  research/experiments/fable52/v4_62.vsm 4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[9/94] pass c                   as rtl     65 words    65 steps 109824 lw   18.42 s  research/experiments/fable52/v4_65.vsm 4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[10/94] pass c                   as rtl     66 words    66 steps 109824 lw   14.94 s  research/experiments/fable52/v4_66.vsm 4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[11/94] pass c                   as rtl     59 words    59 steps 109824 lw   13.54 s  research/experiments/fable52/v5_59.vsm 4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[12/94] pass c                   as rtl     58 words    58 steps 109824 lw   13.46 s  research/experiments/fable52/v8_58.vsm 4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[13/94] pass c                   as rtl     55 words    55 steps 109824 lw   13.44 s  research/experiments/fable52/v9_55.vsm 4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[14/94] pass c                   as rtl     57 words    57 steps 109824 lw   13.32 s  research/experiments/fable52/v9_57.vsm 4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[15/94] pass b                   as rtl      1 words     1 steps 109824 lw   13.22 s  research/experiments/isa-analyst/progs/b_base.vsm  rust ok off_rust same vs_rust pass
+[16/94] E_RANGE as rust          as rtl      2 words     0 steps      0 lw    0.05 s  research/experiments/isa-analyst/progs/b_mvd.vsm word 0 at word 0
+[17/94] E_RANGE as rust          as rtl      1 words     0 steps      0 lw    0.05 s  research/experiments/isa-analyst/progs/b_mvp_l2bm_par.vsm word 0 at word 0
+[18/94] E_RANGE as rust          as rtl      1 words     0 steps      0 lw    0.05 s  research/experiments/isa-analyst/progs/b_mvp_l2bm_single.vsm word 0 at word 0
+[19/94] E_RANGE as rust          as rtl      2 words     0 steps      0 lw    0.05 s  research/experiments/isa-analyst/progs/b_mvp_pdm.vsm word 0 at word 0
+[20/94] E_RANGE as rust          as rtl      1 words     0 steps      0 lw    0.05 s  research/experiments/isa-analyst/progs/b_mvr.vsm word 0 at word 0
+[21/94] E_RANGE as rust          as rtl      1 words     0 steps      0 lw    0.05 s  research/experiments/isa-analyst/progs/b_mvr2.vsm word 0 at word 0
+[22/94] E_RANGE as rust          as rtl      1 words     0 steps      0 lw    0.05 s  research/experiments/isa-analyst/progs/b_mvr4.vsm word 0 at word 0
+[23/94] pass b                   as rtl      5 words     5 steps 109824 lw   13.24 s  research/experiments/isa-analyst/progs/e2_l1bmd_extent.vsm  rust ok off_rust same vs_rust pass
+[24/94] pass b                   as rtl      5 words     5 steps 109824 lw   13.29 s  research/experiments/isa-analyst/progs/e2_multiwrite.vsm  rust ok off_rust same vs_rust pass
+[25/94] pass c                   as rtl      9 words     9 steps 109824 lw   13.69 s  research/experiments/isa-analyst/progs/e2_three_mem.vsm 217 differ, 0 only official, 0 only board rust ok off_rust differ(L2BM) vs_rust pass
+[26/94] pass b                   as rtl      1 words     1 steps 109824 lw   17.20 s  research/experiments/isa-analyst/progs/t_base.vsm  rust ok off_rust same vs_rust pass
+[27/94] pass b                   as rtl      1 words     1 steps 109824 lw   19.28 s  research/experiments/isa-analyst/progs/t_l2bm_dram.vsm  rust ok off_rust same vs_rust pass
+[28/94] pass b                   as rtl      1 words     1 steps 109824 lw   15.02 s  research/experiments/isa-analyst/progs/t_mvp.vsm  rust ok off_rust same vs_rust pass
+[29/94] pass b                   as rtl      1 words     1 steps 109824 lw   21.89 s  research/experiments/isa-analyst/progs/t_pdm_base.vsm  rust ok off_rust same vs_rust pass
+[30/94] pass c                   as rtl      9 words     9 steps 109824 lw   15.98 s  research/experiments/lowerbound/nine_word.vsm 4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[31/94] pass c                   as rtl     21 words    21 steps 109824 lw   16.02 s  research/experiments/packer/probes/p07_tag_2block.vsm 4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[32/94] pass c                   as rtl     52 words    52 steps 109824 lw   16.48 s  research/experiments/packer/probes/p12_2block_pack.vsm 4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[33/94] pass c                   as rtl     51 words    51 steps 109824 lw   15.60 s  research/experiments/packer/probes/p12_final_2block.vsm 4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[34/94] pass b                   as rtl     11 words    11 steps 109824 lw   85.35 s  research/experiments/resched/11.square-sum/base.vsm  rust ok off_rust same vs_rust pass
+[35/94] pass b                   as rtl     28 words    28 steps 109824 lw   79.56 s  research/experiments/resched/12.divrow-vec/best.vsm  rust ok off_rust same vs_rust pass
+[36/94] pass b                   as rtl     28 words    28 steps 109824 lw   80.08 s  research/experiments/resched/12.divrow-vec/p1.vsm  rust ok off_rust same vs_rust pass
+[37/94] pass b                   as rtl     10 words    10 steps 109824 lw   16.70 s  research/experiments/resched/13.exp-low-prec/answer.vsm  rust ok off_rust same vs_rust pass
+[38/94] pass b                   as rtl      8 words     8 steps 109824 lw   16.50 s  research/experiments/resched/13.exp-low-prec/c8.vsm  rust ok off_rust same vs_rust pass
+[39/94] pass b                   as rtl      8 words     8 steps 109824 lw   16.54 s  research/experiments/resched/13.exp-low-prec/exp8.vsm  rust ok off_rust same vs_rust pass
+[40/94] pass b                   as rtl     14 words    14 steps 109824 lw   16.50 s  research/experiments/resched/14.exp/a14.vsm  rust ok off_rust same vs_rust pass
+[41/94] pass b                   as rtl     14 words    14 steps 109824 lw   19.16 s  research/experiments/resched/14.exp/exp14.vsm  rust ok off_rust same vs_rust pass
+[42/94] E_RANGE as rust          as rtl     21 words     1 steps      0 lw    0.05 s  research/experiments/resched/16.count-up/base.vsm word 1 at word 1
+[43/94] E_RANGE as rust          as rtl     21 words     1 steps      0 lw    0.12 s  research/experiments/resched/16.count-up/dbg.vsm word 1 at word 1
+[44/94] E_RANGE as rust          as rtl      7 words     1 steps      0 lw    0.15 s  research/experiments/resched/16.count-up/proto_mv.vsm word 1 at word 1
+[45/94] E_RANGE as rust          as rtl     35 words    29 steps      0 lw    0.06 s  research/experiments/resched/16.count-up/v1.vsm word 29 at word 29
+[46/94] pass b                   as rtl     23 words    23 steps 109824 lw   41.27 s  research/experiments/resched/16.onehot/c23.vsm  rust ok off_rust same vs_rust pass
+[47/94] E_RANGE as rust          as rtl     15 words     7 steps      0 lw   10.37 s  research/experiments/resched/17.transpose-mab/base.vsm word 7 at word 7
+[48/94] pass b                   as rtl     12 words    12 steps 109824 lw   28.34 s  research/experiments/resched/25.hsv2rgb/dbg.vsm  rust ok off_rust same vs_rust pass
+[49/94] pass c                   as rtl     13 words    13 steps 109824 lw   50.23 s  research/experiments/resched/27.dram-ul-16-1024/base.vsm 2816 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[50/94] pass c                   as rtl     12 words    12 steps 109824 lw   48.59 s  research/experiments/resched/27.dram-ul-16-1024/c3.vsm 1792 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[51/94] E_RANGE as rust          as rtl     12 words     9 steps      0 lw   10.30 s  research/experiments/resched/27.dram-ul-16-1024/t1.vsm word 9 at word 9
+[52/94] pass c                   as rtl     13 words    13 steps 109824 lw   46.01 s  research/experiments/resched/27.dram-ul-16-1024/v_bar.vsm 2816 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[53/94] pass c                   as rtl     13 words    13 steps 109824 lw   44.75 s  research/experiments/resched/27.dram-ul-16-1024/v_noimm.vsm 2816 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[54/94] pass c                   as rtl     12 words    12 steps 109824 lw   45.59 s  research/experiments/resched/27.dram-ul-16-1024/v_t1.vsm 2816 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[55/94] pass c                   as rtl     12 words    12 steps 109824 lw   43.85 s  research/experiments/resched/27.dram-ul-16-1024/v_t2.vsm 2816 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[56/94] pass b                   as rtl     13 words    13 steps 109824 lw   54.76 s  research/experiments/resched/5.abs/base.vsm  rust ok off_rust same vs_rust pass
+[57/94] pass b                   as rtl     22 words    22 steps 109824 lw  111.31 s  research/experiments/resched/6.subrow-vec/best.vsm  rust ok off_rust same vs_rust pass
+[58/94] pass b                   as rtl     22 words    22 steps 109824 lw   98.38 s  research/experiments/resched/6.subrow-vec/cand22.vsm  rust ok off_rust same vs_rust pass
+[59/94] pass b                   as rtl     23 words    23 steps 109824 lw  120.70 s  research/experiments/resched/6.subrow-vec/cand23.vsm  rust ok off_rust same vs_rust pass
