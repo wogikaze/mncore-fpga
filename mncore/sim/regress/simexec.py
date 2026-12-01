@@ -140,7 +140,13 @@ def longest_first(rows, est: dict):
 
 def quick_rows(rows, prev: dict, est: dict, per: int = 1):
     """Per corpus group and per result class (of the previous table prev: path -> row), the `per` shortest
-    programs (by the estimate; without one, by the path). Without a previous table: per group only."""
+    programs: by the clocks of the previous table (the same set on every machine), else by the estimate, else
+    by the path. Without a previous table: per group only."""
+    def length(p):
+        try:
+            return (0, int(prev[p]["clocks"] or 0))
+        except (KeyError, ValueError):
+            return (1, est.get(p) if est.get(p) is not None else 1e9)
     pick = {}
     for r in rows:
         p = r["path"]
@@ -149,7 +155,7 @@ def quick_rows(rows, prev: dict, est: dict, per: int = 1):
             cls = prev[p].get("cls") or prev[p].get("result", "")
             keys.append(("c", cls.split("(")[0].strip()))
         for k in keys:
-            pick.setdefault(k, []).append((est.get(p) if est.get(p) is not None else 1e9, p))
+            pick.setdefault(k, []).append((length(p), p))
     chosen = set()
     for k, lst in pick.items():
         for _, p in sorted(lst)[:per]:

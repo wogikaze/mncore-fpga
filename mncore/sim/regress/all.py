@@ -7,7 +7,8 @@ usage: python mncore/sim/regress/all.py [--quick] [--sim auto|verilator|iverilog
 Runs mncore/sim/regress/run.py --skip-official --skip-rust (the official and Rust results must be cached: run
 run.py once without these to make them) for each configuration below and prints a table: programs, pass, wall
 seconds (with the build), the sum of the simulation CPU seconds and the longest program. With Verilator the
-models of all the configurations are built first, at the same time (each build with a share of the cores).
+models of all the configurations are built first, at the same time (each build with a share of the cores);
+with --quick / --parallel each run.py builds its own model with a share of the cores.
 
   pes1    run.py                                       (results.tsv)
   pes4    run.py --pes 4                               (results_mab.tsv)
@@ -50,6 +51,7 @@ CONFIGS = [
     ("vpe1", ["--vpe", "1", "--m2"]),
     ("vpe16", ["--vpe", "16"]),
 ]
+WEIGHT = {"vpe16": 4}          # the share of the jobs when the configurations run at the same time
 SUMMARY = re.compile(r"^\[rtl\] \d+ programs in .*with the build\); simulation cpu (\d+) s, programs (\d+) s, "
                      r"longest (\d+) s", flags=re.MULTILINE)
 
@@ -94,12 +96,19 @@ def main(argv=None) -> int:
     tables.mkdir(parents=True, exist_ok=True)
     t_all = time.time()
     todo = [(n, args) for n, args in CONFIGS if n in names]
-    if a.sim != "iverilog" and len(todo) > 1:
-        prebuild(todo, a.sim, extra)
     parallel = (a.quick or a.parallel) and len(todo) > 1
-    jobs = a.jobs
-    if parallel and not jobs:
-        jobs = max(2, ((os.cpu_count() or 4) - 2) // len(todo))
+    env = dict(os.environ)
+    if parallel:
+        # each run.py builds its own model (a share of the cores) and runs with a share of the jobs: the 64-PE
+        # configuration has the most work
+        env["NANO20K_VL_JOBS"] = str(max(2, (os.cpu_count() or 4) // len(todo)))
+        total = a.jobs or max(2, (os.cpu_count() or 4) - 2)
+        wsum = sum(WEIGHT.get(n, 1) for n, _ in todo)
+        jobs_of = {n: max(2, total * WEIGHT.get(n, 1) // wsum) for n, _ in todo}
+    else:
+        if a.sim != "iverilog" and len(todo) > 1:
+            prebuild(todo, a.sim, extra)
+        jobs_of = {n: a.jobs for n, _ in todo}
 
     def one(c):
         name, args = c
@@ -107,11 +116,12 @@ def main(argv=None) -> int:
         table.unlink(missing_ok=True)
         cmd = [sys.executable, str(HERE / "run.py"), "--skip-official", "--skip-rust", "--sim", a.sim,
                "--table", str(table)] + args + (["--quick"] if a.quick else []) + \
-              (["-j", str(jobs)] if jobs else []) + extra
+              (["-j", str(jobs_of[name])] if jobs_of[name] else []) + extra
         if not parallel:
             print(f"=== {name}: {' '.join(cmd[2:])}", flush=True)
         t = time.time()
-        r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           env=env)
         return name, cmd, table, r, time.time() - t
 
     def report(name, cmd, table, r, wall):

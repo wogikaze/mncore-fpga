@@ -37,6 +37,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -197,7 +198,6 @@ def source_key(files: list, incdirs: list, defines: list, top: str, extra_flags=
 def build(files: list, top: str, defines=(), incdirs=(), log=print, jobs=None, extra_flags=()) -> Binary:
     """Builds (or finds in the cache) the Verilator model of the testbench `top` made of `files` (relative to
     the repository root or absolute)."""
-    import time
     inf = info()
     if "error" in inf:
         raise RuntimeError(inf["error"])
@@ -231,9 +231,13 @@ mv "$T" "$C/{key}"
 echo "BUILT $C/{key}/Vtb"
 """
     t = time.time()
-    r = bash(script, timeout=3600)
-    out = r.stdout.decode("utf-8", "replace")
-    m = re.search(r"^(CACHED|BUILT) (\S+)$", out, flags=re.MULTILINE)
+    for attempt in range(3):
+        r = bash(script, timeout=3600)
+        out = r.stdout.decode("utf-8", "replace")
+        m = re.search(r"^(CACHED|BUILT) (\S+)$", out, flags=re.MULTILINE)
+        if m or "BUILD FAILED" in out:
+            break
+        time.sleep(2.0 + 3.0 * attempt)       # WSL did not start the script (e.g. Wsl/Service/0x8007274c): again
     if r.returncode != 0 or not m:
         sys.stderr.write(out + r.stderr.decode("utf-8", "replace"))
         raise RuntimeError(f"verilator build of {top} failed")
@@ -274,17 +278,25 @@ class Runner:
 
     def run(self, argv: list, cwd=None, timeout=None) -> Result:
         job = {"argv": list(argv), "cwd": cwd or lpath(ROOT), "timeout": timeout}
-        self.p.stdin.write(json.dumps(job).encode() + b"\n")
-        self.p.stdin.flush()
+        try:
+            self.p.stdin.write(json.dumps(job).encode() + b"\n")
+            self.p.stdin.flush()
+        except OSError as e:
+            raise StartError(f"cannot send to the vlpool process: {e}")
         line = self.p.stdout.readline()
         if not line:
-            raise RuntimeError("the vlpool process ended")
-        hdr = json.loads(line)
+            raise StartError("the vlpool process ended")
+        try:
+            hdr = json.loads(line)
+        except ValueError:
+            # e.g. wsl.exe could not start the process (Wsl/Service/0x8007274c when many start at once)
+            rest = line + self.p.stdout.read()
+            raise StartError("no answer from the vlpool process: " + rest[:300].decode("utf-16-le", "replace"))
         n, chunks = hdr["n"], []
         while n > 0:
             c = self.p.stdout.read(min(n, 1 << 20))
             if not c:
-                raise RuntimeError("the vlpool process ended in the middle of an output")
+                raise StartError("the vlpool process ended in the middle of an output")
             chunks.append(c)
             n -= len(c)
         out = b"".join(chunks).decode("utf-8", "replace")
@@ -314,7 +326,26 @@ def run(binary: str, plusargs=(), timeout=None, cwd=None) -> Result:
     with +verilator+quiet (no simulation report) and the plusargs of NANO20K_VL_PLUSARGS (e.g.
     "+verilator+rand+reset+2 +verilator+seed+7": the regs that no reset sets start random instead of 0)."""
     extra = os.environ.get("NANO20K_VL_PLUSARGS", "").split()
-    return runner().run([binary] + list(plusargs) + extra + ["+verilator+quiet"], cwd=cwd, timeout=timeout)
+    argv = [binary] + list(plusargs) + extra + ["+verilator+quiet"]
+    for attempt in range(4):
+        try:
+            return runner().run(argv, cwd=cwd, timeout=timeout)
+        except StartError:
+            # the Linux side did not answer (WSL could not start the process, or it ended): a new runner
+            r = getattr(_tls, "runner", None)
+            if r is not None:
+                try:
+                    r.p.kill()
+                except OSError:
+                    pass
+            _tls.runner = None
+            if attempt == 3:
+                raise
+            time.sleep(1.0 + 2.0 * attempt)
+
+
+class StartError(RuntimeError):
+    """The Linux side did not run the job (the simulation itself did not fail)."""
 
 
 def compile_run(sim: str, files: list, cfg: dict, plusargs=(), out_dir=None, timeout=None, jobs=None):
