@@ -6,12 +6,19 @@
 #   For every <dir>/<id>.asmin (an edited assembler output): only the emulator runs, on it.
 #   The binaries are only called, never copied (contract section 9).
 #   Each job works in its own directory under /tmp and copies the results back: the emulator
-#   writes its dump in many small writes, which are slow on the Windows drive (/mnt/c).
+#   writes its dump in many small writes, which are slow on a Windows drive mounted in WSL.
 set -u
 # the assembler aborts (SIGABRT) on the words it rejects; without core files WSL does not spend
 # minutes capturing each crash (1, not 0: a piped core_pattern ignores 0, 1 skips the dump)
 ulimit -c 1
-E=${MNCORE_EMUENV:-$HOME/wgkz/mncore/judge/judge-py/mncore2_emuenv}
+# the official tools: $MNCORE_EMUENV, else the first of the default places (docs/tools.md)
+E=${MNCORE_EMUENV:-}; E=${E/#\~/$HOME}
+if [ -z "$E" ]; then
+  for d in "$HOME"/mncore/judge/judge-py/mncore2_emuenv "$HOME"/*/mncore/judge/judge-py/mncore2_emuenv; do
+    if [ -x "$d/assemble3" ]; then E=$d; break; fi
+  done
+fi
+[ -x "$E/assemble3" ] || { echo "official tools not found ($E): set MNCORE_EMUENV (docs/tools.md)" >&2; exit 2; }
 cd "$1" || exit 1
 JOBS=${2:-8}
 one() {

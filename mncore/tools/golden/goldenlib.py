@@ -35,9 +35,13 @@ PROBLEMS = MNCORE / "problems"
 BUILD = GOLDEN_DIR / "build"
 CACHE = BUILD / "cache"
 
-# Official tools inside WSL. Override with MNCORE_EMU_DIR_WSL (a path inside WSL).
-EMU_DIR_WSL = os.environ.get("MNCORE_EMU_DIR_WSL", "~/wgkz/mncore/judge/judge-py/mncore2_emuenv")
-WSL_DISTRO = os.environ.get("MNCORE_WSL_DISTRO", "Ubuntu")
+sys.path.insert(0, str(GOLDEN_DIR.parent))
+import sitepaths  # noqa: E402  (WP42b: the paths of the machine, docs/tools.md)
+
+# Official tools inside WSL: MNCORE_EMUENV (older name MNCORE_EMU_DIR_WSL; a path inside WSL). None when it is
+# not set: then wsl_official.sh searches the default places (sitepaths.EMUENV_SEARCH).
+EMU_DIR_WSL = sitepaths.emuenv_setting()
+WSL_DISTRO = sitepaths.wsl_distro()
 
 VSM_HERE = "# ======= YOUR VSM WILL BE INSERTED HERE ======="
 GET_OUTPUT = "# ======= Output ======="
@@ -234,21 +238,17 @@ def load_program(vsm: Path, testcase: str = "auto", probe: str = DEFAULT_PROBE) 
 
 
 def to_wsl(p: Path) -> str:
-    """C:\\x\\y -> /mnt/c/x/y. Paths must be on a Windows drive."""
-    s = str(Path(p).resolve())
-    m = re.match(r"^([A-Za-z]):[\\/](.*)$", s)
-    if not m:
-        if s.startswith("/"):
-            return s
-        raise ValueError(f"not a drive path: {s}")
-    return f"/mnt/{m.group(1).lower()}/" + m.group(2).replace("\\", "/")
+    """The path as WSL sees it (C:\\x\\y -> <mount>c/x/y, the mount point from wslpath: sitepaths.to_wsl).
+    Paths must be on a Windows drive."""
+    return sitepaths.to_wsl(p)
 
 
 def wsl_cmd(script: Path, args: List[str]) -> List[str]:
     """Command line that runs a bash script file in WSL. The script is passed as a file path;
-    passing paths inline through Git Bash mangles them."""
+    passing paths inline through Git Bash mangles them. MNCORE_EMUENV of the Windows side goes along
+    (wsl.exe does not pass the environment)."""
     if os.name == "nt":
-        return ["wsl", "-d", WSL_DISTRO, "--", "bash", to_wsl(script)] + args
+        return ["wsl", "-d", WSL_DISTRO, "--"] + sitepaths.wsl_env() + ["bash", to_wsl(script)] + args
     return ["bash", str(script)] + args
 
 
@@ -302,7 +302,7 @@ def run_official_jobs(jobs: List[Path], parallel: int = 1, keep: bool = False, t
     BUILD.mkdir(parents=True, exist_ok=True)
     lst = BUILD / f"joblist.{os.getpid()}.txt"
     lst.write_text("".join(wsl_path_arg(j) + "\n" for j in jobs), encoding="utf-8", newline="\n")
-    args = ["-j", str(parallel), "-t", str(timeout), "-e", EMU_DIR_WSL]
+    args = ["-j", str(parallel), "-t", str(timeout)] + (["-e", EMU_DIR_WSL] if EMU_DIR_WSL else [])
     if keep:
         args.append("-k")
     args += ["-l", wsl_path_arg(lst)]
@@ -332,8 +332,8 @@ GOLDEN_RS = ROOT / "mncore" / "golden_rs"
 
 
 def golden_dump_exe() -> Path:
-    exe = "golden_dump.exe" if os.name == "nt" else "golden_dump"
-    return GOLDEN_RS / "target" / "release" / exe
+    """$NANO20K_GOLDEN_DUMP, else the build of mncore/golden_rs in this checkout (sitepaths.golden_dump)."""
+    return sitepaths.golden_dump()
 
 
 def cargo() -> str:

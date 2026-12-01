@@ -334,72 +334,72 @@ Info:   clk-to-q  0.23  0.23 Source u_sdr.u_ctrl.h_addr_DFFE_Q_7.Q
 Info:    routing  0.41  0.64 Net u_sdr.u_ctrl.h_addr[7] (5,14) -> (5,16)
 Info:                          Sink u_sdr.u_ctrl.g_bank[3].u_rdp.c_LUT3_I0_I1_LUT2_F.I0
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.55  1.19 Source u_sdr.u_ctrl.g_bank[3].u_rdp.c_LUT3_I0_I1_LUT2_F.F
 Info:    routing  0.44  1.63 Net u_sdr.u_ctrl.g_bank[3].u_rdp.c_LUT3_I0_I1[3] (5,16) -> (5,17)
 Info:                          Sink u_sdr.u_ctrl.g_bank[0].u_rdp.ok_LUT3_I2_F_LUT4_F.I3
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.37  2.00 Source u_sdr.u_ctrl.g_bank[0].u_rdp.ok_LUT3_I2_F_LUT4_F.F
 Info:    routing  0.00  2.01 Net u_sdr.u_ctrl.g_bank[0].u_rdp.ok_LUT3_I2_F[2] (5,17) -> (5,17)
 Info:                          Sink u_sdr.u_ctrl.g_bank[1].u_rdp.ok_LUT3_I2_F_LUT3_F.I2
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.46  2.47 Source u_sdr.u_ctrl.g_bank[1].u_rdp.ok_LUT3_I2_F_LUT3_F.F
 Info:    routing  0.18  2.65 Net u_sdr.u_ctrl.g_bank[1].u_rdp.ok_LUT3_I2_F[3] (5,17) -> (4,17)
 Info:                          Sink u_sdr.u_ctrl.h_hit_LUT3_I1_I2_LUT4_F.I3
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.37  3.02 Source u_sdr.u_ctrl.h_hit_LUT3_I1_I2_LUT4_F.F
 Info:    routing  0.40  3.41 Net u_sdr.u_ctrl.h_hit_LUT3_I1_I2[2] (4,17) -> (4,15)
 Info:                          Sink u_sdr.u_ctrl.h_hit_LUT3_I1.I2
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.46  3.88 Source u_sdr.u_ctrl.h_hit_LUT3_I1.F
 Info:    routing  0.40  4.28 Net u_sdr.u_ctrl.h_hit_LUT3_I1_F[3] (4,15) -> (5,15)
 Info:                          Sink u_sdr.u_ctrl.h_stale_LUT4_I2_1_F_LUT4_F.I3
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.37  4.65 Source u_sdr.u_ctrl.h_stale_LUT4_I2_1_F_LUT4_F.F
 Info:    routing  0.25  4.89 Net u_sdr.u_ctrl.h_stale_LUT4_I2_1_F[2] (5,15) -> (5,14)
 Info:                          Sink u_sdr.u_ctrl.n_la_LUT3_I0.I2
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.46  5.35 Source u_sdr.u_ctrl.n_la_LUT3_I0.F
 Info:    routing  0.18  5.54 Net u_sdr.u_ctrl.n_hit_LUT4_I1_I2[3] (5,14) -> (5,14)
 Info:                          Sink u_sdr.u_ctrl.n_hit_LUT4_I1.I3
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.37  5.91 Source u_sdr.u_ctrl.n_hit_LUT4_I1.F
 Info:    routing  0.25  6.16 Net u_sdr.u_ctrl.n_hit_LUT4_I1_F[1] (5,14) -> (5,13)
 Info:                          Sink u_sdr.u_ctrl.n_hit_LUT4_I1_F_LUT2_I1.I1
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.57  6.73 Source u_sdr.u_ctrl.n_hit_LUT4_I1_F_LUT2_I1.F
 Info:    routing  0.22  6.95 Net u_sdr.u_ctrl.n_hit_LUT4_I1_F_LUT2_I1_F[2] (5,13) -> (4,13)
 Info:                          Sink u_sdr.u_ctrl.h_hit_LUT3_I1_F_LUT3_I1_F_LUT3_F_1.I2
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.46  7.41 Source u_sdr.u_ctrl.h_hit_LUT3_I1_F_LUT3_I1_F_LUT3_F_1.F
 Info:    routing  0.20  7.61 Net u_sdr.u_ctrl.h_hit_DFF_Q_D_LUT4_F_I2_LUT4_F_I0_LUT2_I0_F[1] (4,13) -> (4,13)
 Info:                          Sink u_sdr.u_ctrl.h_hit_DFF_Q_D_LUT4_F_I2_LUT4_F_I0_LUT2_I0_F_LUT3_I0_2_F_LUT3_F.I1
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.57  8.18 Source u_sdr.u_ctrl.h_hit_DFF_Q_D_LUT4_F_I2_LUT4_F_I0_LUT2_I0_F_LUT3_I0_2_F_LUT3_F.F
 Info:    routing  0.88  9.06 Net u_sdr.u_ctrl.h_hit_DFF_Q_D_LUT4_F_I2_LUT4_F_I0_LUT2_I0_F_LUT3_I0_2_F[1] (4,13) -> (1,11)
 Info:                          Sink u_sdr.u_ctrl.g_bank[1].u_act.c_DFFRE_Q_3_D_LUT2_F_I0_ALU_SUM_CIN_ALU_COUT_SUM_LUT2_F.I1
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.57  9.63 Source u_sdr.u_ctrl.g_bank[1].u_act.c_DFFRE_Q_3_D_LUT2_F_I0_ALU_SUM_CIN_ALU_COUT_SUM_LUT2_F.F
 Info:    routing  0.21  9.83 Net u_sdr.u_ctrl.g_bank[1].u_act.c_DFFRE_Q_1_D_LUT3_F_I0[2] (1,11) -> (1,10)
 Info:                          Sink u_sdr.u_ctrl.g_bank[1].u_act.ok_LUT2_I0_F_LUT2_F.I1
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.57  10.40 Source u_sdr.u_ctrl.g_bank[1].u_act.ok_LUT2_I0_F_LUT2_F.F
 Info:    routing  0.15  10.55 Net u_sdr.u_ctrl.g_bank[1].u_act.ok_LUT2_I0_F[1] (1,10) -> (1,10)
 Info:                          Sink u_sdr.u_ctrl.g_bank[1].u_act.ok_DFFS_Q_D_LUT3_F.I1
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.57  11.12 Source u_sdr.u_ctrl.g_bank[1].u_act.ok_DFFS_Q_D_LUT3_F.F
 Info:    routing  0.00  11.12 Net u_sdr.u_ctrl.g_bank[1].u_act.ok_DFFS_Q_D (1,10) -> (1,10)
 Info:                          Sink u_sdr.u_ctrl.g_bank[1].u_act.ok_DFFS_Q.D
@@ -412,7 +412,7 @@ Info:   clk-to-q  0.23  0.23 Source u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q.Q
 Info:    routing  0.16  0.39 Net u_core.g_mab.u_mab.u_pe.gpend[0] (10,19) -> (10,19)
 Info:                          Sink u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_I1_LUT1_F.I0
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.55  0.94 Source u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_I1_LUT1_F.F
 Info:    routing  0.40  1.34 Net u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_I1 (10,19) -> (10,17)
 Info:                          Sink u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT.I1
@@ -421,142 +421,142 @@ Info:    routing  0.00  1.90 Net u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_
 Info:                          Sink u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT.CIN
 Info:                          Defined in:
 Info:                               mncore/rtl/pe/mn_pe_core.v:416.32-416.45
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/arith_map.v:57.7-63.5
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_sim.v:1033.25-1033.29
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/arith_map.v:57.7-63.5
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_sim.v:1033.25-1033.29
 Info:      logic  0.04  1.94 Source u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT.COUT
 Info:    routing  0.00  1.94 Net u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_CIN (10,17) -> (10,17)
 Info:                          Sink u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT.CIN
 Info:                          Defined in:
 Info:                               mncore/rtl/pe/mn_pe_core.v:416.32-416.45
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/arith_map.v:57.7-63.5
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_sim.v:1033.25-1033.29
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/arith_map.v:57.7-63.5
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_sim.v:1033.25-1033.29
 Info:      logic  0.04  1.98 Source u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT.COUT
 Info:    routing  0.00  1.98 Net u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_CIN (10,17) -> (10,17)
 Info:                          Sink u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT.CIN
 Info:                          Defined in:
 Info:                               mncore/rtl/pe/mn_pe_core.v:416.32-416.45
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/arith_map.v:57.7-63.5
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_sim.v:1033.25-1033.29
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/arith_map.v:57.7-63.5
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_sim.v:1033.25-1033.29
 Info:      logic  0.47  2.44 Source u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT.SUM
 Info:    routing  0.73  3.18 Net u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_SUM[1] (10,17) -> (10,21)
 Info:                          Sink u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_SUM_LUT2_I1_1.I1
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.57  3.75 Source u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_SUM_LUT2_I1_1.F
 Info:    routing  0.68  4.43 Net u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_SUM_LUT4_I2_F_LUT3_F_I1_LUT2_I0_F_LUT4_I3_F_LUT4_F_1_I3_LUT4_I3_F_LUT4_F_1_I3_LUT3_I1_F[1] (10,21) -> (11,17)
 Info:                          Sink u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_SUM_LUT2_I1_1_F_LUT4_I3_F_LUT3_F_I2_LUT4_F_1.I2
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.46  4.89 Source u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_SUM_LUT2_I1_1_F_LUT4_I3_F_LUT3_F_I2_LUT4_F_1.F
 Info:    routing  0.66  5.55 Net u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_SUM_LUT2_I1_1_F_LUT4_I3_F_LUT3_F_I2[2] (11,17) -> (11,22)
 Info:                          Sink u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_SUM_LUT2_I1_1_F_LUT4_I3_F_LUT3_F.I2
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.46  6.02 Source u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_SUM_LUT2_I1_1_F_LUT4_I3_F_LUT3_F.F
 Info:    routing  0.42  6.44 Net u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_SUM_LUT2_I1_1_F_LUT4_I3_F[2] (11,22) -> (11,25)
 Info:                          Sink u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_SUM_LUT2_I1_1_F_LUT4_I3_F_LUT3_I2.I2
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.46  6.90 Source u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_SUM_LUT2_I1_1_F_LUT4_I3_F_LUT3_I2.F
 Info:    routing  0.18  7.08 Net u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_SUM_LUT2_I1_1_F_LUT4_I3_F_LUT3_I2_F[3] (11,25) -> (11,26)
 Info:                          Sink u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_SUM_LUT2_I1_1_F_LUT4_I3_F_LUT3_I2_F_LUT4_I3.I3
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.37  7.45 Source u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_SUM_LUT2_I1_1_F_LUT4_I3_F_LUT3_I2_F_LUT4_I3.F
 Info:    routing  1.03  8.48 Net u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_SUM_LUT2_I1_1_F_LUT4_I3_F_LUT3_I2_F_LUT4_I3_F[2] (11,26) -> (16,32)
 Info:                          Sink u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_SUM_LUT2_I1_1_F_LUT4_I3_F_LUT3_I2_F_LUT4_I3_F_LUT3_I2.I2
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.46  8.94 Source u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_SUM_LUT2_I1_1_F_LUT4_I3_F_LUT3_I2_F_LUT4_I3_F_LUT3_I2.F
 Info:    routing  0.41  9.35 Net u_core.g_mab.u_mab.u_pe.gpend_DFFRE_Q_5_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_SUM_LUT2_I1_1_F_LUT4_I3_F_LUT3_I2_F_LUT4_I3_F_LUT3_I2_F[2] (16,32) -> (16,34)
 Info:                          Sink u_core.g_mab.u_mab.mt_y_DFFE_Q_64_D_LUT4_F_I1_LUT2_F_I1_LUT3_I2_F_LUT3_F_I2_LUT2_F.I1
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.57  9.92 Source u_core.g_mab.u_mab.mt_y_DFFE_Q_64_D_LUT4_F_I1_LUT2_F_I1_LUT3_I2_F_LUT3_F_I2_LUT2_F.F
 Info:    routing  0.43  10.34 Net u_core.g_mab.u_mab.mt_y_DFFE_Q_64_D_LUT4_F_I1_LUT2_F_I1_LUT3_I2_F_LUT3_F_I2[3] (16,34) -> (17,35)
 Info:                          Sink u_core.g_mab.u_mab.mt_y_DFFE_Q_64_D_LUT4_F_I1_LUT2_F_I1_LUT3_I2_F_LUT3_F.I2
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.46  10.81 Source u_core.g_mab.u_mab.mt_y_DFFE_Q_64_D_LUT4_F_I1_LUT2_F_I1_LUT3_I2_F_LUT3_F.F
 Info:    routing  0.30  11.11 Net u_core.g_mab.u_mab.mt_y_DFFE_Q_64_D_LUT4_F_I1_LUT2_F_I1_LUT3_I2_F[2] (17,35) -> (17,37)
 Info:                          Sink u_core.g_mab.u_mab.mt_y_DFFE_Q_64_D_LUT4_F_I1_LUT2_I1_F_LUT3_I2_F_LUT2_F_1_I1_LUT4_F.I2
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.46  11.57 Source u_core.g_mab.u_mab.mt_y_DFFE_Q_64_D_LUT4_F_I1_LUT2_I1_F_LUT3_I2_F_LUT2_F_1_I1_LUT4_F.F
 Info:    routing  0.84  12.41 Net u_core.g_mab.u_mab.mt_y_DFFE_Q_64_D_LUT4_F_I1_LUT2_I1_F_LUT3_I2_F_LUT2_F_1_I1[1] (17,37) -> (16,43)
 Info:                          Sink u_core.g_mab.u_mab.mt_y_DFFE_Q_64_D_LUT4_F_I1_LUT2_I1_F_LUT3_I2_F_LUT2_F_1.I1
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.57  12.98 Source u_core.g_mab.u_mab.mt_y_DFFE_Q_64_D_LUT4_F_I1_LUT2_I1_F_LUT3_I2_F_LUT2_F_1.F
 Info:    routing  0.18  13.16 Net u_core.g_mab.u_mab.mt_y_DFFE_Q_53_D[0] (16,43) -> (16,42)
 Info:                          Sink u_core.g_mab.u_mab.mt_y_DFFE_Q_53_D_LUT4_I1.I0
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.55  13.70 Source u_core.g_mab.u_mab.mt_y_DFFE_Q_53_D_LUT4_I1.F
 Info:    routing  0.40  14.10 Net u_core.g_mab.u_mab.mt_y_DFFE_Q_53_D_LUT4_I1_F[2] (16,42) -> (14,42)
 Info:                          Sink u_core.g_mab.u_mab.mt_y_DFFE_Q_51_D_LUT4_I0_F_LUT3_F.I2
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.46  14.56 Source u_core.g_mab.u_mab.mt_y_DFFE_Q_51_D_LUT4_I0_F_LUT3_F.F
 Info:    routing  0.25  14.81 Net u_core.g_mab.u_mab.mt_y_DFFE_Q_51_D_LUT4_I0_F[3] (14,42) -> (14,42)
 Info:                          Sink u_core.g_mab.u_mab.u_pe.py_DFFE_Q_31_D_LUT3_F_I2_ALU_SUM_I0_LUT4_F_1.I3
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.37  15.18 Source u_core.g_mab.u_mab.u_pe.py_DFFE_Q_31_D_LUT3_F_I2_ALU_SUM_I0_LUT4_F_1.F
 Info:    routing  0.67  15.85 Net u_core.g_mab.u_mab.u_pe.py_DFFE_Q_31_D_LUT3_F_I2_ALU_SUM_I0[1] (14,42) -> (20,42)
 Info:                          Sink u_core.g_mab.u_mab.u_pe.py_DFFE_Q_31_D_LUT3_F_I2_ALU_SUM_I0_LUT2_I1.I1
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.57  16.42 Source u_core.g_mab.u_mab.u_pe.py_DFFE_Q_31_D_LUT3_F_I2_ALU_SUM_I0_LUT2_I1.F
 Info:    routing  1.27  17.69 Net u_core.g_mab.u_mab.u_pe.py_DFFE_Q_31_D_LUT3_F_I2_ALU_SUM_I0_LUT2_I1_F[3] (20,42) -> (34,39)
 Info:                          Sink u_core.g_mab.u_mab.u_pe.py_DFFE_Q_19_D_LUT3_F_I2_LUT3_F_I0_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT.I0
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.55  18.24 Source u_core.g_mab.u_mab.u_pe.py_DFFE_Q_19_D_LUT3_F_I2_LUT3_F_I0_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT.COUT
 Info:    routing  0.00  18.24 Net u_core.g_mab.u_mab.u_pe.py_DFFE_Q_19_D_LUT3_F_I2_LUT3_F_I0_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_CIN (34,39) -> (34,39)
 Info:                          Sink u_core.g_mab.u_mab.u_pe.py_DFFE_Q_19_D_LUT3_F_I2_LUT3_F_I0_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT.CIN
 Info:                          Defined in:
 Info:                               mncore/rtl/alu/mn_alu_rnd.v:33.21-33.41
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/arith_map.v:57.7-63.5
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_sim.v:1033.25-1033.29
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/arith_map.v:57.7-63.5
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_sim.v:1033.25-1033.29
 Info:      logic  0.04  18.27 Source u_core.g_mab.u_mab.u_pe.py_DFFE_Q_19_D_LUT3_F_I2_LUT3_F_I0_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT.COUT
 Info:    routing  0.00  18.27 Net u_core.g_mab.u_mab.u_pe.py_DFFE_Q_19_D_LUT3_F_I2_LUT3_F_I0_ALU_SUM_CIN_ALU_COUT_CIN (34,39) -> (34,39)
 Info:                          Sink u_core.g_mab.u_mab.u_pe.py_DFFE_Q_19_D_LUT3_F_I2_LUT3_F_I0_ALU_SUM_CIN_ALU_COUT.CIN
 Info:                          Defined in:
 Info:                               mncore/rtl/alu/mn_alu_rnd.v:33.21-33.41
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/arith_map.v:57.7-63.5
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_sim.v:1033.25-1033.29
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/arith_map.v:57.7-63.5
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_sim.v:1033.25-1033.29
 Info:      logic  0.04  18.31 Source u_core.g_mab.u_mab.u_pe.py_DFFE_Q_19_D_LUT3_F_I2_LUT3_F_I0_ALU_SUM_CIN_ALU_COUT.COUT
 Info:    routing  0.00  18.31 Net u_core.g_mab.u_mab.u_pe.py_DFFE_Q_19_D_LUT3_F_I2_LUT3_F_I0_ALU_SUM_CIN (34,39) -> (34,39)
 Info:                          Sink u_core.g_mab.u_mab.u_pe.py_DFFE_Q_19_D_LUT3_F_I2_LUT3_F_I0_ALU_SUM.CIN
 Info:                          Defined in:
 Info:                               mncore/rtl/alu/mn_alu_rnd.v:33.21-33.41
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/arith_map.v:57.7-63.5
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_sim.v:1033.25-1033.29
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/arith_map.v:57.7-63.5
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_sim.v:1033.25-1033.29
 Info:      logic  0.04  18.34 Source u_core.g_mab.u_mab.u_pe.py_DFFE_Q_19_D_LUT3_F_I2_LUT3_F_I0_ALU_SUM.COUT
 Info:    routing  0.00  18.34 Net u_core.g_mab.u_mab.u_pe.py_DFFE_Q_19_D_LUT3_F_I2_LUT3_F_I0_ALU_SUM_COUT (34,39) -> (34,39)
 Info:                          Sink u_core.g_mab.u_mab.u_pe.py_DFFE_Q_19_D_LUT3_F_I2_LUT3_F_I0_ALU_SUM_COUT_ALU_CIN.CIN
 Info:                          Defined in:
 Info:                               mncore/rtl/alu/mn_alu_rnd.v:33.21-33.41
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/arith_map.v:57.7-63.5
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_sim.v:1033.25-1033.29
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/arith_map.v:57.7-63.5
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_sim.v:1033.25-1033.29
 Info:      logic  0.04  18.38 Source u_core.g_mab.u_mab.u_pe.py_DFFE_Q_19_D_LUT3_F_I2_LUT3_F_I0_ALU_SUM_COUT_ALU_CIN.COUT
 Info:    routing  0.00  18.38 Net u_core.g_mab.u_mab.u_pe.py_DFFE_Q_19_D_LUT3_F_I2_LUT3_F_I0_ALU_SUM_COUT_ALU_CIN_COUT (34,39) -> (35,39)
 Info:                          Sink u_core.g_mab.u_mab.u_pe.py_DFFE_Q_19_D_LUT3_F_I2_LUT3_F_I0_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN.CIN
 Info:                          Defined in:
 Info:                               mncore/rtl/alu/mn_alu_rnd.v:33.21-33.41
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/arith_map.v:57.7-63.5
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_sim.v:1033.25-1033.29
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/arith_map.v:57.7-63.5
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_sim.v:1033.25-1033.29
 Info:      logic  0.47  18.85 Source u_core.g_mab.u_mab.u_pe.py_DFFE_Q_19_D_LUT3_F_I2_LUT3_F_I0_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN.SUM
 Info:    routing  0.93  19.78 Net u_core.g_mab.u_mab.u_pe.py_DFFE_Q_19_D_LUT3_F_I2_LUT3_F_I0_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_SUM[0] (35,39) -> (26,42)
 Info:                          Sink u_core.g_mab.u_mab.u_pe.py_DFFE_Q_19_D_LUT3_F_I2_LUT3_F_I0_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_SUM_LUT3_I0.I0
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.55  20.33 Source u_core.g_mab.u_mab.u_pe.py_DFFE_Q_19_D_LUT3_F_I2_LUT3_F_I0_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_SUM_LUT3_I0.F
 Info:    routing  0.49  20.82 Net u_core.g_mab.u_mab.u_pe.py_DFFE_Q_19_D_LUT3_F_I2_LUT3_F_I0_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_SUM_LUT3_I0_F[2] (26,42) -> (23,42)
 Info:                          Sink u_core.g_mab.u_mab.u_pe.py_DFFE_Q_19_D_LUT3_F_I2_LUT3_F_I0_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_SUM_LUT3_I0_F_LUT3_I2.I2
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.46  21.28 Source u_core.g_mab.u_mab.u_pe.py_DFFE_Q_19_D_LUT3_F_I2_LUT3_F_I0_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_SUM_LUT3_I0_F_LUT3_I2.F
 Info:    routing  0.80  22.07 Net u_core.g_mab.u_mab.u_pe.py_DFFE_Q_19_D_LUT3_F_I2_LUT3_F_I0_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_SUM_LUT3_I0_F_LUT3_I2_F (23,42) -> (23,28)
 Info:                          Sink u_core.g_mab.u_mab.u_pe.py_DFFE_Q_17_passthrough_lut$.I3
@@ -583,22 +583,22 @@ Info:   clk-to-q  0.23  0.23 Source rst_DFFS_Q.Q
 Info:    routing  0.54  0.77 Net armed_LUT3_I1_F[0] (22,12) -> (15,12)
 Info:                          Sink srst_sync_LUT2_I0.I1
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.57  1.34 Source srst_sync_LUT2_I0.F
 Info:    routing  0.19  1.53 Net srst_sync_LUT2_I0_F[1] (15,12) -> (15,12)
 Info:                          Sink u_sdr.u_ctrl.h_v_LUT2_I0_F_LUT2_F.I0
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.55  2.08 Source u_sdr.u_ctrl.h_v_LUT2_I0_F_LUT2_F.F
 Info:    routing  1.01  3.08 Net u_sdr.u_ctrl.h_v_LUT2_I0_F[1] (15,12) -> (18,6)
 Info:                          Sink u_sdr.u_ctrl.h_v_LUT2_I0_F_LUT2_I1.I1
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      logic  0.57  3.65 Source u_sdr.u_ctrl.h_v_LUT2_I0_F_LUT2_I1.F
 Info:    routing  1.85  5.50 Net u_sdr.u_ctrl.h_v_LUT2_I0_F_LUT2_I1_F[2] (18,6) -> (39,11)
 Info:                          Sink u_sdr.u_ctrl.n_wd_DFFE_Q_27.CE
 Info:                          Defined in:
-Info:                               C:\Users\Wogikaze\AppData\Local\Programs\oss-cad-suite\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:                               <oss-cad-suite>\bin\../share/yosys/gowin/cells_map.v:130.20-130.21
 Info:      setup  0.04  5.54 Source u_sdr.u_ctrl.n_wd_DFFE_Q_27.CE
 Info: 1.95 ns logic, 3.59 ns routing
 

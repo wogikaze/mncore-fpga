@@ -42,7 +42,7 @@ word with E_UNSUPPORTED.
 mncore/sim/regress/build/m2/<name>/ must exist) and classifies them like fpga/top_m2/hwrun.py: pass b,
 pass c, E_RANGE as rust, E_UNSUPPORTED ..., mismatch; "as rtl" compares with the RTL simulation of the
 core with every unit (mncore/sim/regress/results_m2.tsv). Take the board lock first (contract 06
-section 9): C:\\wgkz\\nano20k\\mncore\\.board.lock.
+section 9): mncore/.board.lock of the main checkout (or $NANO20K_BOARD_LOCK).
 """
 from __future__ import annotations
 
@@ -65,7 +65,11 @@ import mnhost  # noqa: E402
 import mnplan  # noqa: E402
 from mnisa import codec  # noqa: E402
 
-LOCK = Path(r"C:\wgkz\nano20k\mncore\.board.lock")
+sys.path.insert(0, str(ROOT / "mncore" / "tools"))
+import sitepaths  # noqa: E402  (WP42b: the paths of the machine)
+
+# contract 06 section 9: $NANO20K_BOARD_LOCK, else mncore/.board.lock of the main checkout (docs/tools.md)
+LOCK = sitepaths.board_lock()
 PE_LOCS = [mnhost.loc_code(p=p) for p in range(4)]
 # the PE state the host carries over (space, first long word / entry, count)
 PE_STATE = [("GRF0", 0, 256), ("GRF1", 0, 256), ("LM0", 0, 256), ("LM1", 0, 256), ("T", 0, 8),

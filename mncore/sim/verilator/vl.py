@@ -16,7 +16,7 @@ other one (flock) and then uses it.
 
 Settings (environment of the Windows / Linux side):
   NANO20K_VERILATOR   the verilator script on the Linux side (default: the newest
-                      ~/opt/oss-cad-suite*/oss-cad-suite/bin/verilator, then `verilator` on PATH outside /mnt)
+                      ~/opt/oss-cad-suite*/oss-cad-suite/bin/verilator, then `verilator` on PATH outside the Windows drives)
   NANO20K_WSL_DISTRO  the WSL distribution (default Ubuntu)
   NANO20K_VL_CACHE    the cache directory on the Linux side (default $HOME/.cache/nano20k/verilator)
   NANO20K_VL_OPT      the C++ optimisation of the model (default -O2; part of the key)
@@ -43,6 +43,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "mncore" / "tools"))
+import sitepaths  # noqa: E402  (WP42b: the paths of the machine; NANO20K_WSL_MOUNT)
+
 DISTRO = os.environ.get("NANO20K_WSL_DISTRO", "Ubuntu")
 CACHE = os.environ.get("NANO20K_VL_CACHE", "$HOME/.cache/nano20k/verilator")
 OPT = os.environ.get("NANO20K_VL_OPT", "-O2")
@@ -65,15 +68,14 @@ def native() -> bool:
 
 
 def lpath(p) -> str:
-    """The path as the Linux side sees it (/mnt/c/... from Windows)."""
+    """The path as the Linux side sees it (from Windows: under the WSL mount point that wslpath reports, or
+    NANO20K_WSL_MOUNT; mncore/tools/sitepaths.py)."""
     p = Path(p).resolve()
     if native():
         return str(p)
-    s = p.as_posix()
-    m = re.match(r"^([A-Za-z]):/(.*)$", s)
-    if not m:
+    if not re.match(r"^([A-Za-z]):/", p.as_posix()):
         raise ValueError(f"not a drive path: {p}")
-    return f"/mnt/{m.group(1).lower()}/{m.group(2)}"
+    return sitepaths.to_wsl(p, resolve=False)
 
 
 def linux_cmd(argv: list) -> list:
@@ -97,11 +99,14 @@ _info = None
 _info_lock = threading.Lock()
 
 FIND = r"""
-# the Windows directories of PATH (/mnt/...) are slow to search and hold the Windows tools: leave them out
-PATH=$(printf '%s' "$PATH" | tr ':' '\n' | grep -v '^/mnt/' | paste -sd: -)
+# the Windows directories of PATH (the drives under the WSL mount point) are slow to search and hold
+# the Windows tools: leave them out
+W=$(wslpath -u 'C:/' 2>/dev/null) && W=${W%/} && W=${W%/*}/ || W=
+[ -z "$W" ] || PATH=$(printf '%s' "$PATH" | tr ':' '\n' | grep -v "^$W[A-Za-z]/" | paste -sd: -)
 for v in "$NANO20K_VERILATOR" $(ls -d $HOME/opt/oss-cad-suite*/oss-cad-suite/bin/verilator 2>/dev/null | sort -r) \
          $(command -v verilator); do
-  case "$v" in ""|/mnt/*) continue;; esac
+  case "$v" in "") continue;; esac
+  if [ -n "$W" ]; then case "$v" in "$W"[A-Za-z]/*) continue;; esac; fi
   if [ -x "$v" ]; then
     echo "VERILATOR $v"
     echo "VERSION $("$v" --version 2>/dev/null)"
@@ -218,7 +223,8 @@ def build(files: list, top: str, defines=(), incdirs=(), log=print, jobs=None, e
     args += [f"-D{d}" for d in defines] + [rel(f) for f in files]
     cmd = " ".join(shlex.quote(a) for a in args) + ' -Mdir "$T"'
     script = f"""set -e
-PATH=$(printf '%s' "$PATH" | tr ':' '\\n' | grep -v '^/mnt/' | paste -sd: -)
+W=$(wslpath -u 'C:/' 2>/dev/null) && W=${{W%/}} && W=${{W%/*}}/ || W=
+[ -z "$W" ] || PATH=$(printf '%s' "$PATH" | tr ':' '\\n' | grep -v "^$W[A-Za-z]/" | paste -sd: -)
 C={CACHE}
 mkdir -p "$C"
 exec 9>"$C/{key}.lock"

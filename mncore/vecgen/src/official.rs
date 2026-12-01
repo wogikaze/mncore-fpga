@@ -305,13 +305,46 @@ fn check_positions(insns: &[String], rows: &[HashMap<String, String>], js: &[Str
     errs
 }
 
-/// `C:\a\b` -> `/mnt/c/a/b` (for WSL).
-pub fn wsl_path(p: &Path) -> String {
+/// The WSL distribution: `VECGEN_WSL_DISTRO`, else `NANO20K_WSL_DISTRO`, else Ubuntu.
+fn wsl_distro() -> String {
+    std::env::var("VECGEN_WSL_DISTRO")
+        .or_else(|_| std::env::var("NANO20K_WSL_DISTRO"))
+        .unwrap_or_else(|_| "Ubuntu".into())
+}
+
+/// The directory under which WSL mounts the Windows drives, with a trailing slash (`/mnt/` unless
+/// /etc/wsl.conf moves it): `NANO20K_WSL_MOUNT`, else asked once with `wslpath` (docs/tools.md).
+fn wsl_mount() -> Result<String, String> {
+    static MOUNT: std::sync::OnceLock<Result<String, String>> = std::sync::OnceLock::new();
+    MOUNT
+        .get_or_init(|| {
+            if let Ok(v) = std::env::var("NANO20K_WSL_MOUNT") {
+                return Ok(if v.ends_with('/') { v } else { v + "/" });
+            }
+            let o = Command::new("wsl")
+                .args(["-d", &wsl_distro(), "--", "wslpath", "-u", "C:/"])
+                .output()
+                .map_err(|e| format!("cannot start wsl: {e}; set NANO20K_WSL_MOUNT"))?;
+            let s = String::from_utf8_lossy(&o.stdout).trim().trim_end_matches('/').to_string();
+            match (o.status.success(), s.rfind('/')) {
+                (true, Some(i)) => Ok(s[..=i].to_string()),
+                _ => Err(format!("wslpath failed ({s:?}); set NANO20K_WSL_MOUNT")),
+            }
+        })
+        .clone()
+}
+
+/// `C:\a\b` -> `<mount>c/a/b` with the mount point of WSL (for WSL).
+pub fn wsl_path(p: &Path) -> Result<String, String> {
+    Ok(wsl_path_in(&wsl_mount()?, p))
+}
+
+fn wsl_path_in(mount: &str, p: &Path) -> String {
     let s = p.to_string_lossy().replace('\\', "/");
     let s = s.strip_prefix("//?/").unwrap_or(&s).to_string();
     let b = s.as_bytes();
     if b.len() >= 2 && b[1] == b':' {
-        format!("/mnt/{}{}", (b[0] as char).to_ascii_lowercase(), &s[2..])
+        format!("{}{}{}", mount, (b[0] as char).to_ascii_lowercase(), &s[2..])
     } else {
         s
     }
@@ -324,11 +357,10 @@ pub fn script_path() -> PathBuf {
 /// Runs the official tools on every VSM file of `dir`.
 fn run_script(dir: &Path) -> Result<String, String> {
     let script = script_path();
-    let emu = std::env::var("MNCORE_EMU_DIR").ok();
+    let emu = std::env::var("MNCORE_EMUENV").or_else(|_| std::env::var("MNCORE_EMU_DIR")).ok();
     let out = if cfg!(windows) {
-        let distro = std::env::var("VECGEN_WSL_DISTRO").unwrap_or_else(|_| "Ubuntu".into());
         let mut c = Command::new("wsl");
-        c.args(["-d", &distro, "--", "bash", &wsl_path(&script), &wsl_path(dir)]);
+        c.args(["-d", &wsl_distro(), "--", "bash", &wsl_path(&script)?, &wsl_path(dir)?]);
         if let Some(e) = &emu {
             c.arg(e);
         }
@@ -451,7 +483,8 @@ mod tests {
     fn names_and_paths() {
         assert_eq!(pe_index("n0c0b0m0p0"), Some(0));
         assert_eq!(pe_index(&PeId::from_index(3001).name()), Some(3001));
-        assert_eq!(wsl_path(Path::new(r"C:\wgkz\x y\z.sh")), "/mnt/c/wgkz/x y/z.sh");
+        assert_eq!(wsl_path_in("/w/", Path::new(r"C:\work\x y\z.sh")), "/w/c/work/x y/z.sh");
+        assert_eq!(wsl_path_in("/", Path::new(r"D:\a")), "/d/a");
         assert_eq!(l1b_loc(63), "n3c1b7");
     }
 

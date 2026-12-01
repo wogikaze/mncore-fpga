@@ -16,7 +16,7 @@ gowin_pack. Products and logs: mncore/fpga/multi/build/<name>/ (synth.json, pnr<
 top_multi.fs, yosys.log, nextpnr<seed>.log, summary.txt). mnrun.py loads build/<name>/top_multi.fs.
 
 --program loads the bitstream with `openFPGALoader -b tangnano20k <fs>` into the SRAM only (contract 06
-section 9: take the board lock C:\\wgkz\\nano20k\\mncore\\.board.lock first).
+section 9: take the board lock first: mncore/.board.lock of the main checkout, or $NANO20K_BOARD_LOCK).
 """
 from __future__ import annotations
 

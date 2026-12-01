@@ -4,8 +4,8 @@
     python mncore/fpga/sdram_test/run_test.py mncore/fpga/sdram_test/build/f108_cl3_dyn/sdram_test.fs
     python mncore/fpga/sdram_test/run_test.py a.fs b.fs --iters 3 --port COM6
 
-Takes the board lock C:\\wgkz\\nano20k\\mncore\\.board.lock (contract section 9) unless this WP already
-holds it, and removes only a lock it created. Never writes the flash. Prints the sweep as an eye map
+Takes the board lock (mncore/.board.lock of the main checkout, or $NANO20K_BOARD_LOCK; contract
+section 9) unless this WP already holds it, and removes only a lock it created. Never writes the flash. Prints the sweep as an eye map
 and the bandwidth of every full-test iteration. Exit status 0 only if every bitstream completed its
 iterations error-free.
 
@@ -27,7 +27,11 @@ from pathlib import Path
 
 import serial  # pyserial
 
-LOCK = Path(r"C:\wgkz\nano20k\mncore\.board.lock")
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+import sitepaths  # noqa: E402  (WP42b: the paths of the machine)
+
+# contract 06 section 9: $NANO20K_BOARD_LOCK, else mncore/.board.lock of the main checkout (docs/tools.md)
+LOCK = sitepaths.board_lock()
 
 if shutil.which("openFPGALoader") is None:
     _oss = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "oss-cad-suite"

@@ -38,7 +38,7 @@ cargo run --release -- fixed
 | `--official-expect` | | `disputed=` の付いたファイルの全行を公式エミュレータで実行し、結果が違う行の期待値（区切りの右側の列）を公式の出力で置き換えて書き戻す（`--out` があればそこへ）。入力列は変えない |
 
 照合は `scripts/run_official.sh` を WSL の bash で実行する（Windows では `wsl -d Ubuntu -- bash ...` を内部で呼ぶ）。
-公式ツールの場所は `MNCORE_EMU_DIR`（既定は `~/wgkz/mncore/judge/judge-py/mncore2_emuenv`）、WSL の配布名は `VECGEN_WSL_DISTRO`（既定 `Ubuntu`）、並列数は `VECGEN_JOBS`（既定 8）で変えられる。
+公式ツールの場所は `MNCORE_EMUENV`（古い名前の `MNCORE_EMU_DIR` も読む。既定は `docs/tools.md` の探索の順: WSL のホームの `mncore/judge/judge-py/mncore2_emuenv`、その 1 段下の `*/mncore/judge/judge-py/mncore2_emuenv`）、WSL の配布名は `VECGEN_WSL_DISTRO`（既定 `NANO20K_WSL_DISTRO`、それもなければ `Ubuntu`）、並列数は `VECGEN_JOBS`（既定 8）で変えられる。
 
 ## 共通の形式
 
