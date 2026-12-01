@@ -264,3 +264,4 @@ FPGA 側の誤り計数が 0 のままでも、ブリッジ側でデータが落
 - デザイン ID 0x06: `mn_top_vpe`（仮想 PE。WP34）。空間 ID 0x12 = `$aluf`、0x13 = `$mauf`。
 - デザイン ID 0x07: `mn_top_m3`（M3。WP39）。64 PE、LM 2048、L1BM / L2BM / MV、共有の演算器 `mn_ux`（MAU、FP ALU の全命令、bfn、縮約）。行列なし。INFO のフラグは FPALU 1、MAU 1、BFN 1。
 - コマンド 0x0A `HASH_MEM` と INFO の offset 88 の能力の欄（WP44）。`brd_host_if` の `HASH = 1` の設計だけ（WP44 の M3 は既定で `HASH = 1`。ほかの設計は今までどおり）。
+- デザイン ID 0x08: `mn_top_m4`（M4。WP47）。M3 に、L2BM 32,768 長語（SDRAM）、L1BM 2,048 長語、仮想 PE の行列を足したもの。SDRAM 制御器はコアと同じ 27 MHz。INFO のフラグ 0x75（FPALU 1、MAU、BFN、MAT）、HASH_MEM あり。

@@ -68,6 +68,12 @@ English: [README.md](../../README.md)
 - **実機**: M3 の 1 本で M2 の 247 本を回し、E_UNSUPPORTED は 0 本、すべて RTL と同じ分類（[WP-39](../../mncore/status/WP-39.md)）。装置側のハッシュ（`HASH_MEM`、CRC-64、LUT4 +9）で、期待値と合わない範囲だけを読むようにして、M2 の 247 本は 9,074 s から 110 s に、実機の `--quick`（15 本）は 7 s になった。64 PE の 811 本は 371 s で、811 本すべてが RTL と同じ（[WP-44](../../mncore/status/WP-44.md)）。
 - **速さ**（1 語あたりのクロック、共有 / 別々）: 64 PE の全体で 6.43 倍。整数 + MAU の語は 7.99 倍、整数 + FP + MAU は 9.09 倍、L1BM / L2BM / MV だけの語は 1.13 倍。1 MAB・LM 2048 で 3.43 倍、4 PE で 8.41 倍、1 PE で 11.69 倍（[WP-39](../../mncore/status/WP-39.md)）。
 
+### M4 と mnist_train_step（WP45〜WP47）
+
+- **到達**: `viz/core/benchmarks/mnist_train_step.vsm`（1,395 語。行列、L1BM、L2BM、MV、MAU、bfn を使う）が、M4（デザイン ID 0x08）1 本で実機で最後まで動き、比べた 141,568 長語すべてがゼロ規則の縮小 Rust と RTL に一致（pass c。公式とは、存在しない L1B から来る LM0 の 4,096 長語だけが違う）。実機の時間は 1.3〜1.9 s（命令の書き込み 0.4〜0.5 s、実行 0.8 s（27 MHz で約 1,490 万クロック）、照合 0.1〜0.6 s）（[WP-47](../../mncore/status/WP-47.md)）。
+- **やったこと**: L2BM を SDRAM に置いてチップと同じ 32,768 長語、L1BM を 2,048 長語に（[WP-45](../../mncore/status/WP-45.md)）。16 個の仮想 MAB に行列を入れ、行列レジスタを SDRAM で入れ替える（[WP-46](../../mncore/status/WP-46.md)）。SDRAM 制御器をコアのクロックで動かし、クロック乗り換えの FIFO をなくした（[WP-47](../../mncore/status/WP-47.md)）。
+- **資源**: LUT4 16,606（80.1 %。配置配線が通り、27 MHz に対して 31.7 MHz、実機で確認。契約の条件付きの範囲）、BSRAM 44 / 46。実機の M2 の 247 本は 247 本とも RTL と同じ（[WP-47](../../mncore/status/WP-47.md)）。
+
 ### 仮想 PE（WP34）
 
 - PE の状態（LM0 / LM1 / GRF0 / GRF1、T、`$omr`、`$mb` / `$nb`、`$aluf`、`$mauf`）をすべて SDRAM に置く。時分割の 4 PE のデータパス 1 組が、1 語ごとに MAB 0〜15 を順に実行し、語が使う状態だけを入れ替える（[WP-34](../../mncore/status/WP-34.md)）。

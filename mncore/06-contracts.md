@@ -292,6 +292,7 @@ rsp_valid, rsp_rdata[63:0]   // 読み出しの応答はリクエストの順に
   - 0x07 は `mn_top_m3`（WP39 の M3: 64 PE、LM 2048、L1BM / L2BM / MV、共有の演算器 `mn_ux` で MAU・FP ALU 全命令・bfn・縮約。行列なし）。WP44 から `HASH = 1`（`HASH_MEM` 入り）が既定。nextpnr の LUT4 15,428（74.4%）、コア 36.8 MHz、SDRAM 97.5 MHz。
   - `HASH_MEM`（0x0A、WP44）: `RD_MEM` と同じ要求で、読んだ長語の CRC-64/GO-ISO を返す。`brd_host_if` のパラメータ `HASH` で入れる（既定 0）。入れた設計は INFO が 92 バイトになり、オフセット 88 の能力の欄の bit 0 が立つ。ホストは能力の欄がなければ `RD_MEM` で全部を読む。
   - 要求のまとめ送り（WP44）: 応答を待たずに送る要求は、FPGA の受信 FIFO に収まる量までにする（PROTOCOL.md の (A) の規則）。BL616 のブリッジでは、まれに FPGA → PC のバイトが落ちる（200〜250 本に 1 回ほど）。ホストは CRC か長さで検出し、そのまとまりを 1 つずつ送り直す。
+  - 0x08 は `mn_top_m4`（WP47 の M4: M3 + L2BM を SDRAM の 0xB0000〜 に 32,768 長語（WP45 `L2SD`）+ L1BM 2,048（`L1_AW` 11）+ 仮想 PE の行列（WP46 `VMAT`、行列レジスタは SDRAM の 0xA9000〜0xA9FFF）+ SDRAM 制御器をコアの 27 MHz で（クロック 1 本）。nextpnr の LUT4 16,606（80.1%、契約の条件付きの範囲）、BSRAM 44/46、31.7 MHz。INFO のフラグ 0x75）。
   - 0x06 は `mn_top_vpe`（WP34 の仮想 PE）。WP34 が提案した 0x05 は WP38 と重なるため、lead が 0x06 に変えた。WP34 の時点のビットストリームは 0x05 なので、作り直してから使う。
   - 空間 ID 0x12 は `$aluf`、0x13 は `$mauf`（WP34）。
 - 複数のビットストリームを要するプログラムの実機実行は `mncore/tools/host/mnrun.py` で行う（区間に分け、状態を引き継ぐ）。実機の回帰は `mnrun.py regress --all`。

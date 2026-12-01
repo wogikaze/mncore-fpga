@@ -63,6 +63,12 @@ How the results were compared:
 - **Board**: one M3 bitstream runs the M2 set with 0 E_UNSUPPORTED, every program classified as the RTL ([WP-39](mncore/status/WP-39.md)). With the device-side hash (`HASH_MEM`, CRC-64, +9 LUT4) the host reads only the ranges whose hash matches no expected result: the M2 set went from 9,074 s to 110 s, the hardware `--quick` (15 programs) takes 7 s, and the 811-program 64-PE set takes 371 s, 811 / 811 as the RTL ([WP-44](mncore/status/WP-44.md)).
 - **Speed** (clocks per word, shared / separate units): 6.43 on 64 PEs overall; 7.99 for integer + MAU words, 9.09 for integer + FP + MAU, 1.13 for L1BM / L2BM / MV only. 3.43 for 1 MAB with LM 2048, 8.41 for 4 PEs, 11.69 for 1 PE ([WP-39](mncore/status/WP-39.md)).
 
+### M4 and mnist_train_step (WP45–WP47)
+
+- **Goal reached**: `viz/core/benchmarks/mnist_train_step.vsm` (1,395 words, matrix + L1BM + L2BM + MV + MAU + bfn) runs to the end on the board, on one M4 bitstream (design 0x08), and every one of the 141,568 compared long words equals the zero-rule reduced Rust and the RTL (class pass c; against the official only the 4,096 LM0 long words fed by absent L1Bs differ). Board time 1.3–1.9 s: instruction writes 0.4–0.5 s, execution 0.8 s (about 14.9 M clocks at 27 MHz), check 0.1–0.6 s ([WP-47](mncore/status/WP-47.md)).
+- **What it took**: the L2BM in the SDRAM at the chip's 32,768 long words and the L1BM at 2,048 ([WP-45](mncore/status/WP-45.md)); the matrix on the 16 virtual MABs, its registers swapped through the SDRAM ([WP-46](mncore/status/WP-46.md)); the SDRAM controller on the core clock, which removed the clock-crossing FIFOs ([WP-47](mncore/status/WP-47.md)).
+- **Resources**: LUT4 16,606 (80.1 %, routed, 27 MHz met at 31.7 MHz and checked on the board, the contract's conditional range), BSRAM 44 / 46. The M2 set on the board: 247 / 247 as the RTL ([WP-47](mncore/status/WP-47.md)).
+
 ### Virtual PEs (WP34)
 
 - All PE state (LM0 / LM1 / GRF0 / GRF1, T, `$omr`, `$mb` / `$nb`, `$aluf`, `$mauf`) is in the SDRAM; one time-multiplexed 4-PE datapath runs MAB 0..15 for every word and swaps only the state the word uses ([WP-34](mncore/status/WP-34.md)).
