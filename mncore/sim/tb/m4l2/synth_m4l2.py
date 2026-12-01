@@ -33,6 +33,9 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--param", action="append", default=[], help=f"{TOP} parameter K=V")
     ap.add_argument("--base", action="store_true", help="M3 as it is (L2SD 0, L1_AW 10, L2_AW 11)")
+    ap.add_argument("--hier", action="store_true",
+                    help="synth_gowin -noflatten: also the cells of the memory units' modules (attribution; the totals "
+                         "are larger than a flat build's)")
     a = ap.parse_args(argv)
     build = HERE / "build"
     build.mkdir(exist_ok=True)
@@ -58,18 +61,30 @@ def main(argv=None) -> int:
            "REPLICA": "0", "UX": "3", "HASH": "1"}
     prm.update({"L2SD": "0", "L1_AW": "10", "L2_AW": "11"} if a.base else {"L2SD": "1", "L1_AW": "11", "L2_AW": "15"})
     prm.update(dict(kv.split("=", 1) for kv in a.param))
-    tag = "_".join(f"{k}{v}" for k, v in sorted(prm.items()))
+    tag = "_".join(f"{k}{v}" for k, v in sorted(prm.items())) + ("_hier" if a.hier else "")
     incs = " ".join(f"-I{x}" for x in inc)
     reads = " ".join(f"read_verilog {incs} {f};" for f in files)
     chp = "".join(f" chparam -set {k} {v} {TOP};" for k, v in prm.items())
     log = build / f"yosys_{tag}.log"
-    print(f"== yosys {TOP} {prm} -nowidelut", flush=True)
+    opts = "-nowidelut" + (" -noflatten" if a.hier else "")
+    print(f"== yosys {TOP} {prm} {opts}", flush=True)
     t0 = time.time()
     m2build.TOP = TOP
-    rc, out = m2build.run(["yosys", "-p", f"{reads}{chp} synth_gowin -family gw2a -top {TOP} -nowidelut; stat"], log)
+    rc, out = m2build.run(["yosys", "-p", f"{reads}{chp} synth_gowin -family gw2a -top {TOP} {opts}; stat"], log)
     if rc:
         print(out[-3000:])
         return 1
+    if a.hier:
+        sys.path.insert(0, str(ROOT / "mncore" / "sim" / "tb" / "core"))
+        from synth_stat import KINDS, parse_stat  # noqa: E402  (WP20's parser)
+        mods = parse_stat(out[out.rfind("Printing statistics"):])
+        cols = [k for k, _ in KINDS]
+        print("module".ljust(60) + "".join(c.rjust(7) for c in cols) + "  LUT_eq")
+        for name, cnt in mods.items():
+            if name == "__hier__" or not re.search(r"l2bm|l1bm|mn_mv|vpe_arb", name) or not any(cnt.values()):
+                continue
+            eq = cnt.get("LUT", 0) + cnt.get("ALU", 0) + 8 * cnt.get("SSRAM", 0)
+            print(name[:60].ljust(60) + "".join(str(cnt.get(c, 0)).rjust(7) for c in cols) + f"  {eq:6d}")
     cells = m2build.synth_cells(out)
     print(f"  yosys {time.time() - t0:.0f} s; log {log.relative_to(ROOT).as_posix()}")
     print("yosys: " + ", ".join(f"{k} {v}" for k, v in cells.items()) +
