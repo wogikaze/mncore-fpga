@@ -102,6 +102,11 @@
 // L2MV = 0 (with M2): the L1BM unit only, without the L2BM and MV units (the 64-PE board design with the
 // L1BM; a word with an L2BM part stops with E_UNSUPPORTED l2bm_lwrite, an m word with E_UNSUPPORTED (m field
 // 0); the spaces 7..9 do not exist).
+// L2SD = 1 (WP45, with M2 and the virtual PEs): the L2BM in the SDRAM at L2_BASE (mn_l2bm SD = 1; L2_AW = 15, the
+// chip's 32,768 long words: 0xB0000 .. 0xB7FFF, inside the VPE region that SDCLR clears after reset). Only the long
+// words a word accesses go to the SDRAM. The MV unit and the host (space 0x07) reach it through mn_l2bm's port B;
+// the L2BM unit's requests share the MV master of the SDRAM bus (mn_vpe_arb). L1_AW = 11: the L1BM of 2,048 long
+// words (BSRAM 8).
 `default_nettype none
 module mn_core #(
     parameter IMEM_AW = 9,           // instruction memory: 2**IMEM_AW entries
@@ -140,6 +145,9 @@ module mn_core #(
     parameter [19:0] GRF_BASE  = 20'hA0000,   // VPE: the region in the SDRAM (long words, aligned)
     parameter [19:0] CTX_BASE  = 20'hA8000,
     parameter [19:0] LM_BASE   = 20'hC0000,
+    parameter L2SD    = 0,           // M2 (WP45): 1 the L2BM in the SDRAM at L2_BASE (mn_l2bm SD = 1; use L2_AW = 15,
+                                     //    the chip's 32,768 long words, and VPE = 1: SDCLR clears the VPE region)
+    parameter [19:0] L2_BASE   = 20'hB0000,   // L2SD: the L2BM region of the SDRAM (long words, aligned to 2**15)
     /* verilator lint_on UNUSEDPARAM */
     parameter [15:0] PE_LOC = 16'h0  // location of the PE (n0c0b0m0p0), or of PE 0 of the MAB
 ) (
@@ -684,9 +692,17 @@ module mn_core #(
             wire [9:0]  dar_raddr;
             wire [31:0] dar_rdata;
             localparam integer L2RRN = (VP && (UX >= 3) && (L2_RRN == 2) && (REPLICA == 0)) ? 3 : L2_RRN;
+            // WP45: L2SD = 1 puts the L2BM in the SDRAM (l2_sd_*, merged with the MV unit's requests below)
+            wire        l2_sd_valid, l2_sd_ready, l2_sd_we, l2_sd_rsp;
+            wire [22:0] l2_sd_addr;
+            wire [63:0] l2_sd_wdata;
+            wire [7:0]  l2_sd_wmask;
             mn_l2bm #(.N_L1B(1), .AW(L2_AW), .L1AW(L1_AW), .RRN(L2RRN), .DAR(L2_DAR), .CLEAR(1),
-                      .REPLICA(REPLICA)) u_l2 (
+                      .REPLICA(REPLICA), .SD(L2SD), .SD_BASE(L2_BASE)) u_l2 (
                 .clk(clk), .rst(rst),
+                .sd_req_valid(l2_sd_valid), .sd_req_ready(l2_sd_ready), .sd_req_we(l2_sd_we),
+                .sd_req_addr(l2_sd_addr), .sd_req_wdata(l2_sd_wdata), .sd_req_wmask(l2_sd_wmask),
+                .sd_rsp_valid(l2_sd_rsp), .sd_rsp_rdata(sd_rsp_rdata),
                 .ll(d_ll), .l1bm_gwrite(d_gwrite), .l1bm_gadr(d_gadr), .l2bm_lwrite(d_l2lwrite),
                 .l2bm_bdmode(d_bdmode), .l2bm_ladr(d_l2ladr), .l2bm_l1adr(d_l1adr), .l2bm_immode(d_immode),
                 .l2bm_dmode(d_l2dmode), .l2bm_opcode(d_l2opcode), .l2bm_darsend(d_darsend),
@@ -707,6 +723,11 @@ module mn_core #(
                 .rx_res(rx_res), .rx_val(l2_rx_val));
 
             // ---- MV unit (the group of the core: its L2BM, PDM and DRAM)
+            // (WP45: its SDRAM requests mu_sd_* become the core's MV master mv_sd_*, with the L2BM's when L2SD)
+            wire        mu_sd_valid, mu_sd_ready, mu_sd_we, mu_sd_rsp;
+            wire [22:0] mu_sd_addr;
+            wire [63:0] mu_sd_wdata;
+            wire [7:0]  mu_sd_wmask;
             mn_mv #(.L2AW(L2_AW), .PDM_AW(PDM_AW), .DRAM_AW(DRAM_AW), .PDM_BASE(PDM_BASE),
                     .DRAM_BASE(DRAM_BASE)) u_mv (
                 .clk(clk), .rst(rst),
@@ -717,15 +738,45 @@ module mn_core #(
                 .cb_req_addr(cb_req_addr), .cb_req_wdata(cb_req_wdata), .cb_req_wmask(cb_req_wmask),
                 .cb_req_err(cb_req_err), .cb_rsp_valid(cb_rsp_valid), .cb_rsp_rdata(cb_rsp_rdata),
                 .dar_re(dar_re), .dar_raddr(dar_raddr), .dar_rdata(dar_rdata),
-                .sd_req_valid(mv_sd_valid), .sd_req_ready(mv_sd_ready), .sd_req_we(mv_sd_we),
-                .sd_req_addr(mv_sd_addr), .sd_req_wdata(mv_sd_wdata), .sd_req_wmask(mv_sd_wmask),
-                .sd_rsp_valid(mv_sd_rsp), .sd_rsp_rdata(sd_rsp_rdata), .sd_err_addr(sd_err_addr),
+                .sd_req_valid(mu_sd_valid), .sd_req_ready(mu_sd_ready), .sd_req_we(mu_sd_we),
+                .sd_req_addr(mu_sd_addr), .sd_req_wdata(mu_sd_wdata), .sd_req_wmask(mu_sd_wmask),
+                .sd_rsp_valid(mu_sd_rsp), .sd_rsp_rdata(sd_rsp_rdata), .sd_err_addr(sd_err_addr),
                 .err_sdr(mv_err),
                 .hw_valid(mw_valid & ~busy & ~clr & ~sd_clr & w_mv), .hw_ready(mvh_w_ready), .hw_err(mvh_w_err),
                 .hw_space(mw_space), .hw_loc(mw_loc), .hw_addr(mw_addr), .hw_data(mw_data), .hw_mask(mw_mask),
                 .hr_valid(mr_valid & ~busy & ~clr & ~sd_clr & r_mv), .hr_ready(mvh_r_ready), .hr_err(mvh_r_err),
                 .hr_space(mr_space), .hr_loc(mr_loc), .hr_addr(mr_addr), .hr_rsp_valid(mvh_rsp),
                 .hr_rsp_data(mvh_data));
+
+            // ---- WP45: L2SD = 1: the MV unit and the L2BM unit share the MV master of the SDRAM bus (round robin;
+            // they do not run at the same time: an L2BM word waits for the MV, and the MV reaches the L2BM through
+            // the unit's port B); L2SD = 0: the MV unit's requests as they are
+            if (L2SD != 0) begin : g_l2sd
+                mn_vpe_arb u_l2arb (
+                    .clk(clk), .rst(rst),
+                    .m0_req_valid(mu_sd_valid), .m0_req_ready(mu_sd_ready), .m0_req_we(mu_sd_we),
+                    .m0_req_addr(mu_sd_addr), .m0_req_wdata(mu_sd_wdata), .m0_req_wmask(mu_sd_wmask),
+                    .m0_rsp_valid(mu_sd_rsp),
+                    .m1_req_valid(l2_sd_valid), .m1_req_ready(l2_sd_ready), .m1_req_we(l2_sd_we),
+                    .m1_req_addr(l2_sd_addr), .m1_req_wdata(l2_sd_wdata), .m1_req_wmask(l2_sd_wmask),
+                    .m1_rsp_valid(l2_sd_rsp),
+                    .s_req_valid(mv_sd_valid), .s_req_ready(mv_sd_ready), .s_req_we(mv_sd_we), .s_req_addr(mv_sd_addr),
+                    .s_req_wdata(mv_sd_wdata), .s_req_wmask(mv_sd_wmask), .s_rsp_valid(mv_sd_rsp));
+            end else begin : g_l2bs
+                assign mv_sd_valid = mu_sd_valid;
+                assign mv_sd_we    = mu_sd_we;
+                assign mv_sd_addr  = mu_sd_addr;
+                assign mv_sd_wdata = mu_sd_wdata;
+                assign mv_sd_wmask = mu_sd_wmask;
+                assign mu_sd_ready = mv_sd_ready;
+                assign mu_sd_rsp   = mv_sd_rsp;
+                assign l2_sd_ready = 1'b0;
+                assign l2_sd_rsp   = 1'b0;
+                /* verilator lint_off UNUSEDSIGNAL */
+                // the L2BM in the BSRAM makes no SDRAM request
+                wire unused_l2sd = ^{l2_sd_valid, l2_sd_we, l2_sd_addr, l2_sd_wdata, l2_sd_wmask};
+                /* verilator lint_on UNUSEDSIGNAL */
+            end
             end else begin : g_nol2mv
                 // L2MV = 0 (WP34): the L1BM unit only. A word with an L2BM part (the decoder's L2BM
                 // group: l1bm_gwrite, l2bm_lwrite, DAR) stops with E_UNSUPPORTED l2bm_lwrite in mn_mab's

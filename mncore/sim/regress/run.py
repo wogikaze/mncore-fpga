@@ -172,6 +172,28 @@ def configure_vpe(n_mab: int, lm_aw: int, units: int = 1) -> None:
     MAXCLK = 400_000_000
 
 
+MEM_DEFINES = ("TB_L1AW", "TB_L2AW", "TB_L2SD")    # WP45: the defines that set the L1BM / L2BM depths
+
+
+def configure_unit_depths(defines) -> None:
+    """WP45: the L1BM / L2BM depths of the M2 / VPE configurations from the tb_core defines TB_L1AW (L1BM 2**n,
+    default 10) and TB_L2SD / TB_L2AW (L2SD = 1: the L2BM in the SDRAM, default 2**15, the chip's; else 2**11).
+    Other depths than 1024 / 2048 change the probe (L1BM / L2BM long words), the reduced-Rust topology and the
+    cache directory (build/<configuration>_l1aw<n>_l2aw<n>: the official runs of another probe)."""
+    global BUILD, TOPO_M2
+    if not M2:
+        return
+    d = dict(x.split("=", 1) for x in defines if "=" in x)
+    l1aw = int(d.get("TB_L1AW", "10"))
+    l2aw = int(d.get("TB_L2AW", "15" if d.get("TB_L2SD", "0") != "0" else "11"))
+    if (l1aw, l2aw) == (10, 11):
+        return
+    UNIT_DEPTH.update(L1BM=1 << l1aw, L2BM=1 << l2aw)
+    DEPTH_LW.update(L1BM=1 << l1aw, L2BM=1 << l2aw)
+    TOPO_M2 = re.sub(r"l2bm=\d+", f"l2bm={1 << l2aw}", re.sub(r"l1bm=\d+", f"l1bm={1 << l1aw}", TOPO_M2))
+    BUILD = BUILD.with_name(BUILD.name + f"_l1aw{l1aw}_l2aw{l2aw}")
+
+
 def probe_text() -> str:
     """The probe of the configuration: the whole state of the implemented PEs at the end."""
     if PROBE == "pe":
@@ -896,6 +918,8 @@ def cache_args(a) -> list:
     elif a.pes != 1:
         out += ["--pes", str(a.pes)]
     out += (["--m2"] if a.m2 else []) + (["--matrix"] if a.matrix else []) + (["--also-lm"] if a.also_lm else [])
+    # WP45: the L1BM / L2BM depths choose the probe and the cache directory
+    out += [x for d in a.define if d.split("=", 1)[0] in MEM_DEFINES for x in ("--define", d)]
     out += (["--list", a.list] if a.list else []) + (["--only", a.only] if a.only else [])
     return out
 
@@ -909,6 +933,7 @@ def setup(a) -> None:
         configure_vpe(a.vpe, a.lm_aw, a.vpe_units)
     else:
         configure(a.pes, a.m2)
+    configure_unit_depths(a.define)     # WP45: TB_L1AW / TB_L2SD / TB_L2AW
     # WP39 (M3: --vpe 16 --define TB_UX=3): the shared micro-coded unit of mn_core UX = 1 / 2 / 3
     EXTRA_FILES = (["mncore/rtl/fpu/mn_ux_rom.v", "mncore/rtl/fpu/mn_ux.v"]
                    if any(d.startswith("TB_UX=") and d != "TB_UX=0" for d in a.define) else [])
