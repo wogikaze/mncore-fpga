@@ -4,9 +4,10 @@
 usage: python mncore/sim/tb/m4l2/synth_m4l2.py [--param K=V ...] [--base]
 
 mncore/fpga/top_m3 (mn_top_m3: brd_host_if HASH 1 + mn_core M3 + sdr_bus64) with the L2BM in the SDRAM (mn_core
-L2SD = 1, L2_AW = 15) and the L1BM of 2,048 long words (L1_AW = 11). mn_top_m3 has no L2SD parameter, so this
-script writes a copy of it with one (build/mn_top_m3_l2sd.v: the mn_core instance gets .L2SD(L2SD)) and builds
-that; WP47's board top (mncore/fpga/top_m4) passes the parameters itself. --base: M3 as it is (L2SD 0, L1_AW 10,
+L2SD = 1, L2_AW = 15) and the L1BM of 2,048 long words (L1_AW = 11). mn_top_m3 has no L2SD / L1BS parameters, so
+this script writes a copy of it with them (build/mn_top_m3_l2sd.v: the mn_core instance gets .L2SD(L2SD),
+.L1BS(L1BS); L1BS is 0 unless --param L1BS=1, e.g. with --param N_MAB=1: one MAB with the L1BM buffers in BSRAM) and
+builds that; WP47's board top (mncore/fpga/top_m4) passes the parameters itself. --base: M3 as it is (L2SD 0, L1_AW 10,
 L2_AW 11) with the same script, for the difference. Prints the cells (LUT, ALU, FF, SSRAM = RAM16SDP4, BSRAM, DSP)
 and LUT_eq = LUT + ALU + 8 * SSRAM; the log is build/yosys_<tag>.log.
 """
@@ -42,10 +43,11 @@ def main(argv=None) -> int:
     src = (M3 / "mn_top_m3.v").read_text(encoding="utf-8")
     top = src.replace("    parameter HASH          = 1,",
                       "    parameter L2SD          = 0,            // WP45 (this copy only): the L2BM in the SDRAM\n"
+                      "    parameter L1BS          = 0,            // WP45 (this copy only): the L1BM buffers in BSRAM\n"
                       "    parameter HASH          = 1,", 1)
-    top = top.replace(".UX(UX), .PE_LOC(16'h0000)", ".UX(UX), .L2SD(L2SD), .PE_LOC(16'h0000)", 1)
-    if top.count("L2SD") != 3:
-        raise SystemExit("mn_top_m3.v changed: cannot add the L2SD parameter")
+    top = top.replace(".UX(UX), .PE_LOC(16'h0000)", ".UX(UX), .L2SD(L2SD), .L1BS(L1BS), .PE_LOC(16'h0000)", 1)
+    if top.count("L2SD") != 3 or top.count("L1BS") != 3:
+        raise SystemExit("mn_top_m3.v changed: cannot add the L2SD / L1BS parameters")
     topf = build / "mn_top_m3_l2sd.v"
     topf.write_text(top, encoding="utf-8", newline="\n")
     files, inc = [], []
