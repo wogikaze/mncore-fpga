@@ -22,7 +22,7 @@ BFN, bit 6 MAT, bit 7 REPLICA); "as rtl" compares with the RTL simulation of the
 (build/m2/results<tag>.tsv of `run.py --m2 [--define TB_FPALU=<n>] [--define TB_MAU=0] [--define
 TB_BFN=0] [--define TB_MAT=1] [--define TB_REPLICA=1]`, in that order, only those that differ from the
 testbench defaults FPALU 1, MAU 1, BFN 1, MAT 0, REPLICA 0). The board must be locked first (contract
-06 section 9): C:\\wgkz\\nano20k\\mncore\\.board.lock.
+06 section 9): mncore/.board.lock of the main checkout (or $NANO20K_BOARD_LOCK).
 """
 from __future__ import annotations
 
@@ -41,7 +41,11 @@ import mnhost  # noqa: E402
 import ndmp  # noqa: E402
 
 regress.configure(4, m2=True)
-LOCK = Path(r"C:\wgkz\nano20k\mncore\.board.lock")
+sys.path.insert(0, str(ROOT / "mncore" / "tools"))
+import sitepaths  # noqa: E402  (WP42b: the paths of the machine)
+
+# contract 06 section 9: $NANO20K_BOARD_LOCK, else mncore/.board.lock of the main checkout (docs/tools.md)
+LOCK = sitepaths.board_lock()
 WINDOW = [0]                    # --window (WP43)
 DESIGN_ID = 0x04
 

@@ -6,6 +6,8 @@
   GIL would serialise), the longest first: the seconds of the previous run of the same configuration and backend
   (BUILD/times<tag>.<backend>.tsv), else its clocks (BUILD/results<tag>.tsv, then the committed table), else first.
 - --quick: per corpus group and per result class of the committed table, the program with the fewest clocks.
+- Caches (WP42b): missing_cache / report_missing find the programs whose official or Rust results are not cached
+  (run.py --skip-official / --skip-rust / --check-cache then stop with MISSING_CACHE instead of failing them all).
 """
 from __future__ import annotations
 
@@ -173,6 +175,66 @@ def write_times(build: Path, tag: str, backend: str, results: list) -> None:
             old[r["path"]] = {"path": r["path"], "seconds": str(r["seconds"]), "cpu": str(r.get("cpu", ""))}
     f.write_text("path\tseconds\tcpu\n" + "".join(f"{p}\t{v['seconds']}\t{v.get('cpu', '')}\n"
                                                 for p, v in sorted(old.items())), encoding="utf-8", newline="\n")
+
+
+# ------------------------------------------------------------------------------------------------ caches
+MISSING_CACHE = 3        # exit status of run.py / all.py when cached official / Rust results are missing (WP42b)
+
+
+def _status(path: Path) -> str:
+    return path.read_text(encoding="utf-8", errors="replace").strip() if path.exists() else ""
+
+
+def missing_cache(rows, build: Path, name_of, official: bool = True, rust: bool = False) -> list:
+    """The programs of `rows` whose cached results are not in build/<name_of(path)>/ (WP42b): [(path, what)].
+    official: `status`, and for a program the official ran (status ok) also official.asm and official.ndmp.
+    rust (M2 / VPE configurations): rust.status (and rust.ndmp when it is ok) of the programs the official ran
+    (the others are not simulated)."""
+    out = []
+    for r in rows:
+        job = build / name_of(r["path"])
+        st = _status(job / "status")
+        if official:
+            if not st:
+                out.append((r["path"], "official"))
+                continue
+            if st == "ok" and not ((job / "official.asm").exists() and (job / "official.ndmp").exists()):
+                out.append((r["path"], "official (incomplete: no official.asm / official.ndmp)"))
+                continue
+        if rust and st == "ok":
+            rs = _status(job / "rust.status")
+            if not rs or (rs == "ok" and not (job / "rust.ndmp").exists()):
+                out.append((r["path"], "rust"))
+    return out
+
+
+def cache_command(config_args: list) -> str:
+    """The command that makes the cached results of a configuration (run.py without --skip-official / --skip-rust;
+    --official-only stops before the RTL)."""
+    return " ".join(["python", "mncore/sim/regress/run.py"] + list(config_args) + ["--official-only"])
+
+
+def report_missing(missing: list, build: Path, command: str, log=print, show: int = 20) -> None:
+    """Lists the programs without cached results and how to make the cache (WP42b)."""
+    try:
+        where = build.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        where = str(build)
+    kinds = {}
+    for _, w in missing:
+        k = w.split()[0]
+        kinds[k] = kinds.get(k, 0) + 1
+    log(f"[cache] MISSING: {len(missing)} programs have no cached results in {where}/ "
+        f"({', '.join(f'{k} {n}' for k, n in sorted(kinds.items()))}); without them every program would count as "
+        f"failed, so nothing was simulated")
+    for p, w in missing[:show]:
+        log(f"[cache]   {w:<8} {p}")
+    if len(missing) > show:
+        log(f"[cache]   ... and {len(missing) - show} more")
+    log("[cache] make the cache once: run.py without --skip-official / --skip-rust (the official tools in WSL and "
+        "cargo for the reduced-topology Rust simulator, docs/tools.md), e.g.")
+    log(f"[cache]   {command}")
+    log("[cache] or copy mncore/sim/regress/build/ from a checkout that has it")
 
 
 # ------------------------------------------------------------------------------------------------ pool

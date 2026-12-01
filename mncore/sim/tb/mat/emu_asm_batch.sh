@@ -6,7 +6,14 @@
 #   Writes <id>.asm, <id>.arc (assembler exit code), <id>.aerr, <id>.dmp ('d get' dump), <id>.erc
 #   (emulator exit code), <id>.eout. The binaries are only called (contract section 9).
 set -u
-E=${MNCORE_EMUENV:-$HOME/wgkz/mncore/judge/judge-py/mncore2_emuenv}
+# the official tools: $MNCORE_EMUENV, else the first of the default places (docs/tools.md)
+E=${MNCORE_EMUENV:-}; E=${E/#\~/$HOME}
+if [ -z "$E" ]; then
+  for d in "$HOME"/mncore/judge/judge-py/mncore2_emuenv "$HOME"/*/mncore/judge/judge-py/mncore2_emuenv; do
+    if [ -x "$d/assemble3" ]; then E=$d; break; fi
+  done
+fi
+[ -x "$E/assemble3" ] || { echo "official tools not found ($E): set MNCORE_EMUENV (docs/tools.md)" >&2; exit 2; }
 cd "$1" || exit 1
 JOBS=${2:-8}
 one() {

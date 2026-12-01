@@ -44,7 +44,11 @@ import mnhost  # noqa: E402
 import ndmp  # noqa: E402
 
 regress.configure(4, m2=True)
-LOCK = Path(r"C:\wgkz\nano20k\mncore\.board.lock")
+sys.path.insert(0, str(ROOT / "mncore" / "tools"))
+import sitepaths  # noqa: E402  (WP42b: the paths of the machine)
+
+# contract 06 section 9: $NANO20K_BOARD_LOCK, else mncore/.board.lock of the main checkout (docs/tools.md)
+LOCK = sitepaths.board_lock()
 PE_LOCS = [mnhost.loc_code(p=p) for p in range(4)]
 PE_STATE = [("GRF0", 256), ("GRF1", 256), ("LM0", 256), ("LM1", 256), ("T", 8), ("BAR", 2)]
 

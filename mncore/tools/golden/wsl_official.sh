@@ -22,7 +22,8 @@ jobs=1
 timeout_s=1800
 keep=0
 list=""
-emu=~/wgkz/mncore/judge/judge-py/mncore2_emuenv
+# the official tools: -e, else $MNCORE_EMUENV, else the first of the default places (docs/tools.md)
+emu=${MNCORE_EMUENV:-}
 while getopts "j:t:e:kl:" opt; do
     case "$opt" in
         j) jobs=$OPTARG ;;
@@ -35,6 +36,15 @@ while getopts "j:t:e:kl:" opt; do
 done
 shift $((OPTIND - 1))
 emu=${emu/#\~/$HOME}
+if [ -z "$emu" ]; then
+    for d in "$HOME"/mncore/judge/judge-py/mncore2_emuenv "$HOME"/*/mncore/judge/judge-py/mncore2_emuenv; do
+        if [ -x "$d/assemble3" ]; then emu=$d; break; fi
+    done
+fi
+if [ -z "$emu" ]; then
+    echo "error: official tools not found: set MNCORE_EMUENV to the directory of assemble3 (docs/tools.md)" >&2
+    exit 2
+fi
 here=$(cd "$(dirname "$0")" && pwd)
 
 if [ ! -x "$emu/assemble3" ] || [ ! -x "$emu/gpfn3_package_main" ]; then

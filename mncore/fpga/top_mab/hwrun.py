@@ -19,7 +19,7 @@ and checked against the RTL simulation of the same configuration (build/mab/resu
 order, only those that differ from 1): "as rtl" when both agree. The units of the bitstream on the
 board (FPALU / MAU / BFN of build.py) are read from the INFO flags (mn_top_mab: bits 3..2 FPALU, bit 4
 MAU, bit 5 BFN); --fpalu / --mau / --bfn, when given, must agree with them. The board must be locked
-first (contract 06 section 9): C:\\wgkz\\nano20k\\mncore\\.board.lock.
+first (contract 06 section 9): mncore/.board.lock of the main checkout (or $NANO20K_BOARD_LOCK).
 WP36: bit 6 of the flags is MAT (the matrix unit; the RTL table then has TB_MAT=1), and --matrix
 takes the programs of `run.py --pes 4 --matrix` (table results<tag>_mat.tsv).
 """
@@ -40,7 +40,11 @@ import mnhost  # noqa: E402
 import ndmp  # noqa: E402
 
 regress.configure(4)
-LOCK = Path(r"C:\wgkz\nano20k\mncore\.board.lock")
+sys.path.insert(0, str(ROOT / "mncore" / "tools"))
+import sitepaths  # noqa: E402  (WP42b: the paths of the machine)
+
+# contract 06 section 9: $NANO20K_BOARD_LOCK, else mncore/.board.lock of the main checkout (docs/tools.md)
+LOCK = sitepaths.board_lock()
 WINDOW = [0]                    # --window (WP43)
 DESIGN_ID = 0x03
 

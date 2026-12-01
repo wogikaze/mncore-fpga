@@ -16,7 +16,8 @@ For every source that assemble3 accepts (flat, packer disabled) and for every j 
 Sources that assemble3 rejects are excluded and counted. Exit status 0 iff there is no mismatch.
 
 The assembled output is cached in mncore/tools/mnisa/build/corpus (git-ignored). Calling assemble3
-needs WSL (Windows) or bash with assemble3 at $ASSEMBLE3 / ~/wgkz/mncore/judge/... (Linux).
+needs WSL (Windows) or bash with assemble3 at $ASSEMBLE3, else in $MNCORE_EMUENV or the default places of
+docs/tools.md (Linux).
 """
 from __future__ import annotations
 

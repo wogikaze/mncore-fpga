@@ -2,7 +2,7 @@
 
 This list collects the cases where the Rust reference simulator ([wogikaze/mncore](https://github.com/wogikaze/mncore) `viz/core`) gives a different result from the official emulator `gpfn3_package_main` (judge v20240826). The cases were found while building this FPGA implementation. It is written so that each entry can be filed upstream as it is.
 
-- **Reference**: the official emulator is the final reference. The RTL of this project implements the official behaviour in every case below. The simulator has not been changed, except for entry 1.
+- **Reference**: the official emulator is the final reference. The RTL of this project implements the official behaviour in every case below (entry 27: the reduced-topology regression compares it with the Rust simulator, so those runs are listed as explained mismatches). The simulator has not been changed, except for entry 1.
 - **Simulator versions**: the divergences were observed with `viz/core` at `e011bf9` (master at the time) or `5f0ceb1` (branch `topo-param`, the submodule commit of this repository). Only entry 1 is fixed, and only on `topo-param`.
 - **Sources**: each entry cites a report in [`mncore/status/`](../mncore/status/) (Japanese) with the full evidence. Contract §1 ([`mncore/06-contracts.md`](../mncore/06-contracts.md)) keeps the running list.
 - **Reproduction**:
@@ -40,6 +40,7 @@ This list collects the cases where the Rust reference simulator ([wogikaze/mncor
 | 24 | Matrix | sign of zero in `?mwrite` with `e` | open | WP-36 |
 | 25 | Matrix | h two-row `?mwrite` to an odd row | open | WP-36 |
 | 26 | Debug | `d get $p` | difference in the debug interface | WP-02 |
+| 27 | MAU | `fvfma` with an extended (`e`) y operand: 1 ULP in one lane | open | WP-34, WP-40, WP-42b |
 
 ## Entries
 
@@ -245,6 +246,28 @@ This list collects the cases where the Rust reference simulator ([wogikaze/mncor
 - **This project**: PDM is left out of every comparison.
 - **Source**: [WP-02](../mncore/status/WP-02.md)
 
+### 27. MAU: `fvfma` with an extended y operand
+
+- **Official**: `fvfma` with `e` on y (y is a pair of half-precision values, extended to single precision) gives, for x = `ce430186`, y = the half `3f9b` (of the pair `3f9b4009`) and z = `cb400172`, the single `ceb145a2`.
+- **Rust** (`viz/core` at `5f0ceb1`): `ceb145a3`, 1 ULP higher. The other lane (y = `4009`) agrees (`cec7ef10`), and the same operation without `e` agrees in both lanes (`ce6f856d`). The difference is in the MAU arithmetic, not in the topology: the full-chip `golden_dump` and the reduced-topology `topo_dump` give the same wrong value.
+- **Reproduce** (PE `n0c0b0m0p0`; GRF1 address 24 holds the result with `e`, address 26 the one without):
+
+  ```
+  d set $lm0n0c0b0m0p0 1 ce430186ce430186
+  d set $lr16n0c0b0m0p0 1 3f9b40093f9b4009
+  d set $ln0n0c0b0m0p0 1 cb400172cb400172
+  fvfma $lm0v $lr16ve $ln0v $ls24v
+  fvfma $lm0v $lr16v $ln0v $ls26v
+  nop/3
+  d get $ls24n0c0b0m0p0 1
+  d get $ls26n0c0b0m0p0 1
+  ```
+
+  Official: `ceb145a2cec7ef10`, `ce6f856dce6f856d`. Rust: `ceb145a3cec7ef10`, `ce6f856dce6f856d` (`python mncore/tools/golden/run_official.py X.vsm --testcase none --probe none` and `run_rust.py` with the same options). The same value pair also appears with `imm ui"0x3f9b4009"`, `fvpassa` and `fvfma $mauf $alufe $ln0v $ls40v` ([WP-34](../mncore/status/WP-34.md)).
+- **Where it shows**: in the corpus, 13 programs on the 1-MAB virtual-PE configuration with LM 2048 (`vpe1`): `problems/challenge/20.fizzbuzz/answer.vsm`, `solutions/02_fable_47.vsm`, and the FizzBuzz variants `v9_55`, `v9_57`, `v13_54`, `v13_55`, `v15_47`, `v15_47_commented`, `v15_47_fmt`, `v15_48`, `v15_49`, `v15_50`, `v15_51` in `research/experiments/fable52/`. Each has 12 long words (`v15_48`: 24) where the RTL equals the official value and the reduced Rust run is 1 ULP off; the other compared long words (29,956 each) agree. On 64 PEs the operands differ and the case does not occur ([WP-34](../mncore/status/WP-34.md), [WP-40](../mncore/status/WP-40.md)).
+- **This project**: the RTL follows the official result. `mncore/sim/regress/conformance.py` classifies these 13 runs as "mismatch: zero rule + Rust divergence" by this value pair.
+- **Source**: [WP-34](../mncore/status/WP-34.md), [WP-40](../mncore/status/WP-40.md); the full-chip `golden_dump` run above: [WP-42b](../mncore/status/WP-42b.md)
+
 ## Notes on the SDM
 
 - SDM 3.6.8.20: the pseudo-code `src_mab = (mab + mabdiff) % 16` has the wrong sign. The example in the same section, the Rust simulator (`mab - mabdiff`) and the official emulator agree with each other ([WP-31](../mncore/status/WP-31.md)).
@@ -255,8 +278,8 @@ This list collects the cases where the Rust reference simulator ([wogikaze/mncor
 
 Not divergences of the simulator, but listed here so that the scope of "matches the official emulator" is clear:
 
-- **Reduced topology**: accesses beyond the reduced capacities stop with `E_RANGE`. Units that do not exist follow the zero or replica rule ([architecture.md §7](architecture.md#7-reduced-topology)). Only programs whose data stays inside the implemented units are compared with the official result directly.
-- **Units not in a bitstream**: their instructions stop with `E_UNSUPPORTED`. In M2 this includes DAR (`l2bmdars` / `l2bmdarw`).
+- **Reduced topology**: accesses beyond the reduced capacities stop with `E_RANGE`. Units that do not exist follow the zero or replica rule ([architecture.md §10](architecture.md#10-reduced-topology)). Only programs whose data stays inside the implemented units are compared with the official result directly.
+- **Units not in a bitstream**: their instructions stop with `E_UNSUPPORTED`. This includes DAR (`l2bmdars` / `l2bmdarw`) in every bitstream and the matrix unit in M3.
 - **Not implemented**:
   - the d-precision matrix MAU (`E_UNSUPPORTED`);
   - the implicit `$lbf` update (entry 18);

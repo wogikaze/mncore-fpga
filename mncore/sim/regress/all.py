@@ -6,7 +6,9 @@ usage: python mncore/sim/regress/all.py [--quick] [--sim auto|verilator|iverilog
 
 Runs mncore/sim/regress/run.py --skip-official --skip-rust (the official and Rust results must be cached: run
 run.py once without these to make them) for each configuration below and prints a table: programs, pass, wall
-seconds (with the build), the sum of the simulation CPU seconds and the longest program. With Verilator the
+seconds (with the build), the sum of the simulation CPU seconds and the longest program. WP42b: first every
+configuration checks its cache (run.py --check-cache, at the same time); when results are missing, all.py lists
+them with the command that makes them and exits with 3 before any build or simulation. With Verilator the
 models of all the configurations are built first, at the same time (each build with a share of the cores);
 with --quick / --parallel each run.py builds its own model with a share of the cores.
 
@@ -58,6 +60,39 @@ SUMMARY = re.compile(r"^\[rtl\] \d+ programs in .*with the build\); simulation c
                      r"longest (\d+) s", flags=re.MULTILINE)
 
 
+MISSING_CACHE = 3          # simexec.MISSING_CACHE (not imported: simexec loads the Verilator module)
+
+
+def check_caches(configs, sim: str, quick: bool, extra) -> int:
+    """WP42b: run.py --check-cache of every configuration at the same time. Returns 0 when every configuration has
+    its cached official / Rust results, else prints what is missing and how to make it and returns 3."""
+    t = time.time()
+
+    def one(c):
+        name, args = c
+        cmd = [sys.executable, str(HERE / "run.py"), "--check-cache", "--sim", sim] + args + \
+              (["--quick"] if quick else []) + extra
+        r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        return name, r
+    with cf.ThreadPoolExecutor(max_workers=len(configs)) as ex:
+        done = list(ex.map(one, configs))
+    bad = [(n, r) for n, r in done if r.returncode != 0]
+    if not bad:
+        print(f"[cache] {len(configs)} configurations: the official and Rust results are cached "
+              f"({time.time() - t:.0f} s)", flush=True)
+        return 0
+    for name, r in bad:
+        out = (r.stdout + r.stderr).splitlines()
+        lines = [ln for ln in out if ln.startswith("[cache]")] or out[-15:]
+        print(f"=== {name}: run.py --check-cache exited with {r.returncode}")
+        print("\n".join(lines), flush=True)
+    names = ", ".join(n for n, _ in bad)
+    print(f"\nall.py: stopped before the simulations: {len(bad)} of {len(configs)} configurations ({names}) do not "
+          f"have the cached official / Rust results (listed above with the command that makes them). Without them "
+          f"every program would count as failed.", flush=True)
+    return MISSING_CACHE if all(r.returncode == MISSING_CACHE for _, r in bad) else 1
+
+
 def prebuild(configs, sim: str, extra) -> None:
     """Builds the Verilator models of the configurations at the same time (each with a share of the cores),
     so that the runs find them in the cache."""
@@ -98,6 +133,12 @@ def main(argv=None) -> int:
     tables.mkdir(parents=True, exist_ok=True)
     t_all = time.time()
     todo = [(n, args) for n, args in CONFIGS if n in names]
+    unknown = sorted(set(names) - {n for n, _ in CONFIGS})
+    if unknown:
+        raise SystemExit(f"unknown configuration(s): {', '.join(unknown)} (known: {', '.join(n for n, _ in CONFIGS)})")
+    rc = check_caches(todo, a.sim, a.quick, extra)
+    if rc:
+        return rc
     parallel = (a.quick or a.parallel) and len(todo) > 1
     env = dict(os.environ)
     if parallel:

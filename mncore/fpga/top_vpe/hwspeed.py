@@ -9,7 +9,7 @@ STATUS that shows the core idle, polled over the UART), then fill the instructio
 repeated and time a RUN of n words and one of n * k words (best of 5 each). The difference gives the time
 per word without the fixed cost of a RUN and its polling (about 10 ms at 2 Mbaud), in microseconds and in
 core clocks. The values the repeated words compute are not checked. The board must be locked first
-(contract 06 section 9): C:\\wgkz\\nano20k\\mncore\\.board.lock.
+(contract 06 section 9): mncore/.board.lock of the main checkout (or $NANO20K_BOARD_LOCK).
 """
 from __future__ import annotations
 
@@ -25,7 +25,11 @@ sys.path.insert(0, str(ROOT / "mncore" / "tools" / "host"))
 import run as regress  # noqa: E402
 import mnhost  # noqa: E402
 
-LOCK = Path(r"C:\wgkz\nano20k\mncore\.board.lock")
+sys.path.insert(0, str(ROOT / "mncore" / "tools"))
+import sitepaths  # noqa: E402  (WP42b: the paths of the machine)
+
+# contract 06 section 9: $NANO20K_BOARD_LOCK, else mncore/.board.lock of the main checkout (docs/tools.md)
+LOCK = sitepaths.board_lock()
 
 
 def main(argv=None) -> int:

@@ -3,7 +3,11 @@
 
 usage: python mncore/sim/regress/run.py [--pes 1|4] [--only TEXT] [-j N] [--official-jobs N]
            [--skip-official] [--force-official] [--table FILE] [--keep] [--define D] [--matrix]
-           [--sim auto|verilator|iverilog] [--quick]
+           [--sim auto|verilator|iverilog] [--quick] [--check-cache]
+
+WP42b: with --skip-official / --skip-rust the cached official / Rust results (build/<configuration>/<program>/)
+must exist: otherwise run.py lists the programs without them, tells how to make them (run.py without the skip
+options, e.g. with --official-only) and exits with 3 before the simulations. --check-cache does only that check.
 
 WP43: --sim verilator (the default when it is available: mncore/sim/verilator/vl.py, in WSL on Windows) or
 iverilog; the same results. The programs run on -j worker processes (default the CPU count - 2), the longest
@@ -877,7 +881,23 @@ def parser() -> argparse.ArgumentParser:
                     help="--vpe: 1 the L1BM / L2BM / MV units, 0 none (the PE-only board design), 2 the L1BM only")
     ap.add_argument("--official-only", action="store_true",
                     help="only the official (and, M2 / VPE, the Rust) runs; no RTL")
+    ap.add_argument("--check-cache", action="store_true",
+                    help="WP42b: only check that the official (and, M2 / VPE, the Rust) results of the selected "
+                         "programs are cached; exit 3 and list the missing ones otherwise (all.py does this first). "
+                         "--skip-official / --skip-rust do the same check before the simulations")
     return ap
+
+
+def cache_args(a) -> list:
+    """The run.py arguments that choose the programs and the cache directory of the configuration (WP42b)."""
+    out = []
+    if a.vpe:
+        out += ["--vpe", str(a.vpe)] + (["--lm-aw", str(a.lm_aw)] if a.lm_aw != 11 else [])
+    elif a.pes != 1:
+        out += ["--pes", str(a.pes)]
+    out += (["--m2"] if a.m2 else []) + (["--matrix"] if a.matrix else []) + (["--also-lm"] if a.also_lm else [])
+    out += (["--list", a.list] if a.list else []) + (["--only", a.only] if a.only else [])
+    return out
 
 
 EXTRA_FILES: list = []        # RTL files the unit's list does not have (WP39, setup)
@@ -907,6 +927,8 @@ def main(argv=None) -> int:
         print(s, flush=True)
 
     setup(a)
+    if a.check_cache:
+        a.skip_official = a.skip_rust = True
     BUILD.mkdir(parents=True, exist_ok=True)
     rows = []
     lm_only = {"lm_dyn", "lm_max>=256"}
@@ -970,7 +992,25 @@ def main(argv=None) -> int:
     tag = ftag + ("_lm" if a.also_lm else "") + ("_mat" if a.matrix else "")
     # WP43: the simulator, the order (longest first) and the quick set
     t_all = time.time()
-    backend = "iverilog" if a.vvp else simexec.choose(a.sim if not a.sim_bin else "verilator", log)
+    if a.check_cache:
+        backend = "iverilog" if a.sim == "iverilog" else "verilator"     # only for the estimates of --quick
+    else:
+        backend = "iverilog" if a.vvp else simexec.choose(a.sim if not a.sim_bin else "verilator", log)
+    prev = simexec.read_table(simexec.committed_table(BUILD, tag) or BUILD / f"results{tag}.tsv")
+    est = simexec.estimates(rows, BUILD, tag, backend, simexec.committed_table(BUILD, tag))
+    if a.quick and not a.build_only:
+        rows = simexec.quick_rows(rows, prev, est)
+        log(f"[regress] --quick: {len(rows)} programs (per group and per result class, the shortest)")
+    # WP42b: without the cached official / Rust results every program would count as failed: stop instead
+    if not a.build_only and (a.skip_official or (M2 and a.skip_rust)):
+        missing = simexec.missing_cache(rows, BUILD, prog_name, official=a.skip_official, rust=M2 and a.skip_rust)
+        if missing:
+            simexec.report_missing(missing, BUILD, simexec.cache_command(cache_args(a)), log)
+            return simexec.MISSING_CACHE
+        if a.check_cache:
+            log(f"[cache] the official{' and Rust' if M2 else ''} results of the {len(rows)} programs are cached "
+                f"in {BUILD.relative_to(ROOT).as_posix()}")
+            return 0
     if a.vvp:
         sim = simexec.Sim("iverilog", str(Path(a.vvp).resolve()))
     elif a.sim_bin:
@@ -979,11 +1019,6 @@ def main(argv=None) -> int:
         sim = compile_sim(log, a.define, backend)
     if a.build_only:
         return 0
-    prev = simexec.read_table(simexec.committed_table(BUILD, tag) or BUILD / f"results{tag}.tsv")
-    est = simexec.estimates(rows, BUILD, tag, backend, simexec.committed_table(BUILD, tag))
-    if a.quick:
-        rows = simexec.quick_rows(rows, prev, est)
-        log(f"[regress] --quick: {len(rows)} programs (per group and per result class, the shortest)")
     rows = simexec.longest_first(rows, est)
     t0 = time.time()
     results = []

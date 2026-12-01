@@ -8,16 +8,23 @@
 #                      -> <name>.fields.asm, both with the hazard checker disabled
 #                      (only used to read the instruction fields, never executed)
 #
-# emu_dir defaults to $MNCORE_EMU_DIR, then ~/wgkz/mncore/judge/judge-py/mncore2_emuenv.
+# emu_dir defaults to $MNCORE_EMUENV (older name $MNCORE_EMU_DIR), then the first of the default places
+# of docs/tools.md that holds assemble3.
 # The official binaries are only called here; they are never copied into the repository.
 #
 # The work happens in a Linux temporary directory: the emulator writes its dump in small
-# pieces, which is about 20 times slower on a Windows drive mounted in WSL (/mnt/c).
+# pieces, which is about 20 times slower on a Windows drive mounted in WSL.
 set -u
 # A failing emulator run aborts; do not spend time writing core files.
 ulimit -c 0
 DIR="$1"
-EMU="${2:-${MNCORE_EMU_DIR:-$HOME/wgkz/mncore/judge/judge-py/mncore2_emuenv}}"
+EMU="${2:-${MNCORE_EMUENV:-${MNCORE_EMU_DIR:-}}}"
+EMU=${EMU/#\~/$HOME}
+if [ -z "$EMU" ]; then
+  for d in "$HOME"/mncore/judge/judge-py/mncore2_emuenv "$HOME"/*/mncore/judge/judge-py/mncore2_emuenv; do
+    if [ -x "$d/assemble3" ]; then EMU=$d; break; fi
+  done
+fi
 JOBS="${VECGEN_JOBS:-8}"
 if [ ! -x "$EMU/assemble3" ] || [ ! -x "$EMU/gpfn3_package_main" ]; then
   echo "official tools not found in $EMU" >&2

@@ -4,7 +4,7 @@
       "path": "C:\\Windows\\System32\\cmd.exe",
       "args": [
         "/k",
-        "C:\\Users\\Wogikaze\\AppData\\Local\\Programs\\oss-cad-suite\\environment.bat"
+        "${env:LOCALAPPDATA}\\Programs\\oss-cad-suite\\environment.bat"
       ]
     }
   },
