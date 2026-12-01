@@ -2,7 +2,10 @@
 //! lines read, as the body of an ndmp file (contract 06 section 4): one line per long word, sorted,
 //! without header (WP37: the zero-rule reference of the M2 regression, contract 06 section 3 (a)).
 //!
-//! Usage: topo_dump [--topology <spec>] <program.vsm | ->
+//! Usage: topo_dump [--topology <spec>] [--stop-word <n>] <program.vsm | ->
+//!
+//! --stop-word n (WP45): only the words 0 .. n-1 run (later lines that execute are skipped, the `d get` lines
+//! still read): the state where a reduced core stops at word n, e.g. at its first E_UNSUPPORTED.
 //!
 //! This is `mncore/golden_rs` (WP02's golden_dump) on `Sim::with_topology` (WP06): the same `d get`
 //! forms and ndmp names (LM0 LM1 GRF0 GRF1 long words, LM0W .. word access, T 2 * cycle + k, OMR
@@ -210,12 +213,25 @@ fn print_records(recs: Vec<Rec>) {
 fn main() {
     let mut args: Vec<String> = std::env::args().skip(1).collect();
     let mut topo = Topology::FULL;
-    if args.len() >= 2 && args[0] == "--topology" {
-        topo = Topology::parse(&args[1]).unwrap_or_else(|e| {
-            eprintln!("topo_dump: bad topology: {e}");
-            std::process::exit(4)
-        });
-        args.drain(0..2);
+    // WP45: --stop-word N runs the words 0 .. N-1 only (the later lines that execute are skipped; the `d get`
+    // lines still read): the state where a reduced core stops at word N (e.g. its first E_UNSUPPORTED)
+    let mut stop: Option<u64> = None;
+    loop {
+        if args.len() >= 2 && args[0] == "--topology" {
+            topo = Topology::parse(&args[1]).unwrap_or_else(|e| {
+                eprintln!("topo_dump: bad topology: {e}");
+                std::process::exit(4)
+            });
+            args.drain(0..2);
+        } else if args.len() >= 2 && args[0] == "--stop-word" {
+            stop = Some(args[1].parse().unwrap_or_else(|e| {
+                eprintln!("topo_dump: bad --stop-word: {e}");
+                std::process::exit(4)
+            }));
+            args.drain(0..2);
+        } else {
+            break;
+        }
     }
     let Some(path) = args.first() else {
         eprintln!("usage: topo_dump [--topology <spec>] <program.vsm | ->");
@@ -245,6 +261,7 @@ fn main() {
         let word = sim.words;
         let res = match line {
             Line::DebugGet { loc, count, dtype, .. } => debug_get(&sim, loc, *count, *dtype, &mut recs),
+            _ if stop.is_some_and(|n| word >= n) => Ok(()),
             other => match sim.exec(other) {
                 Ok(()) => Ok(()),
                 Err(e) => {
