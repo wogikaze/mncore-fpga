@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Run a unit testbench: python mncore/tools/simrun.py <unit> [--lint] [--synth] [--top TB]
+"""Run a unit testbench: python mncore/tools/simrun.py <unit> [--lint] [--synth] [--top TB] [--sim verilator]
+
+--sim verilator (WP43): the simulation on Verilator (mncore/sim/verilator/vl.py: a cached build on Linux / in
+WSL) instead of iverilog; the lint and synthesis are the same.
 
 Reads mncore/sim/tb/<unit>/files.txt:
   - one path per line, relative to the repo root (blank lines and '#' comments ignored)
@@ -60,6 +63,8 @@ def main():
     ap.add_argument("--synth", action="store_true")
     ap.add_argument("--no-sim", action="store_true")
     ap.add_argument("--top")
+    ap.add_argument("--sim", choices=("iverilog", "verilator"), default="iverilog",
+                    help="the simulator (WP43; default iverilog)")
     a = ap.parse_args()
 
     files, cfg = parse_files(a.unit)
@@ -69,7 +74,18 @@ def main():
     inc = [f"-I{d}" for d in cfg["incdir"]]
     ok = True
 
-    if not a.no_sim:
+    if not a.no_sim and a.sim == "verilator":
+        sys.path.insert(0, str(ROOT / "mncore" / "sim" / "verilator"))
+        import vl
+        top = a.top or cfg.get("top")
+        b = vl.build(files, top, cfg["define"], cfg["incdir"])
+        r = vl.run(b.path)
+        sys.stdout.write(r.stdout + r.stderr)
+        verdicts = [l.strip() for l in r.stdout.splitlines() if l.strip().startswith(("PASS", "FAIL"))]
+        sim_ok = r.rc == 0 and bool(verdicts) and verdicts[-1].startswith("PASS")
+        print(f"[sim] {'PASS' if sim_ok else 'FAIL'} (verilator, {r.cpu:.1f} s cpu)")
+        ok &= sim_ok
+    elif not a.no_sim:
         top = a.top or cfg.get("top")
         vvp = build / "sim.vvp"
         cmd = ["iverilog", "-g2012", "-Wall", "-Wno-timescale", "-o", str(vvp)] + inc

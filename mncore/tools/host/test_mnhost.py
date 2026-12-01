@@ -236,6 +236,13 @@ class RunProgram(unittest.TestCase):
         self.assertEqual(r.stats["rlines"], 1)
         self.assertFalse(any(s == "L1BM" for s, _, _ in rec))
         self.assertIn("LM0W n0c0b0m0p0 0x0001 0000000089abcdef", r.lines())
+        # WP43: the pipelined d set / d get (window) give the same records
+        dev2, fd2 = dev_on_fake(space_depth=sd)
+        fd2.mem[(0x05, 0, 3)] = 0x3333
+        fd2.mem[(0x10, 0, 1)] = 0x8421
+        r2 = mh.execute_program(dev2, mh.parse_asm(text), mh.Topology(), window=4096)
+        self.assertEqual(r2.records, r.records)
+        self.assertEqual(r2.stats, r.stats)
 
     def test_stop_in_window(self):
         """A RUN that stops reports the program entry (window base + pc) and the E_RANGE word."""
