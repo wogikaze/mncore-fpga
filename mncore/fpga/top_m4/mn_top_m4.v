@@ -66,7 +66,7 @@ module mn_top_m4 #(
     parameter SDCLR         = 1,
     parameter SDR_SYNC      = 1,          // 1: the SDRAM controller on the 27 MHz core clock (one clock)
     parameter SDR_WIN       = 1,          // sdr_ctrl request window: 1 the head only, 2 head + next
-    parameter integer SDR_HZ    = (SDR_SYNC != 0) ? 27000000 : 54000000,
+    parameter integer SDR_HZ    = (SDR_SYNC != 0) ? CLK_HZ : 54000000,   // SDR_SYNC: the core clock (CLK_HZ)
     parameter integer IDIV_SEL  = 0,      // f = 27 MHz * (FBDIV_SEL + 1) / (IDIV_SEL + 1), VCO = f * ODIV_SEL
     parameter integer FBDIV_SEL = (SDR_SYNC != 0) ? 0 : 1,
     parameter integer ODIV_SEL  = (SDR_SYNC != 0) ? 32 : 16,

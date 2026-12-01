@@ -25,6 +25,8 @@ if shutil.which("yosys") is None:
 
 # 27 MHz input: f = 27 * (FBDIV_SEL + 1) / (IDIV_SEL + 1), VCO = f * ODIV_SEL in 500..1250 MHz
 PLL = {
+    22: dict(IDIV_SEL=5, FBDIV_SEL=4, ODIV_SEL=32, CL=2, FREQ_HZ=22500000),    # WP47: 22.5 MHz = 27 * 5 / 6
+    24: dict(IDIV_SEL=8, FBDIV_SEL=7, ODIV_SEL=32, CL=2),    # WP47: 24 MHz = 27 * 8 / 9 (PFD 3 MHz)
     27: dict(IDIV_SEL=0, FBDIV_SEL=0, ODIV_SEL=32, CL=2),    # WP47: M4, the controller on the core clock
     54: dict(IDIV_SEL=0, FBDIV_SEL=1, ODIV_SEL=16, CL=2),
     81: dict(IDIV_SEL=0, FBDIV_SEL=2, ODIV_SEL=8, CL=2),
@@ -82,7 +84,8 @@ def main():
     cl = a.cl or p.pop("CL")
     p.pop("CL", None)
     dyn = a.static_phase is None
-    params = dict(p, FREQ_HZ=a.freq * 1000000, CL=cl, DYN_PHASE=int(dyn),
+    fhz = p.pop("FREQ_HZ", a.freq * 1000000)        # WP47: an entry may give the exact frequency
+    params = dict(p, FREQ_HZ=fhz, CL=cl, DYN_PHASE=int(dyn),
                   PSDA=8 if dyn else a.static_phase, SWEEP=int(not a.no_sweep), FIX_K=a.rdx,
                   AW=a.aw, QAW=a.qaw, BAUD=a.baud)
     name = a.name or (f"f{a.freq}_cl{cl}" + ("_dyn" if dyn else f"_ph{a.static_phase}")
