@@ -57,7 +57,8 @@ module mn_top_m4 #(
     parameter integer IDIV_SEL  = 0,      // f = 27 MHz * (FBDIV_SEL + 1) / (IDIV_SEL + 1), VCO = f * ODIV_SEL
     parameter integer FBDIV_SEL = (SDR_SYNC != 0) ? 0 : 1,
     parameter integer ODIV_SEL  = (SDR_SYNC != 0) ? 32 : 16,
-    parameter integer PSDA      = (SDR_SYNC != 0) ? 4 : 11,   // the SDRAM clock phase (rtl/sdram/README.md)
+    parameter integer PSDA      = (SDR_SYNC != 0) ? 6 : 11,   // the SDRAM clock phase (rtl/sdram/README.md;
+                                          // 27 MHz: the middle of the board window p = 2..10 at rdx 0, WP47)
     parameter integer CL        = 2,
     parameter integer RDX       = (SDR_SYNC != 0) ? 0 : 1,
     parameter HASH          = 1,
