@@ -2,20 +2,21 @@
 
 It behaves like a pyserial port: write() feeds request bytes, read() returns response bytes.
 Command semantics follow mncore/rtl/board/PROTOCOL.md.  RUN does not execute instructions: it only
-advances pc / steps (enough to test the host-side sequencing of .asm programs).
+advances pc / steps (enough to test the host-side sequencing of .asm programs).  hash=True: the design
+has HASH_MEM (WP44: INFO of 92 bytes with the capability word, the CRC-64 of a range).
 """
 from __future__ import annotations
 
 from collections import defaultdict
 
-from mnhost import CMD, crc8, SYNC
+from mnhost import CMD, crc8, crc64, SYNC
 
 ST_OK, ST_E_CRC, ST_E_CMD, ST_E_LEN, ST_E_BUSY, ST_E_RANGE, ST_E_ARG = range(7)
 
 
 class FakeDevice:
     def __init__(self, pbuf=2048, clk_hz=27_000_000, baud=1_000_000, imem_depth=64,
-                 topo=(1, 1, 1, 1, 1), space_depth=None, design_id=0x7F, flags=0x01):
+                 topo=(1, 1, 1, 1, 1), space_depth=None, design_id=0x7F, flags=0x01, hash=False):
         self.pbuf = pbuf
         self.clk_hz = clk_hz
         self.div = (clk_hz * 256 + baud // 2) // baud
@@ -35,6 +36,9 @@ class FakeDevice:
         self.counters = [0, 0, 0, 0]
         self.corrupt_next_response = 0       # test hook: flip a bit in the next N responses
         self.stop_rule = None                # test hook: f(start, count) -> (reason, pc, info) or None
+        self.run_hook = None                 # test hook: f(start, count) called on RUN (e.g. to change memory)
+        self.hash = hash
+        self.cmds = []                       # (cmd, payload length) of every request, in order
 
     # -- pyserial-like surface
     def write(self, data: bytes):
@@ -63,6 +67,7 @@ class FakeDevice:
             frame = bytes(self._in[:5 + n])
             del self._in[:5 + n]
             cmd, payload = frame[1], frame[4:4 + n]
+            self.cmds.append((cmd, n))
             if crc8(frame[1:4 + n]) != frame[4 + n]:
                 self.counters[0] += 1
                 self._respond(cmd, ST_E_CRC)
@@ -100,6 +105,8 @@ class FakeDevice:
             body += self.imem_depth.to_bytes(2, "little") + bytes(self.topo) + bytes([self.flags])
             body += b"".join(self.space_depth.get(i, 0).to_bytes(4, "little") for i in range(16))
             body += (2048).to_bytes(2, "little") + (2048).to_bytes(2, "little")
+            if self.hash:
+                body += (1).to_bytes(4, "little")          # capabilities: bit 0 HASH_MEM
             return self._respond(cmd, ST_OK, body)
         if cmd == CMD["STATUS"]:
             if p:
@@ -123,6 +130,8 @@ class FakeDevice:
             self.runs.append((start, count))
             self.pc, self.steps = start + count, count
             self.reason = self.info_word = 0
+            if self.run_hook:
+                self.run_hook(start, count)
             stop = self.stop_rule(start, count) if self.stop_rule else None
             if stop:
                 self.reason, self.pc, self.info_word = stop
@@ -157,7 +166,7 @@ class FakeDevice:
                     return self._respond(cmd, ST_E_RANGE, j.to_bytes(4, "little"))
                 self.mem[(0, 0, a)] = int.from_bytes(p[2 + 8 * j:10 + 8 * j], "little")
             return self._respond(cmd, ST_OK)
-        if cmd == CMD["RD_MEM"]:
+        if cmd == CMD["RD_MEM"] or (cmd == CMD["HASH_MEM"] and self.hash):
             if len(p) != 10:
                 return self._respond(cmd, ST_E_LEN)
             space, loc, addr, n = p[0], u16(2), u32(4), u16(8)
@@ -168,5 +177,7 @@ class FakeDevice:
                 if not self._valid(space, loc, addr + i):
                     return self._respond(cmd, ST_E_RANGE, i.to_bytes(4, "little"))
                 out += self.mem[(space, loc, addr + i)].to_bytes(8, "little")
+            if cmd == CMD["HASH_MEM"]:
+                out = crc64(out).to_bytes(8, "little") if n else b""
             return self._respond(cmd, ST_OK, out)
         return self._respond(cmd, ST_E_CMD)

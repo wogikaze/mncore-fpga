@@ -1,0 +1,15 @@
+# hash_check 2026-12-01 23:04:45: design 0x07, capabilities 0x1, INFO 2048 B pbuf
+HASH_MEM LM0  loc 0x000     0+2048 : 8 hashes, = the CRC-64 of RD_MEM
+HASH_MEM LM1  loc 0x03f   100+700  : 3 hashes, = the CRC-64 of RD_MEM
+HASH_MEM GRF0 loc 0x01d     0+256  : 1 hashes, = the CRC-64 of RD_MEM
+HASH_MEM T    loc 0x00e     0+8    : 1 hashes, = the CRC-64 of RD_MEM
+HASH_MEM L1BM loc 0x000     0+1024 : 4 hashes, = the CRC-64 of RD_MEM
+HASH_MEM L2BM loc 0x000     5+300  : 2 hashes, = the CRC-64 of RD_MEM
+HASH_MEM DRAM loc 0x000  4096+2048 : 8 hashes, = the CRC-64 of RD_MEM
+one bit of LM0 n0c0b0m0p0 long word 1000 changed: the hashes of pieces [3] changed (only the piece of that word)
+unchanged hash     : pass b        rust ok off_rust same vs_rust pass  (0.2 s; 540 HASH_MEM of 106944 long words, 0 matched neither (official / rust), 0 long words read)
+unchanged full read: pass b        rust ok off_rust same vs_rust pass  (11.8 s; 106944 long words read)
+changed   hash     : mismatch     1 differ, 0 only official, 0 only board rust ok off_rust same vs_rust mismatch(LM0)  (0.3 s; 540 HASH_MEM of 106944 long words, 1 matched neither (official / rust), 256 long words read)
+changed   full read: mismatch     1 differ, 0 only official, 0 only board rust ok off_rust same vs_rust mismatch(LM0)  (11.9 s; 106944 long words read)
+the records of the hashes = the full read: True; the changed program differs in [('LM0', 'n0c0b0m5p2', 0)]; OK
+# PASS

@@ -21,6 +21,12 @@
 // constants are written as logic (yosys would make a carry chain of each), the up-counters that run until they
 // reach a constant compare for equality, and the response bodies are selected by byte index from the fields.
 // The behaviour at the pins is the same as before (PROTOCOL.md version 1).
+//
+// HASH = 1 (WP44) adds HASH_MEM (0x0A): the request of RD_MEM, read on the same path (the same loop, the
+// same limits and errors), and the body is the CRC-64/GO-ISO of the 8 n bytes that RD_MEM would return (one
+// byte per clock in the loop's byte shift S_RST8: no extra clock per word) instead of the bytes. The hash
+// leaves through the generated body (S_GEN, the register shifted out by 8 per byte). INFO grows to 92 bytes:
+// the u32 at offset 88 is the capability word (bit 0 = HASH_MEM). HASH = 0 is the design of before.
 module brd_host_if #(
     parameter CLK_HZ        = 27000000,
     parameter BAUD          = 1000000,     // reset baud rate (must be < 8 Mbaud for the divider formula)
@@ -35,7 +41,8 @@ module brd_host_if #(
     parameter [7:0]   INFO_FLAGS  = 8'h00,   // bit0: a real core is attached, bit1: run stub
     parameter [15:0]  IMEM_DEPTH  = 16'd0,   // instruction memory entries (448 bit)
     parameter [39:0]  TOPO        = 40'h0,   // byte0 n_grp, byte1 n_l2b, byte2 n_l1b, byte3 n_mab, byte4 n_pe
-    parameter [511:0] SPACE_DEPTH = 512'h0   // u32 long-word depth of space id i at [32*i +: 32], 0 = absent
+    parameter [511:0] SPACE_DEPTH = 512'h0,  // u32 long-word depth of space id i at [32*i +: 32], 0 = absent
+    parameter         HASH        = 0        // 1: the HASH_MEM command and the INFO capability word (WP44)
 ) (
     input  wire        clk,
     input  wire        rst,
@@ -89,6 +96,9 @@ module brd_host_if #(
     localparam [7:0] C_STATUS   = 8'h07;
     localparam [7:0] C_RESET    = 8'h08;
     localparam [7:0] C_SET_BAUD = 8'h09;
+    localparam [7:0] C_HASH_MEM = 8'h0A;   // HASH = 1 only (else E_CMD). In the read loop only RD_MEM (0x05)
+                                           // and HASH_MEM (0x0A) occur: cmd[3] tells them apart
+    localparam [7:0] C_HASH_RD  = (HASH != 0) ? C_HASH_MEM : C_RD_MEM;   // the dispatch's second RD_MEM label
 
     localparam [7:0] ST_OK      = 8'h00;
     localparam [7:0] ST_E_CRC   = 8'h01;
@@ -98,8 +108,9 @@ module brd_host_if #(
     localparam [7:0] ST_E_RANGE = 8'h05;
     localparam [7:0] ST_E_ARG   = 8'h06;
 
-    localparam [1:0] G_INFO = 2'd0, G_STATUS = 2'd1, G_ERR = 2'd2;
-    localparam [15:0] INFO_LEN   = 16'd88;
+    localparam [1:0] G_INFO = 2'd0, G_STATUS = 2'd1, G_ERR = 2'd2, G_HASH = 2'd3;
+    localparam integer INFO_BYTES = (HASH != 0) ? 92 : 88;
+    localparam [15:0] INFO_LEN   = (HASH != 0) ? 16'd92 : 16'd88;
     localparam [15:0] STATUS_LEN = 16'd27;
 
     localparam [16:0] PBUF_BYTES = 17'd1 << PBUF_AW;
@@ -122,7 +133,7 @@ module brd_host_if #(
     // counter widths (WP35)
     localparam integer NWW = PBUF_AW - 2;   // words of a frame: up to 2**PBUF_AW / 8
     localparam integer BLW = PBUF_AW + 1;   // bytes of a response body: up to 2**PBUF_AW
-    localparam integer GIW = 7;             // generated body byte index: up to INFO_LEN = 88
+    localparam integer GIW = 7;             // generated body byte index: up to INFO_LEN = 88 (92 with HASH)
     localparam [15:0] PBUF_LOW  = PBUF_U16 - 16'd1;                 // bits below 2**PBUF_AW
     localparam [15:0] NMAX_LOW  = (16'd1 << (PBUF_AW - 3)) - 16'd1; // bits below 2**(PBUF_AW - 3)
 
@@ -268,10 +279,14 @@ module brd_host_if #(
 
     // ------------------------------------------------------------------ generated response bodies
     // INFO: constant except div (bytes 8..11); STATUS: the registers and the core's stop record;
-    // the E_RANGE body: the word index. Byte gi of the body (little endian fields).
+    // the E_RANGE body: the word index; HASH_MEM: the hash (hash_b, below). Byte gi of the body (little
+    // endian fields).
     wire [31:0]  div32 = {{(32-DIVW){1'b0}}, div};
-    localparam [703:0] INFO_C = {TXF_U16, RXF_U16, SPACE_DEPTH, INFO_FLAGS, TOPO, IMEM_DEPTH,
-                                 32'd0, CLK_U32, PBUF_U16, DESIGN_ID, PROTO_VER};
+    // capabilities (INFO offset 88, only with HASH = 1): bit 0 HASH_MEM with CRC-64/GO-ISO
+    localparam [31:0]  CAPS32   = (HASH != 0) ? 32'h0000_0001 : 32'h0000_0000;
+    localparam [735:0] INFO_ALL = {CAPS32, TXF_U16, RXF_U16, SPACE_DEPTH, INFO_FLAGS, TOPO, IMEM_DEPTH,
+                                   32'd0, CLK_U32, PBUF_U16, DESIGN_ID, PROTO_VER};
+    localparam [8*INFO_BYTES-1:0] INFO_C = INFO_ALL[8*INFO_BYTES-1:0];
     wire [7:0]   hflags   = {6'd0, baud_pending, probation};
     wire [215:0] stat_vec = {hflags, div32, rx_meas, cnt_tmo, cnt_ovr, cnt_frame, cnt_crc,
                              core_steps, core_info, core_pc, core_reason, {7'd0, core_busy}};
@@ -279,10 +294,12 @@ module brd_host_if #(
     wire [7:0]   stat_b = stat_vec[{gi[4:0], 3'b000} +: 8];
     wire [15:0]  wi16   = {{(16-NWW){1'b0}}, wi};
     wire [7:0]   err_b  = gi[1] ? 8'd0 : gi[0] ? wi16[15:8] : wi16[7:0];
+    wire [7:0]   hash_b;
     always @(*) begin
         case (gkind)
             G_INFO:   gen_byte = info_b;
             G_STATUS: gen_byte = stat_b;
+            G_HASH:   gen_byte = (HASH != 0) ? hash_b : err_b;
             default:  gen_byte = err_b;
         endcase
     end
@@ -326,6 +343,44 @@ module brd_host_if #(
     wire [BLW-1:0] bi_next = bi + 1'b1;
 
     assign dbg_probation = probation;
+
+    // ------------------------------------------------------------------ HASH_MEM (HASH = 1, WP44)
+    // CRC-64/GO-ISO (poly x^64 + x^4 + x^3 + x + 1, reflected, init and xorout all ones; check value
+    // "123456789" -> 0xb90956c775a41001) of the bytes RD_MEM would send, one byte per clock: in the read
+    // loop S_RST8 puts out the byte wsr[7:0] of the long word, least significant first. The update is the
+    // byte step of the bit-serial reflected form; with this sparse polynomial only bits 52..63 take terms of
+    // the byte. Every command's dispatch sets the register to all ones; in S_GEN (the body of HASH_MEM: 8
+    // bytes, gkind G_HASH) the byte fed is the register's own low byte, so it shifts right by 8 and hash_b
+    // (inverted: the xorout) is the next byte of the hash, least significant first. The register also moves
+    // in RD_MEM's loop and the other generated bodies, where nothing reads it.
+    function [63:0] crc64_byte;
+        input [63:0] c;
+        input [7:0]  d;
+        integer i;
+        reg [63:0] x;
+        begin
+            x = c;
+            for (i = 0; i < 8; i = i + 1)
+                x = (x[0] ^ d[i]) ? ({1'b0, x[63:1]} ^ 64'hD800_0000_0000_0000) : {1'b0, x[63:1]};
+            crc64_byte = x;
+        end
+    endfunction
+    generate
+        if (HASH != 0) begin : g_hash
+            reg  [63:0] hcrc;
+            wire        h_out = (st == S_GEN);
+            wire [7:0]  h_x   = h_out ? 8'd0 : (hcrc[7:0] ^ wsr[7:0]);   // fed byte ^ register: 0 shifts
+            always @(posedge clk) begin
+                if (rst || st == S_DISP)
+                    hcrc <= {64{1'b1}};
+                else if (st == S_RST8 || h_out)
+                    hcrc <= crc64_byte({hcrc[63:8], 8'd0}, h_x);
+            end
+            assign hash_b = ~hcrc[7:0];
+        end else begin : g_nohash
+            assign hash_b = 8'd0;
+        end
+    endgenerate
 
     // ------------------------------------------------------------------ main FSM
     integer hb;
@@ -562,7 +617,7 @@ module brd_host_if #(
                                     rstatus <= ST_OK;
                                 end
                             end
-                            C_RD_MEM: begin
+                            C_RD_MEM, C_HASH_RD: begin   // C_HASH_RD: HASH_MEM with HASH = 1
                                 is_imem <= 1'b0;
                                 if (len != 16'd10) begin
                                     rstatus <= ST_E_LEN;
@@ -657,8 +712,15 @@ module brd_host_if #(
                         wi <= wi_next;
                         ca <= ca_next;   // + 1 (is_imem = 0)
                         if (wi_next == nwords) begin
-                            blen <= {nwords, 3'b000};
-                            st   <= S_TA5;
+                            if (HASH != 0 && cmd[3]) begin
+                                // HASH_MEM: the body is the 8 bytes of the hash (S_GEN shifts them out)
+                                gkind <= G_HASH;
+                                glen  <= 7'd8;
+                                st    <= S_GEN;
+                            end else begin
+                                blen <= {nwords, 3'b000};
+                                st   <= S_TA5;
+                            end
                         end else begin
                             st <= S_RREQ;
                         end

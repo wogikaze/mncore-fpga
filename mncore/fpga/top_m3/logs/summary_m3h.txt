@@ -1,0 +1,6 @@
+design mn_top_m3 {'FPALU': '1', 'MAU': '1', 'BFN': '1', 'M2': '1', 'L2MV': '1', 'N_MAB': '16', 'LM_AW': '11', 'REPLICA': '0', 'UX': '3', 'HASH': '1'} synth_gowin -family gw2a -nowidelut
+yosys: LUT 11288, ALU 1595, MUX2 0, FF 4160, SSRAM 283, BSRAM 46, DSP 1, LUT_eq 15147  (LUT_eq = LUT + ALU + 8 * SSRAM = 15147, 73.0 % of 20736)
+seed 1: nextpnr failed: 4294967295
+seed 2: Fmax sclk 97.54 MHz, u_core.clk 36.82 MHz -> PASS (core >= 27.0, SDRAM sclk >= 54.0)
+  utilisation: VCC 1/1 (100 %), IOB 33/66 (50 %), LUT4 15428/20736 (74 %), IOLOGICO 1/384 (0 %), ALU 1876/15552 (12 %), GND 1/1 (100 %), DFF 5858/15552 (38 %), RAM16SDP4 283/648 (44 %), BSRAM 46/46 (100 %), MULT18X18 1/48 (2 %), GSR 1/1 (100 %), rPLL 1/2 (50 %), BUFG 1/24 (4 %)
+bitstream: mncore/fpga/top_m3/build/m3h_v1/top_m3.fs (seed 2)

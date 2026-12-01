@@ -17,6 +17,12 @@ the ndmp of the official emulator's dump (mncore/tools/golden/norm_gpfn3.py): wo
   python mncore/tools/host/mnhost.py status
   python mncore/tools/host/mnhost.py bench --bauds 1000000,2000000,3000000
   python mncore/tools/host/mnhost.py bridge reboot     # BL616 UART bridge hung: reboot the debugger chip
+  python mncore/tools/host/mnhost.py hash LM0 n0c0b0m0p0 0 2048    # HASH_MEM (WP44): CRC-64 per 256 words
+
+WP44: `run X.asm --window 4096` sends the d set / d get commands of the program in batches (between the
+RUNs; the d sets merged into long writes), and `run X.asm --expect official.ndmp [--expect rust.ndmp]` on a
+design with HASH_MEM (INFO capability bit 0) compares the d gets with the expected ndmp by the device's hash
+of each range and only reads the ranges that match none (execute_program plan=, plan_reads).
 
 Global options: --port COMx|auto|fake (default auto: VID:PID 0403:6010 = Tang Nano 20K BL616),
 --baud (the rate the FPGA is currently using, default 1000000), --timeout seconds.
@@ -24,6 +30,7 @@ Global options: --port COMx|auto|fake (default auto: VID:PID 0403:6010 = Tang Na
 from __future__ import annotations
 
 import argparse
+import collections
 import os
 import random
 import re
@@ -36,8 +43,10 @@ SYNC = 0xA5
 
 CMD = {
     "PING": 0x01, "INFO": 0x02, "WR_IMEM": 0x03, "WR_MEM": 0x04, "RD_MEM": 0x05,
-    "RUN": 0x06, "STATUS": 0x07, "RESET": 0x08, "SET_BAUD": 0x09,
+    "RUN": 0x06, "STATUS": 0x07, "RESET": 0x08, "SET_BAUD": 0x09, "HASH_MEM": 0x0A,
 }
+# INFO capability word (offset 88; INFO is then 92 bytes or more, WP44). Designs without it send 88 bytes.
+CAP_HASH = 0x01                 # HASH_MEM (0x0A) with CRC-64/GO-ISO
 STATUS_NAMES = {0: "OK", 1: "E_CRC", 2: "E_CMD", 3: "E_LEN", 4: "E_BUSY", 5: "E_RANGE", 6: "E_ARG"}
 REASON_NAMES = {0: "OK", 1: "E_RANGE", 2: "E_UNSUPPORTED", 3: "E_DECODE", 4: "WAIT"}
 
@@ -82,6 +91,44 @@ def crc8(data: bytes, crc: int = 0) -> int:
     return crc
 
 
+def _crc64_table():
+    t = []
+    for b in range(256):
+        x = b
+        for _ in range(8):
+            x = (x >> 1) ^ 0xD800000000000000 if x & 1 else x >> 1
+        t.append(x)
+    return t
+
+
+_CRC64 = None
+try:                                    # optional C implementation (pip package fastcrc)
+    from fastcrc import crc64 as _fastcrc64
+    _crc64_fast = _fastcrc64.go_iso
+except Exception:                       # noqa: BLE001
+    _crc64_fast = None
+
+
+def crc64(data: bytes) -> int:
+    """CRC-64/GO-ISO (poly x^64 + x^4 + x^3 + x + 1 reflected, init and xorout all ones): what HASH_MEM returns
+    for the bytes of the long words that RD_MEM would return.  crc64(b"123456789") == 0xB90956C775A41001."""
+    if _crc64_fast is not None:
+        return _crc64_fast(bytes(data))
+    global _CRC64
+    if _CRC64 is None:
+        _CRC64 = _crc64_table()
+    t = _CRC64
+    c = MASK64
+    for b in data:
+        c = t[(c ^ b) & 0xFF] ^ (c >> 8)
+    return c ^ MASK64
+
+
+def words_hash(words) -> int:
+    """HASH_MEM of these long words: crc64 of their 8-byte little-endian forms."""
+    return crc64(b"".join((w & MASK64).to_bytes(8, "little") for w in words))
+
+
 def encode_frame(cmd: int, payload: bytes = b"") -> bytes:
     body = bytes([cmd, len(payload) & 0xFF, len(payload) >> 8]) + payload
     return bytes([SYNC]) + body + bytes([crc8(body)])
@@ -89,6 +136,14 @@ def encode_frame(cmd: int, payload: bytes = b"") -> bytes:
 
 def loc_code(n=0, c=0, b=0, m=0, p=0) -> int:
     return (n << 10) | (c << 9) | (b << 6) | (m << 2) | p
+
+
+def rd_payload(space: int, loc: int, addr: int, n: int) -> bytes:
+    """The request of RD_MEM and HASH_MEM: space u8, 0 u8, loc u16, addr u32, n u16."""
+    return bytes([space, 0]) + loc.to_bytes(2, "little") + addr.to_bytes(4, "little") + n.to_bytes(2, "little")
+
+
+hash_payload = rd_payload
 
 
 def loc_fields(code: int) -> dict:
@@ -145,12 +200,13 @@ class Link:
         self.ser = ser
         self.verbose = verbose
         self.stats = {"tx_bytes": 0, "rx_bytes": 0, "retries": 0}
+        self.max_len = 0            # > 0: a response longer than this is a broken frame (Device sets pbuf + 1)
 
     @classmethod
     def open(cls, port: str | None, baud: int, timeout: float = 1.0, verbose: bool = False):
-        if port == "fake":
+        if port in ("fake", "fakehash"):              # fakehash: the fake with HASH_MEM (WP44)
             from fakedev import FakeDevice
-            return cls(FakeDevice(), verbose)
+            return cls(FakeDevice(hash=port == "fakehash"), verbose)
         import serial
         port = port if port and port != "auto" else find_port()
         ser = serial.Serial(port, baudrate=baud, timeout=timeout, write_timeout=10)
@@ -198,6 +254,10 @@ class Link:
             skipped += 1
         hdr = self._read_exact(3, deadline)
         n = hdr[1] | (hdr[2] << 8)
+        if self.max_len and n > self.max_len:
+            # bytes were lost on the way (WP44: the BL616 bridge, rarely, under traffic in both directions):
+            # report it now instead of waiting for the timeout
+            raise ProtocolError(f"bad response length {n} (cmd 0x{hdr[0]:02x})")
         rest = self._read_exact(n + 1, deadline)
         self.stats["rx_bytes"] += 4 + n + 1 + skipped
         if crc8(hdr + rest[:n]) != rest[n]:
@@ -248,10 +308,15 @@ class Info:
     space_depth: dict
     rxfifo: int
     txfifo: int
+    caps: int = 0           # INFO offset 88 (WP44): bit 0 HASH_MEM; 0 when INFO is the 88 bytes of before
 
     @property
     def baud(self) -> float:
         return self.clk_hz * 256.0 / self.div_q8
+
+    @property
+    def has_hash(self) -> bool:
+        return bool(self.caps & CAP_HASH)
 
 
 @dataclass
@@ -297,9 +362,10 @@ class Device:
             self._info = Info(proto=b[0], design_id=b[1], pbuf=u16(2), clk_hz=u32(4), div_q8=u32(8),
                               imem_depth=u16(12), topo=tuple(b[14:19]), flags=b[19],
                               space_depth={k: v for k, v in depth.items() if v},
-                              rxfifo=u16(84), txfifo=u16(86))
+                              rxfifo=u16(84), txfifo=u16(86), caps=u32(88) if len(b) >= 92 else 0)
             if self._info.proto != PROTO_VERSION:
                 raise ProtocolError(f"protocol version {self._info.proto}, tool speaks {PROTO_VERSION}")
+            self.link.max_len = max(self._info.pbuf, 128) + 1
         return self._info
 
     def status(self) -> Status:
@@ -335,6 +401,8 @@ class Device:
         """Write long words (ints).  Splits into frames that fit the device payload buffer."""
         words = list(words)
         step = self._max_words()
+        if window > 0:                    # WP44: two frames fit the receive FIFO (the rule (A) of batch)
+            step = max(1, min(step, (self.info().rxfifo // 2 - 13) // 8))
         frames = []
         for i in range(0, len(words), step):
             chunk = words[i:i + step]
@@ -360,6 +428,8 @@ class Device:
         """entries: 448-bit ints (see imem_entry)."""
         entries = list(entries)
         step = (self.info().pbuf - 2) // (8 * IMEM_LANES)
+        if window > 0:
+            step = max(1, min(step, (self.info().rxfifo // 2 - 7) // (8 * IMEM_LANES)))
         frames = []
         for i in range(0, len(entries), step):
             pl = (addr + i).to_bytes(2, "little")
@@ -371,49 +441,69 @@ class Device:
     def _pipeline(self, cmd: int, frames: list[bytes], resp_lens: list[int], window: int) -> list[bytes]:
         """Send several frames before reading their responses (window > 0), or stop-and-wait (window = 0).
 
-        A frame may go out while either
-          (A) the request bytes in flight fit the FPGA receive FIFO (it can never overflow), or
-          (B) the response bytes in flight fit the FPGA transmit FIFO (the FPGA never stalls on output,
-              so it drains its receive FIFO at line rate),
-        and in any case the response bytes in flight stay <= `window`.  The last cap protects the BL616
-        USB bridge, which drops FPGA->host data when more than about 8 KB is queued (see WP-04 report)."""
-        if window <= 0 or len(frames) <= 1:
-            return [self.link.transact(cmd, f)[1] for f in frames]
+        WP43 let a frame go out while either (A) the request bytes in flight fit the FPGA receive FIFO or
+        (B) the response bytes in flight fit its transmit FIFO. (B) holds only while the FPGA works through
+        its receive FIFO at line rate; a write that waits (e.g. for the clear after RESET) or a slow command
+        can then overflow the FIFO. WP44: only (A), with the response bytes in flight <= `window` (the BL616
+        bridge drops FPGA->host data when more than about 8 KB is queued, WP-04): Device.batch. write() and
+        write_imem() use frames of half the receive FIFO with window > 0, so that two are in flight."""
+        return self.batch([(cmd, f, rl) for f, rl in zip(frames, resp_lens)], window)
+
+    # -- WP44: hashes and mixed batches
+    def hash(self, space: int, loc: int, addr: int, n: int, window: int = 0) -> list[int]:
+        """HASH_MEM: the CRC-64 (crc64) of each piece of up to pbuf / 8 long words of the range."""
+        reqs = [(CMD["HASH_MEM"], hash_payload(space, loc, addr + i, min(self.info().pbuf // 8, n - i)), 9)
+                for i in range(0, n, self.info().pbuf // 8)]
+        return [int.from_bytes(b, "little") for b in self.batch(reqs, window)]
+
+    def batch(self, reqs: list, window: int = 4096) -> list[bytes]:
+        """Several requests (cmd, payload, response length) of any kind (WR_MEM, WR_IMEM, RD_MEM, HASH_MEM:
+        not RUN) in order; returns the response bodies (each status OK, else DeviceError).
+
+        window > 0: a request goes out while the request bytes in flight fit the FPGA receive FIFO
+        (PROTOCOL.md section 7 (A): the FIFO can never overflow however slowly the device works through them,
+        e.g. the hashes, or a write that waits for the clear after RESET) and the response bytes in flight
+        stay <= window (the BL616 bridge).  window = 0: one at a time.  After a link error or E_CRC the whole
+        batch is sent again one at a time (every request here is idempotent)."""
+        if window <= 0 or len(reqs) <= 1:
+            return [self.link.transact(c, p)[1] for c, p, _ in reqs]
         inf = self.info()
         bodies: list[bytes] = []
-        inflight: list[tuple[int, int]] = []      # (request bytes, response bytes) per frame
-        nxt = 0
-
-        def can_send(req, rsp):
-            if not inflight:
-                return True
-            q = sum(r for r, _ in inflight) + req
-            s = sum(r for _, r in inflight) + rsp
-            return s <= window and (q <= inf.rxfifo or s <= inf.txfifo)
-
+        inflight: collections.deque = collections.deque()      # (cmd, request bytes, response bytes)
+        q = s = nxt = 0
         try:
-            while len(bodies) < len(frames):
-                while nxt < len(frames) and can_send(len(frames[nxt]) + 5, resp_lens[nxt] + 5):
-                    self.link.send(cmd, frames[nxt])
-                    inflight.append((len(frames[nxt]) + 5, resp_lens[nxt] + 5))
+            while len(bodies) < len(reqs):
+                while nxt < len(reqs):
+                    c, p, rl = reqs[nxt]
+                    rq, rs = len(p) + 5, rl + 5
+                    if inflight and (q + rq > inf.rxfifo or s + rs > window):
+                        break
+                    self.link.send(c, p)
+                    inflight.append((c, rq, rs))
+                    q += rq
+                    s += rs
                     nxt += 1
-                rcmd, data = self.link.recv(timeout=2.0 + 0.0001 * sum(resp_lens))
-                if rcmd != (cmd | 0x80) or not data:
-                    raise ProtocolError("unexpected response in pipeline")
+                c, rq, rs = inflight[0]
+                rcmd, data = self.link.recv(timeout=2.0 + 0.0002 * s)
+                if rcmd != (c | 0x80) or not data:
+                    raise ProtocolError(f"unexpected response 0x{rcmd:02x} in a batch (0x{c:02x})")
                 if data[0] != 0:
-                    raise DeviceError(cmd, data[0], data[1:])
+                    raise DeviceError(c, data[0], data[1:])
                 bodies.append(data[1:])
-                inflight.pop(0)
+                inflight.popleft()
+                q -= rq
+                s -= rs
         except (ProtocolError, DeviceError) as e:
             if isinstance(e, DeviceError) and e.status != 1:
                 raise
-            # fall back to stop-and-wait for everything (writes and reads are idempotent)
             self.link.stats["retries"] += 1
-            self.link.stats["last_error"] = f"pipeline: {e}"
+            head = f"0x{inflight[0][0]:02x}" if inflight else "-"
+            self.link.stats["last_error"] = (f"batch: {e} (request {len(bodies) + 1} of {len(reqs)}, cmd {head}, "
+                                             f"{len(inflight)} in flight)")
             if self.link.verbose:
-                print(f"  pipeline fallback: {e}", file=sys.stderr)
-            self.link.flush_input(0.1)
-            return [self.link.transact(cmd, f)[1] for f in frames]
+                print(f"  batch fallback: {e}", file=sys.stderr)
+            self.link.flush_input(0.3)        # the requests still queued in the device answer meanwhile
+            return [self.link.transact(c, p)[1] for c, p, _ in reqs]
         return bodies
 
     # -- baud rate
@@ -797,12 +887,39 @@ class RunResult:
     stop: Status | None = None                   # the failing STATUS, or None when the program ran to the end
     stop_entry: int | None = None                # program entry (word number) that stopped
     stats: dict = field(default_factory=dict)
+    outcome: dict = field(default_factory=dict)  # plan mode (WP44): window -> per range: candidate index or values
 
     def lines(self) -> list[str]:
         return sorted(ndmp_line(s, l, a, v) for (s, l, a), v in self.records.items())
 
 
 def execute_program(dev: Device, prog: AsmProgram, topo: Topology, smap: SpaceMap | None = None,
+                    run_timeout: float = 30.0, log=None, window: int = 0, plan: "ReadPlan | None" = None,
+                    records: bool = True, batch: bool = True) -> RunResult:
+    """Execute a parsed .asm (PROTOCOL.md section 6): RESET (the core clears the PE state), IMEM load in
+    windows of the device depth, RUN segments split at the d lines, d set -> WR_MEM, d get -> RD_MEM.
+    The records and the stop are those of _execute_simple (below) in every mode.
+
+    window = 0 and no plan: one request at a time (_execute_simple, the behaviour of before WP44).
+    window > 0 (WP44): the requests between two RUNs go out as one batch (Device.batch): the IMEM load, the
+      d set writes (merged per location into runs of consecutive long words; nothing reads in between) and
+      the d get reads, which are sent after the writes before them.  batch = False keeps WP43's form
+      (the frames of each d set / d get pipelined on their own).
+    plan (plan_reads; WP44, on a design with HASH_MEM): the d gets of each window (the d gets between two
+      RUNs / d sets, which all see the same state) become the plan's ranges: HASH_MEM of each range that the
+      expected records fully determine, compared with the hashes of the plan's candidates (e.g. the official
+      and the reduced Rust ndmp); a range that matches is not read, the others are read (RD_MEM).  d get
+      records that a later d get replaces are not fetched.  res.outcome holds the result per range (the
+      matched candidate or the values read); records = True also rebuilds res.records (rebuild_records).
+      Without HASH_MEM on the device (INFO capability) the plan is ignored and everything is read."""
+    if window <= 0 and plan is None:
+        return _execute_simple(dev, prog, topo, smap, run_timeout, log, 0)
+    if window > 0 and plan is None and not batch:
+        return _execute_simple(dev, prog, topo, smap, run_timeout, log, window)
+    return _Batched(dev, prog, topo, smap, run_timeout, log, window, plan, records).run()
+
+
+def _execute_simple(dev: Device, prog: AsmProgram, topo: Topology, smap: SpaceMap | None = None,
                     run_timeout: float = 30.0, log=None, window: int = 0) -> RunResult:
     """Execute a parsed .asm (PROTOCOL.md section 6): RESET (the core clears the PE state), IMEM load in
     windows of the device depth, RUN segments split at the d lines, d set -> WR_MEM, d get -> RD_MEM.
@@ -911,6 +1028,432 @@ def run_program(dev: Device, prog: AsmProgram, topo: Topology, smap: SpaceMap | 
     return r.lines(), r.stop
 
 
+# ----------------------------------------------------------------------------- WP44: planned d get reads
+PLAN_VERSION = 1
+# bits of a long word that the device returns as 0 and that no record shows: an OMR entry is 16 bits
+# (mn_pe_lsu / mn_vpe; the ndmp has its 4 nibbles). If a design returned other bits there, the hash would not
+# match and the range would be read: slower, never wrong.
+KNOWN_ZERO = {"OMR": MASK64 ^ 0xFFFF}
+
+
+def _unit_mask(how) -> int:
+    if how == "lw":
+        return MASK64
+    if how == "hi":
+        return 0xFFFFFFFF00000000
+    if how == "lo":
+        return 0xFFFFFFFF
+    return 0xF << (4 * how[1])                  # ("nib", c)
+
+
+def _unit_bits(how, v: int) -> int:
+    """The bits of the long word that a record of this unit shows (the inverse of _unit_value)."""
+    if how == "hi":
+        return (v & 0xFFFFFFFF) << 32
+    if how == "lw":
+        return v & MASK64
+    if how == "lo":
+        return v & 0xFFFFFFFF
+    return (v & 0xF) << (4 * how[1])
+
+
+def event_windows(prog: AsmProgram) -> list[int]:
+    """The window of each event: the d gets of one window run with no RUN and no d set (or r line) between
+    them, so they all see the same state (execute_program reads them together)."""
+    out, wid, last_pos, last_set = [], 0, None, False
+    for pos, d in prog.events:
+        if pos != last_pos or last_set:
+            wid += 1
+        last_pos, last_set = pos, d.op == "set"
+        out.append(wid)
+    return out
+
+
+def final_units(prog: AsmProgram, topo: Topology, depth: dict) -> dict:
+    """{record key: (event index, location text, location fields, long word or None, how)}: for each record of
+    execute_program (ndmp space, location, address), the d get unit that gives it its last value (the last
+    d get wins; units at or past the space's depth give no record). depth: space name -> long words (INFO)."""
+    fin: dict = {}
+    for ei, (_, d) in enumerate(prog.events):
+        if d.op != "get":
+            continue
+        dep = depth.get(d.space, 0)
+        if not dep:
+            continue
+        locs = topo.locations(d.space, d.loc)
+        if not locs:
+            continue
+        units = get_units(d)
+        for f in locs:
+            lt = loc_text(d.space, f)
+            for space, addr, lw, how in units:
+                if lw is None or lw < dep:
+                    fin[(space, lt, addr)] = (ei, lt, f, lw, how)
+    return fin
+
+
+@dataclass
+class PlanCmd:
+    space: str                  # mnhost space name (LM0, ..., DRAM)
+    loc: dict                   # location fields
+    lt: str                     # location text
+    lw0: int
+    n: int
+    hashes: list                # per candidate: the HASH_MEM value of its long words; [] = read the range
+    names: list                 # per candidate: the sources that give these values
+    values: list | None = None  # per candidate: the n long words (None in a stripped plan)
+
+
+@dataclass
+class ReadPlan:
+    windows: dict               # window -> [PlanCmd]
+    sources: list               # the source names, in the order of the candidates' preference
+    stats: dict = field(default_factory=dict)
+
+    def stripped(self) -> "ReadPlan":
+        """The plan without the candidates' values (what execute_program needs)."""
+        return ReadPlan({w: [PlanCmd(c.space, c.loc, c.lt, c.lw0, c.n, c.hashes, c.names) for c in cmds]
+                         for w, cmds in self.windows.items()}, list(self.sources), dict(self.stats))
+
+
+def plan_reads(prog: AsmProgram, topo: Topology, depth: dict, sources: list, max_n: int = 256) -> ReadPlan:
+    """The plan of execute_program(plan=...) (WP44). sources: [(name, records)], records an ndmp dict
+    ((space, loc, addr) -> value, e.g. ndmp.read of the official emulator's dump) in the order of preference.
+
+    Per window and location, the long words whose records are final (final_units) are needed; a long word
+    is determined by a source when that source has every one of those records and they agree (word access
+    records give its halves, OMR records its 16 bits: KNOWN_ZERO). Consecutive long words that the records
+    cover completely are hashed, in pieces of at most max_n (the device's RD_MEM limit), with one candidate
+    per different set of values; the others are read."""
+    wids = event_windows(prog)
+    fin = final_units(prog, topo, depth)
+    ns = len(sources)
+    groups: dict = {}
+    for key, (ei, lt, f, lw, how) in fin.items():
+        if lw is None:
+            continue
+        d = prog.events[ei][1]
+        g = groups.get((wids[ei], d.space, lt))
+        if g is None:
+            g = groups[(wids[ei], d.space, lt)] = (f, {})
+        ent = g[1].get(lw)
+        if ent is None:
+            ent = g[1][lw] = [0, [[0, 0, False] for _ in range(ns)]]
+        m = _unit_mask(how)
+        ent[0] |= m
+        for si in range(ns):
+            v = sources[si][1].get(key)
+            sv = ent[1][si]
+            if v is None:
+                sv[2] = True
+                continue
+            bits = _unit_bits(how, v)
+            if (sv[0] ^ bits) & sv[1] & m:
+                sv[2] = True                    # two records of the source disagree on these bits
+            sv[0] |= bits
+            sv[1] |= m
+    windows: dict = {}
+    st = {"hash_cmds": 0, "hash_words": 0, "read_cmds": 0, "read_words": 0}
+    for (wid, space, lt), (f, lws) in groups.items():
+        kz = KNOWN_ZERO.get(space, 0)
+        cmds = windows.setdefault(wid, [])
+        for run in _addr_runs(lws):
+            seg: list = []
+            for lw in run + [None]:
+                full = lw is not None and (lws[lw][0] | kz) == MASK64
+                if seg and (lw is None or full != seg_full or len(seg) == (max_n if seg_full else 1 << 30)):
+                    a0, n = seg[0], len(seg)
+                    hashes, names, values = [], [], []
+                    if seg_full:
+                        for si in range(ns):
+                            vals = []
+                            for a in seg:
+                                e = lws[a]
+                                sv = e[1][si]
+                                if sv[2] or sv[1] != e[0]:
+                                    break
+                                vals.append(sv[0])
+                            else:
+                                tv = tuple(vals)
+                                if tv in values:
+                                    names[values.index(tv)].append(sources[si][0])
+                                else:
+                                    values.append(tv)
+                                    names.append([sources[si][0]])
+                                    hashes.append(words_hash(tv))
+                    cmds.append(PlanCmd(space, f, lt, a0, n, hashes, names, values))
+                    if hashes:
+                        st["hash_cmds"] += 1
+                        st["hash_words"] += n
+                    else:
+                        st["read_cmds"] += 1
+                        st["read_words"] += n
+                    seg = []
+                if lw is not None:
+                    if not seg:
+                        seg_full = full
+                    seg.append(lw)
+    return ReadPlan(windows, [s[0] for s in sources], st)
+
+
+def rebuild_records(prog: AsmProgram, topo: Topology, depth: dict, plan: ReadPlan, outcome: dict) -> dict:
+    """The records of execute_program(plan=...) from its outcome and the plan with the candidates' values:
+    what the full read gives (except after an error stop, where the result is the stop)."""
+    fin = final_units(prog, topo, depth)
+    wids = event_windows(prog)
+    vals: dict = {}
+    for wid, out in outcome.items():
+        for cmd, r in zip(plan.windows.get(wid, []), out):
+            v = cmd.values[r] if isinstance(r, int) else r
+            vals.setdefault((wid, cmd.space, cmd.lt), {}).update(zip(range(cmd.lw0, cmd.lw0 + cmd.n), v))
+    rec: dict = {}
+    for key, (ei, lt, _f, lw, how) in fin.items():
+        wid = wids[ei]
+        if wid not in outcome:
+            continue
+        if lw is None:
+            rec[key] = how
+            continue
+        v = vals.get((wid, prog.events[ei][1].space, lt), {}).get(lw)
+        if v is not None:
+            rec[key] = _unit_value(how, v)
+    return rec
+
+
+def space_depths(smap: SpaceMap) -> dict:
+    """space name -> the depth execute_program uses (long words; OMR: entries)."""
+    return {sp: smap.depth(sp) for sp in SPACE_LEVEL}
+
+
+class _Batched:
+    """execute_program with window > 0 or a plan (WP44): the requests between two RUNs as one batch."""
+
+    def __init__(self, dev, prog, topo, smap, run_timeout, log, window, plan, records):
+        self.dev, self.prog, self.topo, self.log = dev, prog, topo, log
+        self.inf = dev.info()
+        self.smap = smap or SpaceMap(self.inf)
+        self.run_timeout = run_timeout
+        self.window = window
+        self.plan = plan if (plan is not None and self.inf.has_hash) else None
+        self.want_records = records
+        self.res = RunResult(stats={"runs": 0, "steps": 0, "windows": 0, "dropped": 0, "gets": 0, "sets": 0,
+                                    "skipped_d": 0, "rlines": len(prog.rlines), "read_words": 0})
+        if plan is not None:
+            self.res.stats["hash"] = ({"cmds": 0, "words": 0, "miss": 0, "read_words": 0, "by": {}}
+                                      if self.plan is not None else "unsupported")
+        inf = self.inf
+        self.max_w = (inf.pbuf - 8) // 8                 # long words per WR_MEM, entries per WR_IMEM, RD_MEM
+        self.max_i = (inf.pbuf - 2) // (8 * IMEM_LANES)
+        self.max_r = inf.pbuf // 8
+        if window > 0:
+            half = max(64, inf.rxfifo // 2)              # two writes fit the receive FIFO, two reads the window
+            self.max_w = max(1, min(self.max_w, (half - 13) // 8))
+            self.max_i = max(1, min(self.max_i, (half - 7) // (8 * IMEM_LANES)))
+            self.max_r = max(1, min(self.max_r, (window // 2 - 6) // 8))
+        self.wbuf: dict = {}            # (space id, loc) -> {address: [value, mask]}: the merged d set writes
+        self.reqs: list = []            # other requests of the batch: (cmd, payload, response length, done)
+        self.gets: list = []            # the d gets of the batch (full read): [units, location text, values]
+        self.get_wid = None             # plan mode: the window whose d gets are pending
+        self.blocked = False
+        self.win_base = None
+
+    # -- the batch
+    def _put_write(self, sp: int, lc: int, a: int, v: int, m: int):
+        d = self.wbuf.setdefault((sp, lc), {})
+        e = d.get(a)
+        if e is None:
+            d[a] = [v, m]
+        else:
+            bm = sum(0xFF << (8 * i) for i in range(8) if (m >> i) & 1)
+            e[0] = (e[0] & ~bm) | (v & bm)
+            e[1] |= m
+
+    def _write_reqs(self) -> list:
+        out = []
+        for (sp, lc), d in self.wbuf.items():
+            for run in _runs((a, v, m) for a, (v, m) in d.items()):
+                for i in range(0, len(run), self.max_w):
+                    chunk = run[i:i + self.max_w]
+                    pl = bytes([sp, chunk[0][2]]) + lc.to_bytes(2, "little") + chunk[0][0].to_bytes(4, "little")
+                    pl += b"".join((v & MASK64).to_bytes(8, "little") for _, v, _ in chunk)
+                    out.append((CMD["WR_MEM"], pl, 1, None))
+        self.wbuf = {}
+        return out
+
+    def _read(self, sp: int, lc: int, a0: int, n: int, done):
+        """Queue RD_MEM of n long words; done(list of values) after the batch."""
+        parts: list = []
+        k = (n + self.max_r - 1) // self.max_r
+
+        def piece(body, parts=parts):
+            parts.append(body)
+            if len(parts) == k:
+                done([int.from_bytes(b[j:j + 8], "little") for b in parts for j in range(0, len(b), 8)])
+        for i in range(0, n, self.max_r):
+            m = min(self.max_r, n - i)
+            self.reqs.append((CMD["RD_MEM"], rd_payload(sp, lc, a0 + i, m), 1 + 8 * m, piece))
+
+    def _send(self, reqs: list):
+        if not reqs:
+            return
+        bodies = self.dev.batch([(c, p, rl) for c, p, rl, _ in reqs], self.window)
+        for (_, _, _, done), body in zip(reqs, bodies):
+            if done is not None:
+                done(body)
+
+    def flush(self):
+        """Everything queued goes out: the merged writes, then the reads (or the planned window)."""
+        reqs = self._write_reqs() + self.reqs
+        self.reqs = []
+        if self.plan is not None and self.get_wid is not None:
+            self._send(reqs)
+            self._run_plan(self.get_wid)
+            self.get_wid = None
+            return
+        self._send(reqs)
+        for units, lt, vals in self.gets:
+            for space, addr, lw, how in units:
+                if lw is None:
+                    self.res.records[(space, lt, addr)] = how
+                elif lw in vals:
+                    self.res.records[(space, lt, addr)] = _unit_value(how, vals[lw])
+        self.gets = []
+
+    def _run_plan(self, wid):
+        cmds = self.plan.windows.get(wid, [])
+        out: list = [None] * len(cmds)
+        hs = self.res.stats["hash"]
+        reqs, miss = [], []
+        for i, c in enumerate(cmds):
+            sp, lc, a0 = self.smap.target(c.space, c.loc, c.lw0)
+            if c.hashes:
+                def got(body, i=i, c=c, sp=sp, lc=lc, a0=a0):
+                    h = int.from_bytes(body, "little")
+                    if h in c.hashes:
+                        j = c.hashes.index(h)
+                        out[i] = j
+                        for nm in c.names[j]:
+                            hs["by"][nm] = hs["by"].get(nm, 0) + 1
+                    else:
+                        miss.append((i, sp, lc, a0, c.n))
+                reqs.append((CMD["HASH_MEM"], hash_payload(sp, lc, a0, c.n), 9, got))
+                hs["cmds"] += 1
+                hs["words"] += c.n
+            else:
+                miss.append((i, sp, lc, a0, c.n))
+        self._send(reqs)
+        for i, sp, lc, a0, n in miss:
+            if cmds[i].hashes:
+                hs["miss"] += 1
+
+            def put(vals, i=i):
+                out[i] = vals
+            self._read(sp, lc, a0, n, put)
+            self.res.stats["read_words"] += n
+            hs["read_words"] += n
+        reqs, self.reqs = self.reqs, []
+        self._send(reqs)
+        self.res.outcome[wid] = out
+
+    # -- the program
+    def load_window(self, base: int):
+        chunk = self.prog.entries[base:base + self.inf.imem_depth]
+        for i in range(0, len(chunk), self.max_i):
+            pl = i.to_bytes(2, "little")
+            for e in chunk[i:i + self.max_i]:
+                pl += b"".join(((e >> (64 * k)) & MASK64).to_bytes(8, "little") for k in range(IMEM_LANES))
+            self.reqs.append((CMD["WR_IMEM"], pl, 1, None))
+        self.win_base = base
+        self.res.stats["windows"] += 1
+
+    def run_range(self, a: int, b: int) -> bool:
+        dev, res, depth = self.dev, self.res, self.inf.imem_depth
+        while a < b and not self.blocked:
+            if depth == 0:
+                raise SystemExit("device has no instruction memory")
+            if self.win_base is None or not (self.win_base <= a < self.win_base + depth):
+                self.load_window(a)
+            self.flush()
+            n = min(b, self.win_base + depth) - a
+            dev.run(a - self.win_base, n)
+            st = dev.wait_idle(self.run_timeout)
+            res.stats["runs"] += 1
+            res.stats["steps"] += st.steps
+            if st.reason == 4:
+                res.stop, res.stop_entry = st, self.win_base + st.pc
+                res.stats["wait_word"] = self.win_base + st.pc
+                self.blocked = True
+                return True
+            if st.reason != 0:
+                res.stop, res.stop_entry = st, self.win_base + st.pc
+                if st.reason == 1:
+                    res.stats["e_range_word"] = self.win_base + st.info
+                return False
+            a += n
+        return True
+
+    def run(self) -> RunResult:
+        dev, prog, res, smap = self.dev, self.prog, self.res, self.smap
+        dev.reset()
+        wids = event_windows(prog)
+        if prog.entries:
+            self.load_window(0)
+        pc = 0
+        for ei, (pos, d) in enumerate(prog.events):
+            if pos > pc:
+                if not self.run_range(pc, pos):
+                    return self.finish()
+                pc = pos
+            if self.log:
+                self.log(f"[{pos}] {d.text}")
+            dep = smap.depth(d.space)
+            locs = self.topo.locations(d.space, d.loc) if dep else []
+            if not locs or (self.blocked and d.op == "set"):
+                if not d.text.startswith("r "):
+                    res.stats["skipped_d"] += 1
+                continue
+            if d.op == "set":
+                if self.gets or self.get_wid is not None:
+                    self.flush()                  # the reads before it see the state before it
+                words = long_words(d)
+                keep = [w for w in words if w[0] < dep]
+                for f in locs:
+                    res.stats["sets"] += 1
+                    res.stats["dropped"] += len(words) - len(keep)
+                    for a, v, m in keep:
+                        sp, lc, ta = smap.target(d.space, f, a)
+                        self._put_write(sp, lc, ta, v, m)
+                continue
+            if self.plan is not None:
+                if self.get_wid is not None and self.get_wid != wids[ei]:
+                    self.flush()
+                self.get_wid = wids[ei]
+                res.stats["gets"] += len(locs)
+                continue
+            units = get_units(d)
+            for f in locs:
+                res.stats["gets"] += 1
+                vals: dict = {}
+                self.gets.append((units, loc_text(d.space, f), vals))
+                for run in _addr_runs(lw for _, _, lw, _ in units if lw is not None and lw < dep):
+                    sp, lc, a0 = smap.target(d.space, f, run[0])
+                    self._read(sp, lc, a0, len(run), lambda got, run=run, vals=vals: vals.update(zip(run, got)))
+                    res.stats["read_words"] += len(run)
+        if len(prog.entries) > pc:
+            self.run_range(pc, len(prog.entries))
+        self.flush()
+        return self.finish()
+
+    def finish(self) -> RunResult:
+        self.reqs, self.wbuf, self.gets, self.get_wid = [], {}, [], None   # nothing more after a stop
+        if self.plan is not None and self.want_records:
+            if self.plan.windows and any(c.values is None for cmds in self.plan.windows.values() for c in cmds):
+                raise ValueError("records=True needs the plan with the candidates' values (not stripped)")
+            self.res.records = rebuild_records(self.prog, self.topo, space_depths(self.smap), self.plan,
+                                               self.res.outcome)
+        return self.res
+
+
 # ----------------------------------------------------------------------------- CLI
 def connect(a) -> Device:
     link = Link.open(a.port, a.baud, timeout=0.2, verbose=a.verbose)
@@ -972,6 +1515,41 @@ def cmd_read(dev, a):
         print(f"{name} {loc} 0x{addr + i:04x} {v:016x}")
 
 
+def cmd_hash(dev, a):
+    """HASH_MEM (WP44): the device's CRC-64 per piece of pbuf / 8 long words; --check reads them too and
+    compares with the host's hash of the values read."""
+    if not dev.info().has_hash:
+        raise SystemExit("the design has no HASH_MEM (INFO capability bit 0)")
+    sp, lc = parse_space(a.space), parse_loc(a.loc)
+    addr = int(a.addr, 0)
+    step = dev.info().pbuf // 8
+    hs = dev.hash(sp, lc, addr, a.n, window=a.window)
+    vals = dev.read(sp, lc, addr, a.n, window=a.window) if a.check else None
+    bad = 0
+    for k, h in enumerate(hs):
+        n = min(step, a.n - k * step)
+        line = f"0x{addr + k * step:06x} {n:4d} {h:016x}"
+        if vals is not None:
+            ok = words_hash(vals[k * step:k * step + n]) == h
+            bad += not ok
+            line += "  read: " + ("same" if ok else "DIFFERENT")
+        print(line)
+    if bad:
+        sys.exit(1)
+
+
+def read_ndmp(path: str) -> dict:
+    """An ndmp file (contract 06 section 4) as {(space, loc, addr): value} (mncore/tools/golden/ndmp.py)."""
+    out = {}
+    with open(path, encoding="utf-8") as fh:
+        for line in fh:
+            if line.startswith("#") or not line.strip():
+                continue
+            sp, lc, ad, v = line.split()
+            out[(sp, lc, int(ad, 16))] = int(v, 16)
+    return out
+
+
 def cmd_run(dev, a):
     if a.asm is None:
         if a.count is None:
@@ -992,8 +1570,12 @@ def cmd_run(dev, a):
     if a.map_test and not a.topo:
         topo = Topology((1, 1, 1, 1, 1))
     log = (lambda s: print(s, file=sys.stderr)) if a.verbose else None
+    plan = None
+    if a.expect and not a.full_read:
+        srcs = [(os.path.basename(f), read_ndmp(f)) for f in a.expect]
+        plan = plan_reads(prog, topo, space_depths(smap), srcs, inf.pbuf // 8)
     t0 = time.monotonic()
-    r = execute_program(dev, prog, topo, smap, a.run_timeout, log)
+    r = execute_program(dev, prog, topo, smap, a.run_timeout, log, window=a.window, plan=plan)
     lines = r.lines()
     out = "# ndmp v1\n" + f"# producer: mnhost (design 0x{inf.design_id:02x})\n# src: {a.asm}\n"
     out += "".join(l + "\n" for l in lines)
@@ -1009,6 +1591,12 @@ def cmd_run(dev, a):
     if s["dropped"]:
         print(f"warning: {s['dropped']} long words of d set beyond the implemented depth were dropped",
               file=sys.stderr)
+    h = s.get("hash")
+    if h == "unsupported":
+        print("--expect: the design has no HASH_MEM (INFO capability); every d get was read", file=sys.stderr)
+    elif isinstance(h, dict):
+        print(f"hashes: {h['cmds']} HASH_MEM of {h['words']} long words, matched {h['by']}, {h['miss']} matched "
+              f"none; {s['read_words']} long words read", file=sys.stderr)
     if r.stop is not None and r.stop.reason == 4:
         print(f"WAIT at entry {r.stop_entry} (tag {r.stop.info}): the program blocks there (as on the official "
               f"emulator); the d gets show that state", file=sys.stderr)
@@ -1147,6 +1735,11 @@ def main(argv=None):
     p.add_argument("space"); p.add_argument("loc"); p.add_argument("addr"); p.add_argument("n", type=int)
     p.add_argument("--window", type=int, default=0); p.set_defaults(fn=cmd_read)
 
+    p = sub.add_parser("hash", help="HASH_MEM: SPACE LOC ADDR N (the CRC-64 of each piece; WP44)")
+    p.add_argument("space"); p.add_argument("loc"); p.add_argument("addr"); p.add_argument("n", type=int)
+    p.add_argument("--check", action="store_true", help="also read the range and compare")
+    p.add_argument("--window", type=int, default=0); p.set_defaults(fn=cmd_hash)
+
     p = sub.add_parser("run", help="run an .asm (flat, no packer) or a raw RUN")
     p.add_argument("asm", nargs="?")
     p.add_argument("-o", "--output", help="ndmp output file (default stdout)")
@@ -1156,6 +1749,11 @@ def main(argv=None):
     p.add_argument("--map-test", action="store_true",
                    help="board_test smoke test: map every space into the TEST memory")
     p.add_argument("--run-timeout", type=float, default=30.0)
+    p.add_argument("--window", type=int, default=0,
+                   help="WP44: send the commands between RUNs in batches (response bytes in flight, e.g. 4096)")
+    p.add_argument("--expect", action="append", default=[],
+                   help="WP44: an expected ndmp (repeatable); with HASH_MEM the d gets that match are not read")
+    p.add_argument("--full-read", action="store_true", help="ignore --expect: read every d get")
     p.set_defaults(fn=cmd_run)
 
     p = sub.add_parser("baud", help="switch the device baud rate (until reset)")

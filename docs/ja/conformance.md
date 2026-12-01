@@ -17,7 +17,7 @@
 
 - シミュレーション: 8 構成で計 3,005 本（構成ごとの本の数の和）。そのうち 2,166 本（72.1 %）が正解（公式、または存在しないユニットが関わるときは縮小トポロジの Rust Sim）と一致した。不一致は 83 本で、すべて既知の理由で説明できる。**未知の不一致は 0 本**。ほかは E_UNSUPPORTED 561 本と E_RANGE 195 本。
 - 公式エミュレータが実行できたコーパスの 811 本のうち、どれかの構成で正解と一致するものは 618 本（76.2 %）。残りは 6.3 節の「どこでも動かないもの」。
-- 実機: 16 個の表で計 2,826 本。そのうち 2,799 本が同じ構成の RTL シミュレーションと同じ結果（残る 27 本は、mnrun が計画（`mnplan.py`）の予想どおり E_UNSUPPORTED で止まる本。組のどのメンバーも持たないユニットの組み合わせか、どの境目でも隠れた状態が生きている。比べた RTL は全ユニット入り）。実機で正解と一致した本は、重複を除いて 588 本。未知の不一致は 0 本。
+- 実機: 17 個の表で計 3,637 本。そのうち 3,610 本が同じ構成の RTL シミュレーションと同じ結果（残る 27 本は、mnrun が計画（`mnplan.py`）の予想どおり E_UNSUPPORTED で止まる本。組のどのメンバーも持たないユニットの組み合わせか、どの境目でも隠れた状態が生きている。比べた RTL は全ユニット入り）。実機で正解と一致した本は、重複を除いて 609 本。未知の不一致は 0 本。
 
 ## 1. 正解の決め方
 
@@ -58,7 +58,7 @@
 | `m2rep` | WP37 | run.py --m2 --define TB_REPLICA=1 | 4（1 MAB） | 256 | m2 を複製規則（REPLICA 1）で | 複製 | m2 と同じ本 | 247 | 載らない（m2 と同じ）。実機は M2aR |
 | `vpe1` | WP34 | run.py --vpe 1 --m2 | 4（1 仮想 MAB） | 2,048 | 仮想 PE（状態は SDRAM）、m2 の全ユニット | ゼロ | m2 と同じ本 | 247 | 載らない（yosys 126.6 %、WP34） |
 | `vpe16` | WP34 | run.py --vpe 16 | 64（16 MAB） | 2,048 | 仮想 PE、行列を除く全ユニット（演算器は別々） | ゼロ | 公式エミュレータが実行できた全本 | 811 | 載らない（yosys 130.7 %、WP39 の UX 0）。実機 V64 / V64L1 は一部のユニット |
-| `m3` | WP39 | run.py --vpe 16 --define TB_UX=3 | 64（16 MAB） | 2,048 | vpe16 を共有の演算器 mn_ux（UX 3）で: 行列を除く全ユニット | ゼロ | 公式エミュレータが実行できた全本 | 811 | 載る: 実機 M3、LUT4 15,419 (74.4 %), 38.0 MHz |
+| `m3` | WP39 | run.py --vpe 16 --define TB_UX=3 | 64（16 MAB） | 2,048 | vpe16 を共有の演算器 mn_ux（UX 3）で: 行列を除く全ユニット | ゼロ | 公式エミュレータが実行できた全本 | 811 | 載る: 実機 M3、LUT4 15,428 (74.4 %), 36.8 MHz |
 
 - どの構成も GRF 256 長語、T 8 長語。M2 以降は L1BM 1,024、L2BM 2,048、PDM 2^17、DRAM 2^19 長語。
 - シミュレーションの構成は RTL の機能の範囲を示す。載るかどうかは「デバイス」の列（LUT4 は nextpnr の値、上限の目安は 75 %）。
@@ -81,7 +81,8 @@
 | V64L1 | WP34 | 64 | 2,048 | V64 + L1BM（16 MAB） | 13,588 (65.5 %), 40.0 MHz | `mncore/fpga/top_vpe/logs/hw_V64L1.tsv` |
 | mnrun set | WP38 | 4 | 256 | メンバー M2a / MAU / MAUF3 / L1MAU を mnrun.py が切り替える | M2a 14,897 (71.8 %), 30.3 MHz; MAU 14,489 (69.9 %), 44.5 MHz; MAUF3 14,216 (68.6 %), 44.1 MHz; L1MAU 15,371 (74.1 %), 40.4 MHz | `mncore/fpga/multi/logs/hw_regress_zero.tsv` |
 | mnrun set (d get check) | WP38 | 4 | 256 | d get の変更の後の mnrun の組で 10 本 | - | `mncore/fpga/multi/logs/hw_gets_check.tsv` |
-| M3 | WP39 | 64 | 2,048 | 仮想 PE 64、行列を除く全ユニット（共有の演算器） | 15,419 (74.4 %), 38.0 MHz | `mncore/fpga/top_m3/logs/hw_m3_m2_all.tsv` |
+| M3 | WP39, WP44 | 64 | 2,048 | 仮想 PE 64、行列を除く全ユニット（共有の演算器）。HASH_MEM（WP44） | 15,428 (74.4 %), 36.8 MHz | `mncore/fpga/top_m3/logs/hw_m3h_m2_all.tsv` |
+| M3 (64-PE set) | WP44 | 64 | 2,048 | M3 で 64 PE の回帰の全本（results_vpe16_ux3.tsv） | 15,428 (74.4 %), 36.8 MHz | `mncore/fpga/top_m3/logs/hw_m3h_vpe16_all.tsv` |
 | M3 (FizzBuzz) | WP39 | 64 | 2,048 | M3 で problems/challenge/20.fizzbuzz/answer.vsm | 15,419 (74.4 %), 38.0 MHz | `mncore/fpga/top_m3/logs/hw_m3_fizzbuzz.tsv` |
 
 ## 3. シミュレーション: 構成ごとの結果
@@ -120,15 +121,23 @@
 | mnrun set | 247 | 220 / 247 | 94 | 76 | 0 | 27 | 50 | 0 | 170 (68.8 %) |
 | mnrun set (d get check) | 10 | 10 / 10 | 2 | 8 | 0 | 0 | 0 | 0 | 10 (100.0 %) |
 | M3 | 247 | 247 / 247 | 143 | 75 | 0 | 0 | 28 | 1 | 218 (88.3 %) |
+| M3 (64-PE set) | 811 | 811 / 811 | 424 | 76 | 0 | 280 | 30 | 1 | 500 (61.7 %) |
 | M3 (FizzBuzz) | 1 | 1 / 1 | 0 | 1 | 0 | 0 | 0 | 0 | 1 (100.0 %) |
 
-- 「RTL と同じ」: 分類・ステップ数・比べた長語数が、同じ構成の RTL シミュレーションの表と同じ本の数。RTL の表がコミットされている構成（`M2a`, `M2a (LED design)`, `M2aR`, `V64`, `V64L1`, `mnrun set`, `mnrun set (d get check)`, `M3`, `M3 (FizzBuzz)`）はここで比べ直す。ほかは実行時に `hwrun.py` が記録した列（`vs_rtl`）による。`MAB-A (WP37)` は同じ構成の WP30 の実機の表（全本が RTL と同じ）と比べる。
+- 「RTL と同じ」: 分類・ステップ数・比べた長語数が、同じ構成の RTL シミュレーションの表と同じ本の数。RTL の表がコミットされている構成（`M2a`, `M2a (LED design)`, `M2aR`, `V64`, `V64L1`, `mnrun set`, `mnrun set (d get check)`, `M3`, `M3 (64-PE set)`, `M3 (FizzBuzz)`）はここで比べ直す。ほかは実行時に `hwrun.py` が記録した列（`vs_rtl`）による。`MAB-A (WP37)` は同じ構成の WP30 の実機の表（全本が RTL と同じ）と比べる。
 - `mnrun set` の RTL は全ユニット入りの `results_m2.tsv`。違う本は E_UNSUPPORTED で止まる本で、組のどのメンバーも持たないユニットの組み合わせか、手前のどの境目でも隠れた状態（`$aluf` など）が生きている（6.2 節の計画の理由）。計画（`mnplan.py`）の予想どおりの本は 247 本。
-- M3 の行は `mncore/fpga/top_m3/logs/hw_m3_m2_all.tsv`（247 本）から作る。M3 の実機をもう一度回したら（WP44 など）、`conformance.py` の `HW` の M3 の `table` をその表にするか、この表を置き換えて、もう一度実行する（`--hw M3=<表>` は書き換えずに試すとき）。
+- M3 の行は `mncore/fpga/top_m3/logs/hw_m3h_m2_all.tsv`（247 本）から作る。M3 の実機をもう一度回したら、`conformance.py` の `HW` の M3 の `table` をその表にするか、この表を置き換えて、もう一度実行する（`--hw M3=<表>` は書き換えずに試すとき）。
 - 数えていない実機のログ:
   - `mncore/fpga/top_1pe/logs/hw_stage1_FPALU0_wp20rtl.tsv`: 1PE-F0 の最初の実行（WP20 の RTL）。hw_stage1_FPALU0.tsv で置き換え
   - `mncore/fpga/top_m3/logs/hw_m3_m2_c.tsv`: M3 の実行の最後の部分。hw_m3_m2_all.tsv にまとめた
   - `mncore/fpga/top_m3/logs/hw_m3a_fizzbuzz.tsv`: 11-26 の M3（LUT4 79.6 %）。最終版で置き換え
+  - `mncore/fpga/top_m3/logs/hw_m3_m2_all.tsv`: WP39 の M2 の本の実行（HASH_MEM のない M3、d get をすべて読む、9,074 秒）。hw_m3h_m2_all.tsv（WP44、全本で同じ分類）で置き換え
+  - `mncore/fpga/top_m3/logs/hw_m3h_quick.tsv`: WP44: hwrun.py --quick（M2 の本の 15 本）。hw_m3h_m2_all.tsv と同じ行
+  - `mncore/fpga/top_m3/logs/hw_m3h_m2_cold.tsv`: WP44: M2 の本を計画のキャッシュなしでもう一度（最初の回の時間）。hw_m3h_m2_all.tsv と同じ行
+  - `mncore/fpga/top_m3/logs/hw_m3h_fullread25.tsv`: WP44: 25 本を hwrun.py --full-read で（d get をすべて読む）。hw_m3h_m2_all.tsv と同じ行
+  - `mncore/fpga/top_m3/logs/hw_m3_quick15_before_w0.tsv`: WP44 の時間の測定: --quick の 15 本を WP39 の M3 で、WP44 の前のホストのツールで
+  - `mncore/fpga/top_m3/logs/hw_m3_quick15_before_wp43w4096.tsv`: WP44 の時間の測定: hw_m3_quick15_before_w0.tsv を WP43 の --window 4096 で
+  - `mncore/fpga/top_m3/logs/hw_m3_quick15_batched.tsv`: WP44 の時間の測定: 15 本を WP39 の M3（HASH_MEM なし）で、WP44 のまとめ送り（全読み出し）で
 - 1 PE の全部入り（FPALU 1、MAU 1）の実機の回帰（WP35、259 / 260 が公式と一致）は、ログがコミットされていないので表にない。
 
 **デモ**（`mncore/demo/logs/`、WP41）
@@ -425,7 +434,7 @@ E_UNSUPPORTED は止まった欄（`j_flat.yaml` / `m.yaml` の名前）と命�
 | E_RANGE | L1BM の 1,024 長語を超える | 8 | `problems/challenge/16.count-up/answer.vsm`, `problems/challenge/16.count-up/main.vsm` … |
 | E_RANGE | MV c2p d /n4096 が L2BM / PDM / DRAM を超える（縮小 Rust がこの本を読めない。divergences.md の 9） | 1 | `problems/challenge/20.fizzbuzz/lpha100.vsm` |
 
-**M3 で残るもの**: `m3`（64 PE、行列を除く全ユニット）では 500 / 811 本が正解と一致する。E_UNSUPPORTED は 280 本（`pe_mauc_mw` 280。M3 には行列レジスタがない）、E_RANGE は 31 本（L2BM の 2,048 長語を超える 22、L1BM の 1,024 長語を超える 8、MV c2p d /n4096 が L2BM / PDM / DRAM を超える 1）。実機の M3 で回したのは M2 の 247 本（4 章）で、ほかの本は M3 の RTL のシミュレーションだけ。
+**M3 で残るもの**: `m3`（64 PE、行列を除く全ユニット）では 500 / 811 本が正解と一致する。E_UNSUPPORTED は 280 本（`pe_mauc_mw` 280。M3 には行列レジスタがない）、E_RANGE は 31 本（L2BM の 2,048 長語を超える 22、L1BM の 1,024 長語を超える 8、MV c2p d /n4096 が L2BM / PDM / DRAM を超える 1）。実機の M3 では M2 の 247 本と、`m3` の全 811 本を回した（4 章）。
 
 - コーパスが通らない形で、設計で止める（E_UNSUPPORTED）ものは [divergences.md](../divergences.md) の「Where this FPGA implementation differs」にある（d の行列 MAU、`rsv_162` / `rsv_164` が 0 でない語、完了が 2 つあるタグの wait、公式が異常終了する MV の形など）。
 
@@ -555,6 +564,15 @@ E_UNSUPPORTED は止まった欄（`j_flat.yaml` / `m.yaml` の名前）と命�
 | --- | --- | ---: | --- |
 | E_RANGE | L2BM の 2,048 長語を超える | 21 | `docs/mnist-golf/submissions/23.dram-dl-256-1024.vsm`, `docs/mnist-golf/submissions/26.dram-dl-16-1024.vsm` … |
 | E_RANGE | L1BM の 1,024 長語を超える | 7 | `problems/challenge/16.count-up/answer.vsm`, `problems/challenge/16.count-up/main.vsm` … |
+| E_RANGE | MV c2p d /n4096 が L2BM / PDM / DRAM を超える（縮小 Rust がこの本を読めない。divergences.md の 9） | 1 | `problems/challenge/20.fizzbuzz/lpha100.vsm` |
+
+**`M3 (64-PE set)`**
+
+| 停止 | 欄・原因 | 本 | 例 |
+| --- | --- | ---: | --- |
+| E_UNSUPPORTED | `pe_mauc_mw`: ?mwrite | 280 | `docs/mnist-golf/submissions/10.sumrow.vsm`, `docs/mnist-golf/submissions/32.matmul-trb-mab-lm-4-8-8.vsm` … |
+| E_RANGE | L2BM の 2,048 長語を超える | 22 | `docs/mnist-golf/submissions/23.dram-dl-256-1024.vsm`, `docs/mnist-golf/submissions/26.dram-dl-16-1024.vsm` … |
+| E_RANGE | L1BM の 1,024 長語を超える | 8 | `problems/challenge/16.count-up/answer.vsm`, `problems/challenge/16.count-up/main.vsm` … |
 | E_RANGE | MV c2p d /n4096 が L2BM / PDM / DRAM を超える（縮小 Rust がこの本を読めない。divergences.md の 9） | 1 | `problems/challenge/20.fizzbuzz/lpha100.vsm` |
 
 - `M3 (FizzBuzz)`: 止まる本はない。

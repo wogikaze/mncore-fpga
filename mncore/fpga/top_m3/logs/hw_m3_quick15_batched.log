@@ -1,0 +1,18 @@
+# hwrun vpe 2026-12-01 22:42:50: design 0x07, 27000000 Hz, 2000000 baud, imem 512, topo (1, 1, 1, 16, 4), LM 2048, units L1BM / L2BM / MV, FPALU=1 MAU=1 BFN=1 REPLICA=0, rtl table vpe16_lm11/results_TB_UX3.tsv (811 rows), 15 programs; full read (the design has no HASH_MEM); window 4096, 10 workers
+[1/15] pass b                   as rtl     10 words    10 steps 109824 lw   14.72 s  docs/mnist-golf/submissions/30.dram-dl-256.vsm  rust ok off_rust same vs_rust pass
+[2/15] pass c                   as rtl     21 words    21 steps 109824 lw   12.60 s  mncompile/benchmarks/results/11.square-sum/kernel.vsm 72 differ, 0 only official, 0 only board rust ok off_rust differ(L1BM,L2BM,LM1) vs_rust pass
+[3/15] E_RANGE as rust          as rtl     74 words     0 steps      0 lw    1.65 s  mncompile/benchmarks/results/23.dram-dl-256-1024/kernel.vsm word 0 at word 0
+[4/15] pass c                   as rtl      5 words     5 steps 109824 lw   12.06 s  mncompile/benchmarks/results/25.dram-ul-16/kernel.vsm 280 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[5/15] pass c                   as rtl     11 words    11 steps 109824 lw   12.01 s  problems/8.sumcol/main.vsm 32 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[6/15] E_RANGE as rust          as rtl     21 words     1 steps      0 lw    0.05 s  problems/challenge/16.count-up/answer.vsm word 1 at word 1
+[7/15] E_RANGE as rust          as rtl     15 words     7 steps      0 lw    0.10 s  problems/challenge/17.transpose-mab/answer.vsm word 7 at word 7
+[8/15] E_RANGE                  as rtl    100 words    98 steps      0 lw    0.20 s  problems/challenge/20.fizzbuzz/lpha100.vsm word 98 at word 98
+[9/15] pass b                   as rtl      9 words     9 steps 109824 lw   13.67 s  problems/challenge/7.mul2/answer.vsm  rust ok off_rust same vs_rust pass
+[10/15] pass b                   as rtl      4 words     4 steps 109824 lw   12.06 s  proofs_lean/evidence/lbf-encoded/01-disabled-discard/template.vsm  rust ok off_rust same vs_rust pass
+[11/15] pass b                   as rtl      1 words     1 steps 109824 lw   12.00 s  proofs_lean/evidence/lbf-encoded/09-noforward-producer-new/driver.vsm  rust ok off_rust same vs_rust pass
+[12/15] pass b                   as rtl      1 words     1 steps 109824 lw   11.95 s  research/experiments/isa-analyst/progs/b_base.vsm  rust ok off_rust same vs_rust pass
+[13/15] pass b                   as rtl      5 words     5 steps 109824 lw   11.88 s  research/experiments/isa-analyst/progs/e2_multiwrite.vsm  rust ok off_rust same vs_rust pass
+[14/15] pass c                   as rtl     12 words    12 steps 109824 lw   12.43 s  research/experiments/resched/27.dram-ul-16-1024/v_t1.vsm 2816 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[15/15] pass b                   as rtl     23 words    23 steps 109824 lw   12.65 s  research/experiments/resched/6.subrow-vec/cand23.vsm  rust ok off_rust same vs_rust pass
+# 15 programs in 155 s (the board loop 155 s, the board 140 s); link: crc_err 0 frame_err 0 overrun 0 timeout 0, host retries 0
+# pass 11/15 (official or the zero-rule Rust run); as the RTL simulation 15/15; total 156 s

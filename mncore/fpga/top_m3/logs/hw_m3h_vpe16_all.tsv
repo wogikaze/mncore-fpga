@@ -1,0 +1,812 @@
+path	groups	words	steps	compared	result	cls	vs_rtl	seconds	detail
+docs/mnist-golf/submissions/1.a-b.vsm	alu_int,mau	3	3	109824	pass	pass b	as rtl	0.64	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/10.sumrow.vsm	alu_int,fp,matrix,l1bm	16	3	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.99	?mwrite at word 3
+docs/mnist-golf/submissions/11.maxrow.vsm	alu_int,fp,matrix,l1bm	20	20	109824	pass	pass b	as rtl	0.69	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/12.divrow-vec.vsm	alu_int,fp,mau,l1bm	29	29	109824	pass	pass b	as rtl	0.8	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/13.exp-low-prec.vsm	alu_int,fp,mau	9	9	109824	pass	pass b	as rtl	0.25	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/14.exp.vsm	alu_int,fp,mau,l1bm	16	16	109824	pass	pass b	as rtl	0.28	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/15.onehot-mini.vsm	alu_int,mau,l1bm	7	7	109824	pass	pass b	as rtl	0.19	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/16.onehot.vsm	alu_int,mau,l1bm	24	24	109824	pass	pass b	as rtl	0.3	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/17.dram-dl-256-16.vsm	l1bm,l2bm,mv	5	5	109824	pass	pass b	as rtl	0.23	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/18.dram-ul-256-16.vsm	l1bm,l2bm,mv	6	6	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.23	704 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+docs/mnist-golf/submissions/19.dram-dl-256-16p.vsm	l1bm,l2bm,mv	19	19	109824	pass	pass b	as rtl	0.21	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/2.fmul7.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.44	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/20.dram-ul-256-16p.vsm	alu_int,l1bm,l2bm,mv	10	10	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.61	896 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+docs/mnist-golf/submissions/21.dram-dl-256-16-l2b.vsm	l1bm,l2bm,mv	12	12	109824	pass	pass b	as rtl	0.3	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/22.dram-dl-1024-16.vsm	l1bm,l2bm,mv	8	8	109824	pass	pass b	as rtl	0.49	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/23.dram-dl-256-1024.vsm	l1bm,l2bm,mv	68	0	0	E_RANGE	E_RANGE as rust	as rtl	3.22	word 0 at word 0
+docs/mnist-golf/submissions/24.dram-dl-16.vsm	l1bm,l2bm,mv	4	4	109824	pass	pass b	as rtl	0.2	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/25.dram-ul-16.vsm	l1bm,l2bm,mv	4	4	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.2	112 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+docs/mnist-golf/submissions/26.dram-dl-16-1024.vsm	l1bm,l2bm,mv	39	4	0	E_RANGE	E_RANGE as rust	as rtl	0.15	word 4 at word 4
+docs/mnist-golf/submissions/27.dram-ul-16-1024.vsm	alu_int,l1bm,l2bm,mv	13	13	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.85	2816 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+docs/mnist-golf/submissions/28.dram-dl-16-16.vsm	l1bm,l2bm,mv	7	7	109824	mismatch(L1BM,L2BM,LM0)	pass c	as rtl	0.28	1728 differ, 0 only official, 0 only board rust ok off_rust differ(L1BM,L2BM,LM0) vs_rust pass
+docs/mnist-golf/submissions/29.dram-ul-16-16.vsm	alu_int,l1bm,l2bm,mv	8	8	109824	pass	pass b	as rtl	0.31	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/3.relu.vsm	fp	2	2	109824	pass	pass b	as rtl	0.57	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/30.dram-dl-256.vsm	alu_int,fp,mau,l1bm,l2bm,mv	10	10	109824	pass	pass b	as rtl	0.43	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/31.dram-ul-256.vsm	alu_int,l1bm,l2bm,mv	7	7	109824	pass	pass b	as rtl	1.15	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/32.matmul-trb-mab-lm-4-8-8.vsm	fp,matrix	4	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.15	?mwrite at word 1
+docs/mnist-golf/submissions/33.matmul-trb-mab-lm-4-8-16.vsm	fp,matrix	6	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.17	?mwrite at word 1
+docs/mnist-golf/submissions/34.matmul-trb-mab-lm-4-16-8.vsm	fp,matrix	6	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.15	?mwrite at word 1
+docs/mnist-golf/submissions/35.matmul-trb-mab-lm-4-16-16.vsm	fp,matrix	6	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.2	?mwrite at word 1
+docs/mnist-golf/submissions/36.matmul-trb-pkg-lm-256-16-16.vsm	fp,matrix	6	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	1.08	?mwrite at word 1
+docs/mnist-golf/submissions/37.matmul-trb-mab-lm-32-8-16.vsm	alu_int,fp,matrix,l1bm	17	3	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.27	?mwrite at word 3
+docs/mnist-golf/submissions/38.matmul-trb-pkg-lm-256-128-16.vsm	fp,matrix,l1bm	23	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.26	?mwrite at word 1
+docs/mnist-golf/submissions/39.matmul-trb-pkg-lmdram-256-1024-16.vsm	fp,matrix,l1bm,l2bm,mv	29	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.88	?mwrite at word 1
+docs/mnist-golf/submissions/4.relu-grad.vsm	alu_int,mau	2	2	109824	pass	pass b	as rtl	0.23	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/40.matmul-notr-mab-lm-4-8-8.vsm	fp,matrix	7	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.09	?mwrite at word 0
+docs/mnist-golf/submissions/41.matmul-notr-mab-lm-4-16-16.vsm	alu_int,fp,matrix,l1bm	13	2	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.17	?mwrite at word 2
+docs/mnist-golf/submissions/42.matmul-notr-pkg-lm-256-16-16.vsm	alu_int,fp,matrix	10	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.55	?mwrite at word 1
+docs/mnist-golf/submissions/43.matmul-tra-mab-lm-8-8-8.vsm	fp,matrix	8	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.11	?mwrite at word 0
+docs/mnist-golf/submissions/44.matmul-tra-mab-lm-16-8-16.vsm	alu_int,fp,matrix,l1bm	15	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.16	?mwrite at word 0
+docs/mnist-golf/submissions/45.matmul-tra-mab-lm-16-4-16.vsm	alu_int,fp,matrix,l1bm	14	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.11	?mwrite at word 0
+docs/mnist-golf/submissions/46.matmul-tra-pkg-lmdram-16-256-16.vsm	alu_int,fp,matrix,l1bm,l2bm,mv	22	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.12	?mwrite at word 0
+docs/mnist-golf/submissions/47.matmul-tra-mab-lm-16-32-8.vsm	alu_int,fp,mau,matrix,l1bm	17	4	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.35	?mwrite at word 4
+docs/mnist-golf/submissions/48.matmul-tra-pkg-lmdram-16-256-1024.vsm	alu_int,fp,matrix,l1bm,l2bm,mv	61	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	1.04	?mwrite at word 0
+docs/mnist-golf/submissions/5.addcol-vec.vsm	alu_int,mau	2	2	109824	pass	pass b	as rtl	0.21	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/6.subrow-vec.vsm	alu_int,fp,mau,l1bm	24	24	109824	pass	pass b	as rtl	0.81	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/7.sumcol-mini.vsm	fp,mau	4	4	109824	pass	pass b	as rtl	0.24	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/8.sumcol.vsm	alu_int,l1bm,l2bm,mv	8	8	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.27	24 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+docs/mnist-golf/submissions/9.sumrow-mini.vsm	alu_int,fp,mau,matrix	6	2	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.16	?mwrite at word 2
+mncompile/benchmarks/results/1.a-b/kernel.vsm	alu_int,mau	4	4	109824	pass	pass b	as rtl	0.24	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/1.plus-one/kernel.vsm	alu_int	2	2	109824	pass	pass b	as rtl	0.22	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/10.gather-easy/kernel.vsm	alu_int	12	12	109824	pass	pass b	as rtl	3.8	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/10.sumrow/kernel.vsm	alu_int,mau,matrix,l1bm	24	24	109824	pass	pass b	as rtl	0.63	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/11.maxrow/kernel.vsm	alu_int,fp,matrix,l1bm	24	24	109824	pass	pass b	as rtl	0.59	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/11.square-sum/kernel.vsm	alu_int,mau,l1bm,l2bm	21	21	109824	mismatch(L1BM,L2BM,LM1)	pass c	as rtl	0.74	72 differ, 0 only official, 0 only board rust ok off_rust differ(L1BM,L2BM,LM1) vs_rust pass
+mncompile/benchmarks/results/12.convert-endian/kernel.vsm	alu_int	6	6	109824	pass	pass b	as rtl	0.21	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/12.divrow-vec/kernel.vsm	alu_int,fp,mau,l1bm	56	56	109824	pass	pass b	as rtl	0.85	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/13.exp-low-prec/kernel.vsm	alu_int,mau	20	20	109824	pass	pass b	as rtl	0.26	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/13.mod3/kernel.vsm	alu_int,fp,mau	15	15	109824	pass	pass b	as rtl	0.29	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/14.exp/kernel.vsm	alu_int,fp,mau	30	30	109824	pass	pass b	as rtl	0.32	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/14.mat-sq/kernel.vsm	fp,matrix	12	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.15	?mwrite at word 0
+mncompile/benchmarks/results/15.contains/kernel.vsm	alu_int,matrix,l1bm	59	59	109824	pass	pass b	as rtl	0.84	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/15.onehot-mini/kernel.vsm	alu_int	17	17	109824	pass	pass b	as rtl	0.37	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/16.count-up/kernel.vsm	alu_int,l1bm,l2bm,mv	43	43	118016	mismatch(DRAM,L2BM)	pass c	as rtl	1.26	17920 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+mncompile/benchmarks/results/16.onehot/kernel.vsm	alu_int,l1bm	44	44	109824	pass	pass b	as rtl	0.34	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/17.dram-dl-256-16/kernel.vsm	l1bm,l2bm,mv	5	5	109824	pass	pass b	as rtl	0.38	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/17.transpose-mab/kernel.vsm	alu_int,l1bm	45	45	109824	pass	pass b	as rtl	0.3	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/18.dram-ul-256-16/kernel.vsm	l1bm,l2bm,mv	6	6	109824	mismatch(DRAM,L2BM)	pass c	as rtl	1.87	704 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+mncompile/benchmarks/results/18.inversion-small/kernel.vsm	alu_int,l1bm	30	30	109824	pass	pass b	as rtl	0.24	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/19.dram-dl-256-16p/kernel.vsm	l1bm,l2bm,mv	25	25	109824	pass	pass b	as rtl	0.24	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/19.inversion/kernel.vsm	alu_int,l1bm,l2bm,mv	76	76	109824	mismatch(L1BM,L2BM,LM1)	pass c	as rtl	0.52	192 differ, 0 only official, 0 only board rust ok off_rust differ(L1BM,L2BM,LM1) vs_rust pass
+mncompile/benchmarks/results/2.fmul7/kernel.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.68	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/2.plus-two/kernel.vsm	alu_int	7	7	109824	pass	pass b	as rtl	0.32	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/20.dram-ul-256-16p/kernel.vsm	alu_int,l1bm,l2bm,mv	16	16	109824	pass	pass b	as rtl	0.78	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/20.fizzbuzz/kernel.vsm	alu_int,fp,mau,l1bm,l2bm,mv	103	103	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.51	4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+mncompile/benchmarks/results/21.dram-dl-256-16-l2b/kernel.vsm	l1bm,l2bm,mv	14	14	109824	pass	pass b	as rtl	0.37	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/21.hello-world/kernel.vsm	alu_int,l1bm,l2bm,mv	13	13	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.22	280 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+mncompile/benchmarks/results/22.bit-reverse/kernel.vsm	alu_int,matrix,l1bm	32	32	109824	pass	pass b	as rtl	0.34	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/22.dram-dl-1024-16/kernel.vsm	l1bm,l2bm,mv	10	10	109824	pass	pass b	as rtl	0.44	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/23.dram-dl-256-1024/kernel.vsm	l1bm,l2bm,mv	74	0	0	E_RANGE	E_RANGE as rust	as rtl	2.28	word 0 at word 0
+mncompile/benchmarks/results/23.fizzbuzz-pe/kernel.vsm	alu_int,mau,l1bm	12	12	109824	pass	pass b	as rtl	0.34	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/24.dram-dl-16/kernel.vsm	l1bm,l2bm,mv	5	5	109824	pass	pass b	as rtl	0.22	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/24.log2/kernel.vsm	alu_int,mau	15	15	109824	pass	pass b	as rtl	0.3	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/25.dram-ul-16/kernel.vsm	l1bm,l2bm,mv	5	5	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.25	280 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+mncompile/benchmarks/results/25.hsv2rgb/kernel.vsm	alu_int,fp,mau,l1bm	27	27	109824	pass	pass b	as rtl	0.34	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/26.dram-dl-16-1024/kernel.vsm	l1bm,l2bm,mv	44	1	0	E_RANGE	E_RANGE as rust	as rtl	0.21	word 1 at word 1
+mncompile/benchmarks/results/27.dram-ul-16-1024/kernel.vsm	alu_int,l1bm,l2bm,mv	18	18	109824	mismatch(DRAM,L2BM)	pass c	as rtl	1.71	3584 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+mncompile/benchmarks/results/28.dram-dl-16-16/kernel.vsm	l1bm,l2bm,mv	12	12	109824	mismatch(L1BM,L2BM,LM0)	pass c	as rtl	0.19	1728 differ, 0 only official, 0 only board rust ok off_rust differ(L1BM,L2BM,LM0) vs_rust pass
+mncompile/benchmarks/results/29.dram-ul-16-16/kernel.vsm	l1bm,l2bm,mv	13	13	109824	pass	pass b	as rtl	0.29	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/3.a-plus-b/kernel.vsm	alu_int	6	6	109824	pass	pass b	as rtl	0.36	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/3.relu/kernel.vsm	fp	2	2	109824	pass	pass b	as rtl	0.34	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/30.dram-dl-256/kernel.vsm	l1bm,l2bm,mv	11	11	109824	pass	pass b	as rtl	0.48	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/31.dram-ul-256/kernel.vsm	alu_int,l1bm,l2bm,mv	9	9	109824	pass	pass b	as rtl	0.57	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/32.matmul-trb-mab-lm-4-8-8/kernel.vsm	fp,matrix	4	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.16	?mwrite at word 1
+mncompile/benchmarks/results/33.matmul-trb-mab-lm-4-8-16/kernel.vsm	fp,matrix	7	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.22	?mwrite at word 1
+mncompile/benchmarks/results/34.matmul-trb-mab-lm-4-16-8/kernel.vsm	fp,matrix	6	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.26	?mwrite at word 1
+mncompile/benchmarks/results/35.matmul-trb-mab-lm-4-16-16/kernel.vsm	fp,matrix	6	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.43	?mwrite at word 1
+mncompile/benchmarks/results/36.matmul-trb-pkg-lm-256-16-16/kernel.vsm	fp,matrix	6	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.17	?mwrite at word 1
+mncompile/benchmarks/results/37.matmul-trb-mab-lm-32-8-16/kernel.vsm	fp,matrix	21	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.22	?mwrite at word 1
+mncompile/benchmarks/results/38.matmul-trb-pkg-lm-256-128-16/kernel.vsm	fp,matrix,l1bm	48	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	1.2	?mwrite at word 1
+mncompile/benchmarks/results/39.matmul-trb-pkg-lmdram-256-1024-16/kernel.vsm	fp,matrix,l1bm,l2bm,mv	38	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.96	?mwrite at word 1
+mncompile/benchmarks/results/4.mul7/kernel.vsm	alu_int	10	10	109824	pass	pass b	as rtl	0.23	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/4.relu-grad/kernel.vsm	alu_int,fp	3	3	109824	pass	pass b	as rtl	0.57	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/40.matmul-notr-mab-lm-4-8-8/kernel.vsm	fp,matrix	7	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.09	?mwrite at word 0
+mncompile/benchmarks/results/41.matmul-notr-mab-lm-4-16-16/kernel.vsm	fp,matrix	23	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.2	?mwrite at word 0
+mncompile/benchmarks/results/42.matmul-notr-pkg-lm-256-16-16/kernel.vsm	fp,matrix	23	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.18	?mwrite at word 0
+mncompile/benchmarks/results/43.matmul-tra-mab-lm-8-8-8/kernel.vsm	fp,matrix	10	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.1	?mwrite at word 0
+mncompile/benchmarks/results/44.matmul-tra-mab-lm-16-8-16/kernel.vsm	fp,matrix	26	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.16	?mwrite at word 0
+mncompile/benchmarks/results/45.matmul-tra-mab-lm-16-4-16/kernel.vsm	fp,matrix	20	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.12	?mwrite at word 0
+mncompile/benchmarks/results/46.matmul-tra-pkg-lmdram-16-256-16/kernel.vsm	fp,matrix,l1bm,l2bm,mv	31	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.12	?mwrite at word 0
+mncompile/benchmarks/results/47.matmul-tra-mab-lm-16-32-8/kernel.vsm	fp,matrix	50	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.99	?mwrite at word 0
+mncompile/benchmarks/results/48.matmul-tra-pkg-lmdram-16-256-1024/kernel.vsm	fp,matrix,l1bm,l2bm,mv	94	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.99	?mwrite at word 0
+mncompile/benchmarks/results/5.abs/kernel.vsm	alu_int,mau,l1bm	15	15	109824	pass	pass b	as rtl	0.36	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/5.addcol-vec/kernel.vsm	alu_int,mau	4	4	109824	pass	pass b	as rtl	0.22	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/6.fadd-mul/kernel.vsm	alu_int,mau	18	18	109824	pass	pass b	as rtl	0.47	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/6.subrow-vec/kernel.vsm	alu_int,mau,l1bm	35	35	109824	pass	pass b	as rtl	0.87	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/7.mul2/kernel.vsm	alu_int,mau	13	13	109824	pass	pass b	as rtl	0.39	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/7.sumcol-mini/kernel.vsm	alu_int,mau	4	4	109824	pass	pass b	as rtl	0.23	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/8.fle/kernel.vsm	alu_int,fp,mau	9	9	109824	pass	pass b	as rtl	0.28	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/8.sumcol/kernel.vsm	alu_int,mau,l1bm,l2bm,mv	12	12	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.27	16 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+mncompile/benchmarks/results/9.sumrow-mini/kernel.vsm	mau,matrix	9	9	109824	pass	pass b	as rtl	0.24	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/9.transpose-addr/kernel.vsm	alu_int	16	16	109824	pass	pass b	as rtl	0.48	 rust ok off_rust same vs_rust pass
+problems/1.a-b/answer.vsm	alu_int,mau	3	3	109824	pass	pass b	as rtl	0.3	 rust ok off_rust same vs_rust pass
+problems/1.a-b/main.vsm	fp,mau	3	3	109824	pass	pass b	as rtl	0.35	 rust ok off_rust same vs_rust pass
+problems/1.a-b/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.38	 rust ok off_rust same vs_rust pass
+problems/10.sumrow/answer.vsm	alu_int,fp,matrix,l1bm	16	3	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.69	?mwrite at word 3
+problems/10.sumrow/main.vsm	mau,matrix	160	160	109824	pass	pass b	as rtl	1.02	 rust ok off_rust same vs_rust pass
+problems/10.sumrow/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.74	 rust ok off_rust same vs_rust pass
+problems/11.maxrow/answer.vsm	alu_int,fp,matrix,l1bm	20	20	109824	pass	pass b	as rtl	0.8	 rust ok off_rust same vs_rust pass
+problems/11.maxrow/main.vsm	fp,mau,matrix	145	145	109824	pass	pass b	as rtl	0.79	 rust ok off_rust same vs_rust pass
+problems/11.maxrow/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.59	 rust ok off_rust same vs_rust pass
+problems/12.divrow-vec/answer.vsm	alu_int,fp,mau,l1bm	28	28	109824	pass	pass b	as rtl	0.82	 rust ok off_rust same vs_rust pass
+problems/12.divrow-vec/main.vsm	alu_int,fp,mau	577	577	109824	pass	pass b	as rtl	1.75	 rust ok off_rust same vs_rust pass
+problems/12.divrow-vec/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.78	 rust ok off_rust same vs_rust pass
+problems/13.exp-low-prec/answer.vsm	alu_int,fp,mau,l1bm	8	8	109824	pass	pass b	as rtl	0.26	 rust ok off_rust same vs_rust pass
+problems/13.exp-low-prec/main.vsm	alu_int,mau	39	39	109824	pass	pass b	as rtl	0.3	 rust ok off_rust same vs_rust pass
+problems/13.exp-low-prec/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.19	 rust ok off_rust same vs_rust pass
+problems/14.exp/answer.vsm	alu_int,mau,l1bm	14	14	109824	pass	pass b	as rtl	0.29	 rust ok off_rust same vs_rust pass
+problems/14.exp/main.vsm	alu_int,fp,mau	86	86	109824	pass	pass b	as rtl	0.41	 rust ok off_rust same vs_rust pass
+problems/14.exp/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	1.15	 rust ok off_rust same vs_rust pass
+problems/15.onehot-mini/answer.vsm	alu_int,mau,l1bm	7	7	109824	pass	pass b	as rtl	0.22	 rust ok off_rust same vs_rust pass
+problems/15.onehot-mini/main.vsm	alu_int	23	23	109824	pass	pass b	as rtl	1.08	 rust ok off_rust same vs_rust pass
+problems/15.onehot-mini/scratch/test_syntax2.vsm	mau	1	1	109824	pass	pass b	as rtl	0.22	 rust ok off_rust same vs_rust pass
+problems/15.onehot-mini/scratch/test_syntax4.vsm	alu_int,fp	21	21	109824	pass	pass b	as rtl	0.25	 rust ok off_rust same vs_rust pass
+problems/15.onehot-mini/solution.vsm	alu_int	24	24	109824	pass	pass b	as rtl	0.29	 rust ok off_rust same vs_rust pass
+problems/15.onehot-mini/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.25	 rust ok off_rust same vs_rust pass
+problems/16.onehot/answer.vsm	alu_int,mau,l1bm	24	24	109824	pass	pass b	as rtl	0.36	 rust ok off_rust same vs_rust pass
+problems/16.onehot/main.vsm	alu_int,fp	560	560	109824	pass	pass b	as rtl	0.87	 rust ok off_rust same vs_rust pass
+problems/16.onehot/solution.vsm	alu_int,fp	562	562	109824	pass	pass b	as rtl	0.9	 rust ok off_rust same vs_rust pass
+problems/16.onehot/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.59	 rust ok off_rust same vs_rust pass
+problems/17.dram-dl-256-16/answer.vsm	l1bm,l2bm,mv	5	5	109824	pass	pass b	as rtl	0.51	 rust ok off_rust same vs_rust pass
+problems/17.dram-dl-256-16/main.vsm	l1bm,l2bm,mv	5	5	109824	pass	pass b	as rtl	0.51	 rust ok off_rust same vs_rust pass
+problems/17.dram-dl-256-16/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.47	 rust ok off_rust same vs_rust pass
+problems/18.dram-ul-256-16/answer.vsm	l1bm,l2bm,mv	6	6	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.72	704 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+problems/18.dram-ul-256-16/main.vsm	l1bm,l2bm,mv	6	6	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.92	704 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+problems/18.dram-ul-256-16/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.71	 rust ok off_rust same vs_rust pass
+problems/19.dram-dl-256-16p/answer.vsm	l1bm,l2bm,mv	19	19	109824	pass	pass b	as rtl	3.21	 rust ok off_rust same vs_rust pass
+problems/19.dram-dl-256-16p/main.vsm	l1bm,l2bm,mv	25	25	109824	pass	pass b	as rtl	0.27	 rust ok off_rust same vs_rust pass
+problems/19.dram-dl-256-16p/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.23	 rust ok off_rust same vs_rust pass
+problems/2.fmul7/answer.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.72	 rust ok off_rust same vs_rust pass
+problems/2.fmul7/main.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.83	 rust ok off_rust same vs_rust pass
+problems/2.fmul7/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	1.45	 rust ok off_rust same vs_rust pass
+problems/20.dram-ul-256-16p/answer.vsm	alu_int,l1bm,l2bm,mv	10	10	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.8	896 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+problems/20.dram-ul-256-16p/main.vsm	l1bm,l2bm,mv	26	26	109824	pass	pass b	as rtl	0.87	 rust ok off_rust same vs_rust pass
+problems/20.dram-ul-256-16p/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	1.09	 rust ok off_rust same vs_rust pass
+problems/21.dram-dl-256-16-l2b/answer.vsm	l1bm,l2bm,mv	12	12	109824	pass	pass b	as rtl	0.24	 rust ok off_rust same vs_rust pass
+problems/21.dram-dl-256-16-l2b/main.vsm	l1bm,l2bm,mv	14	14	109824	pass	pass b	as rtl	0.69	 rust ok off_rust same vs_rust pass
+problems/21.dram-dl-256-16-l2b/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.3	 rust ok off_rust same vs_rust pass
+problems/22.dram-dl-1024-16/answer.vsm	l1bm,l2bm,mv	8	8	109824	pass	pass b	as rtl	0.54	 rust ok off_rust same vs_rust pass
+problems/22.dram-dl-1024-16/main.vsm	l1bm,l2bm,mv	10	10	109824	pass	pass b	as rtl	2.67	 rust ok off_rust same vs_rust pass
+problems/22.dram-dl-1024-16/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.3	 rust ok off_rust same vs_rust pass
+problems/23.dram-dl-256-1024/answer.vsm	l1bm,l2bm,mv	68	0	0	E_RANGE	E_RANGE as rust	as rtl	1.99	word 0 at word 0
+problems/23.dram-dl-256-1024/main.vsm	l1bm,l2bm,mv	74	0	0	E_RANGE	E_RANGE as rust	as rtl	1.64	word 0 at word 0
+problems/23.dram-dl-256-1024/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	2.2	 rust ok off_rust same vs_rust pass
+problems/24.dram-dl-16/answer.vsm	l1bm,l2bm,mv	3	3	109824	pass	pass b	as rtl	0.21	 rust ok off_rust same vs_rust pass
+problems/24.dram-dl-16/main.vsm	l1bm,l2bm,mv	5	5	109824	pass	pass b	as rtl	0.23	 rust ok off_rust same vs_rust pass
+problems/24.dram-dl-16/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.19	 rust ok off_rust same vs_rust pass
+problems/25.dram-ul-16/answer.vsm	l1bm,l2bm,mv	4	4	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.24	112 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+problems/25.dram-ul-16/main.vsm	l1bm,l2bm,mv	5	5	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.3	112 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+problems/25.dram-ul-16/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.34	 rust ok off_rust same vs_rust pass
+problems/26.dram-dl-16-1024/answer.vsm	l1bm,l2bm,mv	39	4	0	E_RANGE	E_RANGE as rust	as rtl	0.17	word 4 at word 4
+problems/26.dram-dl-16-1024/main.vsm	l1bm,l2bm,mv	41	4	0	E_RANGE	E_RANGE as rust	as rtl	0.15	word 4 at word 4
+problems/26.dram-dl-16-1024/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.38	 rust ok off_rust same vs_rust pass
+problems/27.dram-ul-16-1024/answer.vsm	alu_int,l1bm,l2bm,mv	13	13	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.56	2816 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+problems/27.dram-ul-16-1024/main.vsm	l1bm,l2bm,mv	41	12	0	E_RANGE	E_RANGE as rust	as rtl	0.44	word 12 at word 12
+problems/27.dram-ul-16-1024/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.55	 rust ok off_rust same vs_rust pass
+problems/28.dram-dl-16-16/answer.vsm	l1bm,l2bm,mv	7	7	109824	mismatch(L1BM,L2BM,LM0)	pass c	as rtl	0.27	1728 differ, 0 only official, 0 only board rust ok off_rust differ(L1BM,L2BM,LM0) vs_rust pass
+problems/28.dram-dl-16-16/main.vsm	l1bm,l2bm,mv	13	13	109824	mismatch(L1BM,L2BM,LM0)	pass c	as rtl	0.27	1728 differ, 0 only official, 0 only board rust ok off_rust differ(L1BM,L2BM,LM0) vs_rust pass
+problems/28.dram-dl-16-16/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.31	 rust ok off_rust same vs_rust pass
+problems/29.dram-ul-16-16/answer.vsm	alu_int,l1bm,l2bm,mv	8	8	109824	pass	pass b	as rtl	0.47	 rust ok off_rust same vs_rust pass
+problems/29.dram-ul-16-16/improved.vsm	alu_int,l1bm,l2bm,mv	8	8	109824	pass	pass b	as rtl	0.54	 rust ok off_rust same vs_rust pass
+problems/29.dram-ul-16-16/main.vsm	l1bm,l2bm,mv	13	13	109824	pass	pass b	as rtl	0.41	 rust ok off_rust same vs_rust pass
+problems/29.dram-ul-16-16/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.43	 rust ok off_rust same vs_rust pass
+problems/3.relu/answer.vsm	fp	2	2	109824	pass	pass b	as rtl	0.39	 rust ok off_rust same vs_rust pass
+problems/3.relu/main.vsm	fp	2	2	109824	pass	pass b	as rtl	0.34	 rust ok off_rust same vs_rust pass
+problems/3.relu/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.34	 rust ok off_rust same vs_rust pass
+problems/30.dram-dl-256/answer.vsm	alu_int,fp,mau,l1bm,l2bm,mv	10	10	109824	pass	pass b	as rtl	0.37	 rust ok off_rust same vs_rust pass
+problems/30.dram-dl-256/main.vsm	l1bm,l2bm,mv	11	11	109824	pass	pass b	as rtl	0.3	 rust ok off_rust same vs_rust pass
+problems/30.dram-dl-256/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.35	 rust ok off_rust same vs_rust pass
+problems/31.dram-ul-256/answer.vsm	alu_int,l1bm,l2bm,mv	7	7	109824	pass	pass b	as rtl	0.41	 rust ok off_rust same vs_rust pass
+problems/31.dram-ul-256/main.vsm	matrix,l1bm,l2bm,mv	37	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.2	?mwrite at word 0
+problems/31.dram-ul-256/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.35	 rust ok off_rust same vs_rust pass
+problems/32.matmul-trb-mab-lm-4-8-8/answer.vsm	fp,matrix	4	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.09	?mwrite at word 1
+problems/32.matmul-trb-mab-lm-4-8-8/main.vsm	fp,matrix	6	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.09	?mwrite at word 1
+problems/32.matmul-trb-mab-lm-4-8-8/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.79	 rust ok off_rust same vs_rust pass
+problems/33.matmul-trb-mab-lm-4-8-16/answer.vsm	fp,matrix	6	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.12	?mwrite at word 1
+problems/33.matmul-trb-mab-lm-4-8-16/main.vsm	fp,matrix	12	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.12	?mwrite at word 1
+problems/33.matmul-trb-mab-lm-4-8-16/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.43	 rust ok off_rust same vs_rust pass
+problems/34.matmul-trb-mab-lm-4-16-8/answer.vsm	fp,matrix	6	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.12	?mwrite at word 1
+problems/34.matmul-trb-mab-lm-4-16-8/improved.vsm	fp,matrix	6	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.15	?mwrite at word 1
+problems/34.matmul-trb-mab-lm-4-16-8/main.vsm	fp,matrix	12	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.21	?mwrite at word 1
+problems/34.matmul-trb-mab-lm-4-16-8/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.4	 rust ok off_rust same vs_rust pass
+problems/35.matmul-trb-mab-lm-4-16-16/answer.vsm	fp,matrix	6	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.3	?mwrite at word 1
+problems/35.matmul-trb-mab-lm-4-16-16/improved.vsm	fp,matrix	6	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	4.19	?mwrite at word 1
+problems/35.matmul-trb-mab-lm-4-16-16/main.vsm	fp,matrix	24	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.16	?mwrite at word 1
+problems/35.matmul-trb-mab-lm-4-16-16/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.27	 rust ok off_rust same vs_rust pass
+problems/36.matmul-trb-pkg-lm-256-16-16/answer.vsm	fp,matrix	6	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.17	?mwrite at word 1
+problems/36.matmul-trb-pkg-lm-256-16-16/main.vsm	fp,matrix	24	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	1.05	?mwrite at word 1
+problems/36.matmul-trb-pkg-lm-256-16-16/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.34	 rust ok off_rust same vs_rust pass
+problems/37.matmul-trb-mab-lm-32-8-16/answer.vsm	fp,matrix	13	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.21	?mwrite at word 1
+problems/37.matmul-trb-mab-lm-32-8-16/main.vsm	fp,matrix	96	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.24	?mwrite at word 1
+problems/37.matmul-trb-mab-lm-32-8-16/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.37	 rust ok off_rust same vs_rust pass
+problems/38.matmul-trb-pkg-lm-256-128-16/answer.vsm	fp,matrix,l1bm	15	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.29	?mwrite at word 1
+problems/38.matmul-trb-pkg-lm-256-128-16/main.vsm	fp,matrix,l1bm	132	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.33	?mwrite at word 1
+problems/38.matmul-trb-pkg-lm-256-128-16/solution.vsm	fp,matrix,l1bm	132	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.29	?mwrite at word 1
+problems/38.matmul-trb-pkg-lm-256-128-16/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.4	 rust ok off_rust same vs_rust pass
+problems/39.matmul-trb-pkg-lmdram-256-1024-16/answer.vsm	fp,matrix,l1bm,l2bm,mv	29	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.92	?mwrite at word 1
+problems/39.matmul-trb-pkg-lmdram-256-1024-16/main.vsm	fp,matrix,l1bm,l2bm,mv	121	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	1.02	?mwrite at word 1
+problems/39.matmul-trb-pkg-lmdram-256-1024-16/solution.vsm	fp,matrix,l1bm,l2bm,mv	123	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.83	?mwrite at word 1
+problems/39.matmul-trb-pkg-lmdram-256-1024-16/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.81	 rust ok off_rust same vs_rust pass
+problems/4.relu-grad/answer.vsm	alu_int,mau	2	2	109824	pass	pass b	as rtl	0.24	 rust ok off_rust same vs_rust pass
+problems/4.relu-grad/main.vsm	alu_int,fp	3	3	109824	pass	pass b	as rtl	0.29	 rust ok off_rust same vs_rust pass
+problems/4.relu-grad/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.33	 rust ok off_rust same vs_rust pass
+problems/40.matmul-notr-mab-lm-4-8-8/answer.vsm	fp,matrix	7	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.09	?mwrite at word 0
+problems/40.matmul-notr-mab-lm-4-8-8/main.vsm	fp,matrix	12	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.09	?mwrite at word 0
+problems/40.matmul-notr-mab-lm-4-8-8/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.36	 rust ok off_rust same vs_rust pass
+problems/41.matmul-notr-mab-lm-4-16-16/answer.vsm	alu_int,fp,matrix,l1bm	13	2	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.2	?mwrite at word 2
+problems/41.matmul-notr-mab-lm-4-16-16/main.vsm	fp,matrix	40	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.23	?mwrite at word 0
+problems/41.matmul-notr-mab-lm-4-16-16/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.44	 rust ok off_rust same vs_rust pass
+problems/42.matmul-notr-pkg-lm-256-16-16/answer.vsm	fp,matrix	9	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.25	?mwrite at word 0
+problems/42.matmul-notr-pkg-lm-256-16-16/main.vsm	fp,matrix	40	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.19	?mwrite at word 0
+problems/42.matmul-notr-pkg-lm-256-16-16/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.37	 rust ok off_rust same vs_rust pass
+problems/43.matmul-tra-mab-lm-8-8-8/answer.vsm	fp,matrix	8	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.1	?mwrite at word 0
+problems/43.matmul-tra-mab-lm-8-8-8/main.vsm	fp,matrix	16	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.1	?mwrite at word 0
+problems/43.matmul-tra-mab-lm-8-8-8/solution.vsm	fp,matrix	16	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.14	?mwrite at word 0
+problems/43.matmul-tra-mab-lm-8-8-8/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.38	 rust ok off_rust same vs_rust pass
+problems/44.matmul-tra-mab-lm-16-8-16/answer.vsm	fp,matrix	10	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.17	?mwrite at word 0
+problems/44.matmul-tra-mab-lm-16-8-16/main.vsm	fp,matrix	40	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.23	?mwrite at word 0
+problems/44.matmul-tra-mab-lm-16-8-16/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.55	 rust ok off_rust same vs_rust pass
+problems/45.matmul-tra-mab-lm-16-4-16/answer.vsm	fp,matrix	9	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.95	?mwrite at word 0
+problems/45.matmul-tra-mab-lm-16-4-16/main.vsm	alu_int,fp,matrix	54	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	1.45	?mwrite at word 1
+problems/45.matmul-tra-mab-lm-16-4-16/solution.vsm	alu_int,fp,matrix	38	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.12	?mwrite at word 1
+problems/45.matmul-tra-mab-lm-16-4-16/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.23	 rust ok off_rust same vs_rust pass
+problems/46.matmul-tra-pkg-lmdram-16-256-16/answer.vsm	alu_int,fp,matrix,l1bm,l2bm,mv	21	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.12	?mwrite at word 0
+problems/46.matmul-tra-pkg-lmdram-16-256-16/main.vsm	alu_int,fp,matrix,l1bm,l2bm,mv	44	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.14	?mwrite at word 0
+problems/46.matmul-tra-pkg-lmdram-16-256-16/solution.vsm	alu_int,fp,matrix,l1bm,l2bm,mv	44	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.12	?mwrite at word 0
+problems/46.matmul-tra-pkg-lmdram-16-256-16/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.21	 rust ok off_rust same vs_rust pass
+problems/47.matmul-tra-mab-lm-16-32-8/answer.vsm	alu_int,fp,matrix,l1bm	14	3	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	1.22	?mwrite at word 3
+problems/47.matmul-tra-mab-lm-16-32-8/main.vsm	fp,matrix	96	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.39	?mwrite at word 0
+problems/47.matmul-tra-mab-lm-16-32-8/solution.vsm	fp,matrix	96	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.38	?mwrite at word 0
+problems/47.matmul-tra-mab-lm-16-32-8/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.47	 rust ok off_rust same vs_rust pass
+problems/48.matmul-tra-pkg-lmdram-16-256-1024/answer.vsm	alu_int,fp,matrix,l1bm,l2bm,mv	58	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.8	?mwrite at word 0
+problems/48.matmul-tra-pkg-lmdram-16-256-1024/main.vsm	alu_int,fp,matrix,l1bm,l2bm,mv	61	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.97	?mwrite at word 0
+problems/48.matmul-tra-pkg-lmdram-16-256-1024/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	1.17	 rust ok off_rust same vs_rust pass
+problems/5.addcol-vec/answer.vsm	alu_int,mau	2	2	109824	pass	pass b	as rtl	0.28	 rust ok off_rust same vs_rust pass
+problems/5.addcol-vec/main.vsm	mau	5	5	109824	pass	pass b	as rtl	0.29	 rust ok off_rust same vs_rust pass
+problems/5.addcol-vec/scratch/5lines.vsm	mau	5	5	109824	pass	pass b	as rtl	0.36	 rust ok off_rust same vs_rust pass
+problems/5.addcol-vec/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.27	 rust ok off_rust same vs_rust pass
+problems/6.subrow-vec/answer.vsm	alu_int,fp,mau,l1bm	22	22	109824	pass	pass b	as rtl	1.07	 rust ok off_rust same vs_rust pass
+problems/6.subrow-vec/main.vsm	mau	64	64	109824	pass	pass b	as rtl	0.92	 rust ok off_rust same vs_rust pass
+problems/6.subrow-vec/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.79	 rust ok off_rust same vs_rust pass
+problems/7.sumcol-mini/answer.vsm	fp,mau	4	4	109824	pass	pass b	as rtl	0.21	 rust ok off_rust same vs_rust pass
+problems/7.sumcol-mini/main.vsm	mau	4	4	109824	pass	pass b	as rtl	0.24	 rust ok off_rust same vs_rust pass
+problems/7.sumcol-mini/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.23	 rust ok off_rust same vs_rust pass
+problems/8.sumcol/answer.vsm	alu_int,l1bm,l2bm,mv	6	6	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.29	16 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+problems/8.sumcol/main.vsm	mau,l1bm,l2bm,mv	11	11	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.35	32 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+problems/8.sumcol/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.38	 rust ok off_rust same vs_rust pass
+problems/9.sumrow-mini/answer.vsm	alu_int,fp,mau,matrix	5	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.08	?mwrite at word 1
+problems/9.sumrow-mini/main.vsm	mau,matrix	8	8	109824	pass	pass b	as rtl	0.36	 rust ok off_rust same vs_rust pass
+problems/9.sumrow-mini/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.33	 rust ok off_rust same vs_rust pass
+problems/challenge/1.plus-one/answer.vsm	alu_int	2	2	109824	pass	pass b	as rtl	0.35	 rust ok off_rust same vs_rust pass
+problems/challenge/1.plus-one/main.vsm	alu_int	2	2	109824	pass	pass b	as rtl	0.4	 rust ok off_rust same vs_rust pass
+problems/challenge/1.plus-one/official.vsm	alu_int	2	2	109824	pass	pass b	as rtl	0.78	 rust ok off_rust same vs_rust pass
+problems/challenge/1.plus-one/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.98	 rust ok off_rust same vs_rust pass
+problems/challenge/10.gather-easy/answer.vsm	alu_int,mau,matrix	6	6	109824	pass	pass b	as rtl	3.89	 rust ok off_rust same vs_rust pass
+problems/challenge/10.gather-easy/main.vsm	alu_int,mau,matrix	6	6	109824	pass	pass b	as rtl	3.51	 rust ok off_rust same vs_rust pass
+problems/challenge/10.gather-easy/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	3.44	 rust ok off_rust same vs_rust pass
+problems/challenge/11.square-sum/answer.vsm	alu_int,mau,l1bm	11	11	109824	pass	pass b	as rtl	0.61	 rust ok off_rust same vs_rust pass
+problems/challenge/11.square-sum/main.vsm	alu_int,mau,l1bm	11	11	109824	pass	pass b	as rtl	0.62	 rust ok off_rust same vs_rust pass
+problems/challenge/11.square-sum/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.58	 rust ok off_rust same vs_rust pass
+problems/challenge/12.convert-endian/answer.vsm	alu_int,mau	3	3	109824	pass	pass b	as rtl	0.19	 rust ok off_rust same vs_rust pass
+problems/challenge/12.convert-endian/main.vsm	alu_int,mau	3	3	109824	pass	pass b	as rtl	0.2	 rust ok off_rust same vs_rust pass
+problems/challenge/12.convert-endian/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.24	 rust ok off_rust same vs_rust pass
+problems/challenge/13.mod3/answer.vsm	alu_int,mau,l1bm	8	8	109824	pass	pass b	as rtl	0.36	 rust ok off_rust same vs_rust pass
+problems/challenge/13.mod3/main.vsm	alu_int,mau,l1bm	8	8	109824	pass	pass b	as rtl	0.32	 rust ok off_rust same vs_rust pass
+problems/challenge/13.mod3/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.35	 rust ok off_rust same vs_rust pass
+problems/challenge/14.mat-sq/answer.vsm	fp,matrix	10	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.15	?mwrite at word 0
+problems/challenge/14.mat-sq/main.vsm	fp,matrix	10	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.15	?mwrite at word 0
+problems/challenge/14.mat-sq/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.31	 rust ok off_rust same vs_rust pass
+problems/challenge/15.contains/answer.vsm	alu_int,fp,mau,matrix,l1bm	20	5	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.19	?mwrite at word 5
+problems/challenge/15.contains/main.vsm	alu_int,fp,mau,matrix,l1bm	20	5	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.5	?mwrite at word 5
+problems/challenge/15.contains/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.33	 rust ok off_rust same vs_rust pass
+problems/challenge/16.count-up/answer.vsm	alu_int,mau,l1bm,l2bm,mv	21	1	0	E_RANGE	E_RANGE as rust	as rtl	0.05	word 1 at word 1
+problems/challenge/16.count-up/main.vsm	alu_int,mau,l1bm,l2bm,mv	21	1	0	E_RANGE	E_RANGE as rust	as rtl	0.05	word 1 at word 1
+problems/challenge/16.count-up/testcase.vsm	-	0	0	118016	pass	pass b	as rtl	0.26	 rust ok off_rust same vs_rust pass
+problems/challenge/17.transpose-mab/answer.vsm	alu_int,mau,l1bm	15	7	0	E_RANGE	E_RANGE as rust	as rtl	0.11	word 7 at word 7
+problems/challenge/17.transpose-mab/main.vsm	alu_int,mau,l1bm	15	7	0	E_RANGE	E_RANGE as rust	as rtl	0.11	word 7 at word 7
+problems/challenge/17.transpose-mab/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.27	 rust ok off_rust same vs_rust pass
+problems/challenge/18.inversion-small/answer.vsm	alu_int,mau,matrix,l1bm	9	2	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.1	?mwrite at word 2
+problems/challenge/18.inversion-small/main.vsm	alu_int,mau,matrix,l1bm	9	2	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.1	?mwrite at word 2
+problems/challenge/18.inversion-small/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	1.54	 rust ok off_rust same vs_rust pass
+problems/challenge/19.inversion/answer.vsm	alu_int,mau,l1bm,l2bm,mv	31	31	109824	mismatch(L1BM,L2BM,LM1)	pass c	as rtl	0.7	192 differ, 0 only official, 0 only board rust ok off_rust differ(L1BM,L2BM,LM1) vs_rust pass
+problems/challenge/19.inversion/main.vsm	alu_int,mau,l1bm,l2bm,mv	31	31	109824	mismatch(L1BM,L2BM,LM1)	pass c	as rtl	0.62	192 differ, 0 only official, 0 only board rust ok off_rust differ(L1BM,L2BM,LM1) vs_rust pass
+problems/challenge/19.inversion/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.52	 rust ok off_rust same vs_rust pass
+problems/challenge/2.plus-two/answer.vsm	alu_int	5	5	109824	pass	pass b	as rtl	0.34	 rust ok off_rust same vs_rust pass
+problems/challenge/2.plus-two/main.vsm	alu_int	5	5	109824	pass	pass b	as rtl	0.31	 rust ok off_rust same vs_rust pass
+problems/challenge/2.plus-two/official.vsm	alu_int	9	9	109824	pass	pass b	as rtl	0.38	 rust ok off_rust same vs_rust pass
+problems/challenge/2.plus-two/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.5	 rust ok off_rust same vs_rust pass
+problems/challenge/20.fizzbuzz/answer.vsm	alu_int,fp,mau,l1bm,l2bm,mv	47	47	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.39	4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+problems/challenge/20.fizzbuzz/lpha100.vsm	alu_int,fp,mau,l1bm,l2bm,mv	100	98	0	E_RANGE	E_RANGE	as rtl	0.2	word 98 at word 98
+problems/challenge/20.fizzbuzz/main.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	98	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.06	?mwrite at word 1
+problems/challenge/20.fizzbuzz/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.27	 rust ok off_rust same vs_rust pass
+problems/challenge/21.hello-world/answer.vsm	alu_int,mau,l1bm,l2bm,mv	9	9	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.28	8 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+problems/challenge/21.hello-world/main.vsm	alu_int,mau,l1bm,l2bm,mv	9	9	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.31	8 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+problems/challenge/21.hello-world/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.39	 rust ok off_rust same vs_rust pass
+problems/challenge/22.bit-reverse/answer.vsm	alu_int,matrix,l1bm	9	9	109824	pass	pass b	as rtl	0.75	 rust ok off_rust same vs_rust pass
+problems/challenge/22.bit-reverse/main.vsm	alu_int,mau,matrix,l1bm	10	10	109824	pass	pass b	as rtl	0.94	 rust ok off_rust same vs_rust pass
+problems/challenge/22.bit-reverse/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.96	 rust ok off_rust same vs_rust pass
+problems/challenge/23.fizzbuzz-pe/answer.vsm	alu_int,mau,l1bm	9	9	109824	pass	pass b	as rtl	1.75	 rust ok off_rust same vs_rust pass
+problems/challenge/23.fizzbuzz-pe/main.vsm	alu_int,mau,l1bm	9	9	109824	pass	pass b	as rtl	3.03	 rust ok off_rust same vs_rust pass
+problems/challenge/23.fizzbuzz-pe/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	1.09	 rust ok off_rust same vs_rust pass
+problems/challenge/24.log2/answer.vsm	alu_int,mau,l1bm	7	7	109824	pass	pass b	as rtl	0.75	 rust ok off_rust same vs_rust pass
+problems/challenge/24.log2/main.vsm	alu_int,mau,l1bm	7	7	109824	pass	pass b	as rtl	0.72	 rust ok off_rust same vs_rust pass
+problems/challenge/24.log2/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.57	 rust ok off_rust same vs_rust pass
+problems/challenge/25.hsv2rgb/answer.vsm	alu_int,fp,mau,l1bm	12	12	109824	pass	pass b	as rtl	0.52	 rust ok off_rust same vs_rust pass
+problems/challenge/25.hsv2rgb/main.vsm	alu_int,fp,mau,l1bm	12	12	109824	pass	pass b	as rtl	0.39	 rust ok off_rust same vs_rust pass
+problems/challenge/25.hsv2rgb/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.55	 rust ok off_rust same vs_rust pass
+problems/challenge/3.a-plus-b/answer.vsm	alu_int	6	6	109824	pass	pass b	as rtl	0.45	 rust ok off_rust same vs_rust pass
+problems/challenge/3.a-plus-b/main.vsm	alu_int	6	6	109824	pass	pass b	as rtl	0.45	 rust ok off_rust same vs_rust pass
+problems/challenge/3.a-plus-b/official.vsm	alu_int	8	8	109824	pass	pass b	as rtl	0.5	 rust ok off_rust same vs_rust pass
+problems/challenge/3.a-plus-b/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.38	 rust ok off_rust same vs_rust pass
+problems/challenge/4.mul7/answer.vsm	alu_int,mau	6	6	109824	pass	pass b	as rtl	0.42	 rust ok off_rust same vs_rust pass
+problems/challenge/4.mul7/main.vsm	alu_int,mau	6	6	109824	pass	pass b	as rtl	0.35	 rust ok off_rust same vs_rust pass
+problems/challenge/4.mul7/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.37	 rust ok off_rust same vs_rust pass
+problems/challenge/5.abs/answer.vsm	alu_int,mau,l1bm	13	13	109824	pass	pass b	as rtl	0.56	 rust ok off_rust same vs_rust pass
+problems/challenge/5.abs/main.vsm	alu_int,mau,l1bm	13	13	109824	pass	pass b	as rtl	0.57	 rust ok off_rust same vs_rust pass
+problems/challenge/5.abs/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.45	 rust ok off_rust same vs_rust pass
+problems/challenge/6.fadd-mul/answer.vsm	alu_int,fp,mau,l1bm	14	14	109824	pass	pass b	as rtl	0.58	 rust ok off_rust same vs_rust pass
+problems/challenge/6.fadd-mul/main.vsm	alu_int,fp,mau,l1bm	14	14	109824	pass	pass b	as rtl	0.67	 rust ok off_rust same vs_rust pass
+problems/challenge/6.fadd-mul/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.45	 rust ok off_rust same vs_rust pass
+problems/challenge/7.mul2/answer.vsm	fp,mau,l1bm	9	9	109824	pass	pass b	as rtl	0.46	 rust ok off_rust same vs_rust pass
+problems/challenge/7.mul2/main.vsm	fp,mau,l1bm	9	9	109824	pass	pass b	as rtl	0.55	 rust ok off_rust same vs_rust pass
+problems/challenge/7.mul2/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.46	 rust ok off_rust same vs_rust pass
+problems/challenge/8.fle/answer.vsm	alu_int,mau	4	4	109824	pass	pass b	as rtl	0.34	 rust ok off_rust same vs_rust pass
+problems/challenge/8.fle/main.vsm	alu_int,mau	4	4	109824	pass	pass b	as rtl	0.34	 rust ok off_rust same vs_rust pass
+problems/challenge/8.fle/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.29	 rust ok off_rust same vs_rust pass
+problems/challenge/9.transpose-addr/answer.vsm	alu_int,fp,mau	10	10	109824	pass	pass b	as rtl	0.47	 rust ok off_rust same vs_rust pass
+problems/challenge/9.transpose-addr/main.vsm	alu_int,fp,mau	10	10	109824	pass	pass b	as rtl	0.49	 rust ok off_rust same vs_rust pass
+problems/challenge/9.transpose-addr/testcase.vsm	-	0	0	109824	pass	pass b	as rtl	0.44	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/empty-baselines/empty.vsm	-	0	0	109824	pass	pass b	as rtl	0.49	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/00-alu-valid.vsm	alu_int	4	4	109824	pass	pass b	as rtl	0.62	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/01-alu-nop.vsm	alu_int	7	7	109824	pass	pass b	as rtl	0.54	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/02-alu-noforward.vsm	alu_int	5	5	109824	pass	pass b	as rtl	0.51	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/03-alu-noforward-alu.vsm	alu_int	5	5	109824	pass	pass b	as rtl	0.32	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/05-alu-disabled-discard.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.31	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/06-alu-disabled-mask-off.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.31	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/07-alu-disabled-narrow-off.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.3	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/11-alu-disabled-register-off.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.33	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/12-mau-valid.vsm	alu_int,mau	4	4	109824	pass	pass b	as rtl	0.37	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/13-mau-nop.vsm	alu_int,mau	7	7	109824	pass	pass b	as rtl	0.34	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/14-mau-noforward.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.34	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/15-mau-noforward-alu.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.3	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/17-mau-disabled-discard.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.32	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/18-mau-disabled-mask-off.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.3	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/19-mau-disabled-narrow-off.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.37	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/21-mread-valid.vsm	alu_int,matrix	7	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.09	?mwrite at word 0
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/22-mread-nop.vsm	alu_int,matrix	10	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.09	?mwrite at word 0
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/23-mread-noforward.vsm	alu_int,matrix	8	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.09	?mwrite at word 0
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/24-mread-noforward-alu.vsm	alu_int,matrix	8	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.1	?mwrite at word 0
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/25-mread-disabled-write.vsm	alu_int,matrix	8	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.1	?mwrite at word 0
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/26-mread-disabled-discard.vsm	alu_int,matrix	8	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.08	?mwrite at word 0
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/27-mread-disabled-mask-off.vsm	alu_int,matrix	8	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.13	?mwrite at word 0
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/28-mread-disabled-narrow-off.vsm	alu_int,matrix	8	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.08	?mwrite at word 0
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/29-mread-disabled-chain.vsm	alu_int,matrix	9	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.09	?mwrite at word 0
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/30-lbf-valid.vsm	alu_int,l1bm	4	4	109824	pass	pass b	as rtl	0.29	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/31-lbf-nop.vsm	alu_int,l1bm	7	7	109824	pass	pass b	as rtl	0.26	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/32-lbf-noforward.vsm	alu_int,l1bm	5	5	109824	pass	pass b	as rtl	0.24	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/33-lbf-noforward-alu.vsm	alu_int,l1bm	5	5	109824	pass	pass b	as rtl	0.25	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/00-alu-valid.vsm	alu_int	4	4	109824	pass	pass b	as rtl	0.28	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/01-alu-nop.vsm	alu_int	7	7	109824	pass	pass b	as rtl	0.29	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/02-alu-noforward.vsm	alu_int	5	5	109824	pass	pass b	as rtl	0.42	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/03-alu-noforward-alu.vsm	alu_int	5	5	109824	pass	pass b	as rtl	0.45	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/05-alu-disabled-discard.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.31	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/06-alu-disabled-mask-off.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.32	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/07-alu-disabled-narrow-off.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.3	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/11-alu-disabled-register-off.vsm	alu_int,mau	6	6	109824	pass	pass b	as rtl	0.4	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/12-alu-disabled-register-focus.vsm	alu_int,mau	9	9	109824	pass	pass b	as rtl	0.37	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/12-mau-valid.vsm	alu_int,mau	4	4	109824	pass	pass b	as rtl	0.33	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/13-mau-nop.vsm	alu_int,mau	7	7	109824	pass	pass b	as rtl	0.31	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/13-mau-valid.vsm	alu_int,mau	4	4	109824	pass	pass b	as rtl	0.36	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/14-mau-noforward.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.38	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/14-mau-nop.vsm	alu_int,mau	7	7	109824	pass	pass b	as rtl	0.29	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/15-mau-noforward-alu.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.39	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/15-mau-noforward.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.73	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/16-mau-noforward-alu.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.9	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/17-mau-disabled-discard.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.7	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/18-mau-disabled-discard.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.76	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/18-mau-disabled-mask-off.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.95	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/19-mau-disabled-mask-off.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	1.19	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/19-mau-disabled-narrow-off.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	1.08	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/20-mau-disabled-narrow-off.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.82	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/21-mread-valid.vsm	alu_int,matrix	7	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.1	?mwrite at word 0
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/22-mread-nop.vsm	alu_int,matrix	10	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.18	?mwrite at word 0
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/22-mread-valid.vsm	alu_int,matrix	7	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.2	?mwrite at word 0
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/23-mread-noforward.vsm	alu_int,matrix	8	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.27	?mwrite at word 0
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/23-mread-nop.vsm	alu_int,matrix	10	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.21	?mwrite at word 0
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/24-mread-noforward-alu.vsm	alu_int,matrix	8	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.4	?mwrite at word 0
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/24-mread-noforward.vsm	alu_int,matrix	8	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.18	?mwrite at word 0
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/25-mread-disabled-write.vsm	alu_int,matrix	8	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.2	?mwrite at word 0
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/25-mread-noforward-alu.vsm	alu_int,matrix	8	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.19	?mwrite at word 0
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/26-mread-disabled-discard.vsm	alu_int,matrix	8	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.21	?mwrite at word 0
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/26-mread-disabled-write.vsm	alu_int,matrix	8	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.11	?mwrite at word 0
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/27-mread-disabled-discard.vsm	alu_int,matrix	8	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.2	?mwrite at word 0
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/27-mread-disabled-mask-off.vsm	alu_int,matrix	8	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.29	?mwrite at word 0
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/28-mread-disabled-mask-off.vsm	alu_int,matrix	8	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.2	?mwrite at word 0
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/28-mread-disabled-narrow-off.vsm	alu_int,matrix	8	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.09	?mwrite at word 0
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/29-mread-disabled-chain.vsm	alu_int,matrix	9	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.25	?mwrite at word 0
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/29-mread-disabled-narrow-off.vsm	alu_int,matrix	8	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.18	?mwrite at word 0
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/30-lbf-valid.vsm	alu_int,l1bm	4	4	109824	pass	pass b	as rtl	0.84	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/30-mread-disabled-chain.vsm	alu_int,matrix	9	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.18	?mwrite at word 0
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/31-lbf-nop.vsm	alu_int,l1bm	7	7	109824	pass	pass b	as rtl	0.71	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/31-lbf-valid.vsm	alu_int,l1bm	4	4	109824	pass	pass b	as rtl	0.8	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/32-lbf-noforward.vsm	alu_int,l1bm	5	5	109824	pass	pass b	as rtl	0.72	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/32-lbf-nop.vsm	alu_int,l1bm	7	7	109824	pass	pass b	as rtl	0.79	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/33-lbf-noforward-alu.vsm	alu_int,l1bm	5	5	109824	pass	pass b	as rtl	0.95	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/33-lbf-noforward.vsm	alu_int,l1bm	5	5	109824	pass	pass b	as rtl	0.84	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/34-lbf-noforward-alu.vsm	alu_int,l1bm	5	5	109824	pass	pass b	as rtl	0.8	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/programs/00-alu-valid.vsm	alu_int	4	4	109824	pass	pass b	as rtl	0.85	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/programs/01-alu-nop.vsm	alu_int	7	7	109824	pass	pass b	as rtl	0.9	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/programs/02-alu-noforward.vsm	alu_int	5	5	109824	pass	pass b	as rtl	0.88	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/programs/03-alu-noforward-alu.vsm	alu_int	5	5	109824	pass	pass b	as rtl	1.18	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/programs/05-alu-disabled-discard.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.86	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/programs/06-alu-disabled-mask-off.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.73	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/programs/07-alu-disabled-narrow-off.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.72	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/programs/11-alu-disabled-register-off.vsm	alu_int,mau	6	6	109824	pass	pass b	as rtl	1.05	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/programs/12-alu-disabled-register-focus.vsm	alu_int,mau	9	9	109824	pass	pass b	as rtl	0.88	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/programs/13-mau-valid.vsm	alu_int,mau	4	4	109824	pass	pass b	as rtl	0.78	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/programs/14-mau-nop.vsm	alu_int,mau	7	7	109824	pass	pass b	as rtl	0.8	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/programs/15-mau-noforward.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	1.55	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/programs/16-mau-noforward-alu.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.88	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/programs/18-mau-disabled-discard.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.73	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/programs/19-mau-disabled-mask-off.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.65	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/programs/20-mau-disabled-narrow-off.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.72	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/programs/22-mread-valid.vsm	alu_int,matrix	7	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.18	?mwrite at word 0
+proofs_lean/evidence/forwarding/programs/23-mread-nop.vsm	alu_int,matrix	10	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.16	?mwrite at word 0
+proofs_lean/evidence/forwarding/programs/24-mread-noforward.vsm	alu_int,matrix	8	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.17	?mwrite at word 0
+proofs_lean/evidence/forwarding/programs/25-mread-noforward-alu.vsm	alu_int,matrix	8	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.09	?mwrite at word 0
+proofs_lean/evidence/forwarding/programs/26-mread-disabled-write.vsm	alu_int,matrix	8	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.2	?mwrite at word 0
+proofs_lean/evidence/forwarding/programs/27-mread-disabled-discard.vsm	alu_int,matrix	8	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.19	?mwrite at word 0
+proofs_lean/evidence/forwarding/programs/28-mread-disabled-mask-off.vsm	alu_int,matrix	8	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.2	?mwrite at word 0
+proofs_lean/evidence/forwarding/programs/29-mread-disabled-narrow-off.vsm	alu_int,matrix	8	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.1	?mwrite at word 0
+proofs_lean/evidence/forwarding/programs/30-mread-disabled-chain.vsm	alu_int,matrix	9	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.16	?mwrite at word 0
+proofs_lean/evidence/forwarding/programs/31-mread-disabled-alu-imm.vsm	alu_int,matrix	8	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.19	?mwrite at word 0
+proofs_lean/evidence/forwarding/programs/32-mread-disabled-mau.vsm	alu_int,mau,matrix	8	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.1	?mwrite at word 0
+proofs_lean/evidence/forwarding/programs/33-lbf-valid.vsm	alu_int,l1bm	4	4	109824	pass	pass b	as rtl	0.74	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/programs/34-lbf-nop.vsm	alu_int,l1bm	7	7	109824	pass	pass b	as rtl	0.75	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/programs/35-lbf-noforward.vsm	alu_int,l1bm	5	5	109824	pass	pass b	as rtl	0.82	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/forwarding/programs/36-lbf-noforward-alu.vsm	alu_int,l1bm	5	5	109824	pass	pass b	as rtl	0.75	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/hm34/solution.vsm	fp,matrix	6	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+proofs_lean/evidence/hm35/solution.vsm	fp,matrix	6	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+proofs_lean/evidence/lbf-encoded/00-disabled-write/driver.vsm	alu_int	1	1	109824	pass	pass b	as rtl	0.63	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/lbf-encoded/00-disabled-write/template.vsm	alu_int,l1bm	4	4	109824	pass	pass b	as rtl	0.74	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/lbf-encoded/01-disabled-discard/driver.vsm	alu_int	1	1	109824	pass	pass b	as rtl	0.66	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/lbf-encoded/01-disabled-discard/template.vsm	alu_int,l1bm	4	4	109824	pass	pass b	as rtl	0.59	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/lbf-encoded/02-disabled-mask-off/driver.vsm	alu_int	1	1	109824	pass	pass b	as rtl	0.63	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/lbf-encoded/02-disabled-mask-off/template.vsm	alu_int,l1bm	4	4	109824	pass	pass b	as rtl	0.71	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/lbf-encoded/03-disabled-narrow-off/driver.vsm	alu_int	1	1	109824	pass	pass b	as rtl	0.83	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/lbf-encoded/03-disabled-narrow-off/template.vsm	alu_int,l1bm	4	4	109824	pass	pass b	as rtl	0.89	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/lbf-encoded/04-disabled-chain/driver.vsm	alu_int	1	1	109824	pass	pass b	as rtl	0.72	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/lbf-encoded/04-disabled-chain/template.vsm	alu_int,l1bm	5	5	109824	pass	pass b	as rtl	0.7	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/lbf-encoded/05-after-alu-imm/driver.vsm	alu_int	1	1	109824	pass	pass b	as rtl	0.66	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/lbf-encoded/05-after-alu-imm/template.vsm	alu_int,l1bm	4	4	109824	pass	pass b	as rtl	0.66	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/lbf-encoded/06-after-mau/driver.vsm	mau	1	1	109824	pass	pass b	as rtl	0.58	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/lbf-encoded/06-after-mau/template.vsm	alu_int,l1bm	4	4	109824	pass	pass b	as rtl	0.8	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/lbf-encoded/07-after-two-ordinary/driver.vsm	alu_int	2	2	109824	pass	pass b	as rtl	0.66	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/lbf-encoded/07-after-two-ordinary/template.vsm	alu_int,l1bm	4	4	109824	pass	pass b	as rtl	0.85	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/lbf-encoded/08-producer-new/driver.vsm	l1bm	1	1	109824	pass	pass b	as rtl	0.58	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/lbf-encoded/08-producer-new/intended.vsm	alu_int,l1bm	5	5	109824	pass	pass b	as rtl	0.57	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/lbf-encoded/08-producer-new/template.vsm	alu_int,l1bm	4	4	109824	pass	pass b	as rtl	0.9	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/lbf-encoded/09-noforward-producer-new/driver.vsm	l1bm	1	1	109824	pass	pass b	as rtl	0.58	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/lbf-encoded/09-noforward-producer-new/intended.vsm	alu_int,l1bm	5	5	109824	pass	pass b	as rtl	0.67	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/lbf-encoded/09-noforward-producer-new/template.vsm	alu_int,l1bm	4	4	109824	pass	pass b	as rtl	0.77	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/lbf-encoded/10-nop/driver.vsm	-	3	3	109824	pass	pass b	as rtl	0.61	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/lbf-encoded/10-nop/intended.vsm	alu_int,l1bm	7	7	109824	pass	pass b	as rtl	0.78	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/lbf-encoded/10-nop/template.vsm	alu_int,l1bm	4	4	109824	pass	pass b	as rtl	0.74	 rust ok off_rust same vs_rust pass
+proofs_lean/evidence/pkg36/solution.vsm	fp,matrix	6	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+proofs_lean/evidence/ul29/solution.vsm	alu_int,l1bm,l2bm,mv	8	8	109824	pass	pass b	as rtl	0.68	 rust ok off_rust same vs_rust pass
+research/experiments/algo-redesign/t_coord.vsm	alu_int,l1bm,l2bm,mv	19	19	109824	mismatch(DRAM)	pass c	as rtl	0.61	3584 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM) vs_rust pass
+research/experiments/algo-redesign/t_coord2.vsm	alu_int,l1bm,l2bm,mv	20	20	109824	mismatch(DRAM)	pass c	as rtl	0.58	3584 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM) vs_rust pass
+research/experiments/constants/base.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/experiments/constants/cand_c1_Tmoved.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.1	?mwrite at word 1
+research/experiments/constants/cand_c3_maskL56.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/experiments/constants/cand_c4_32atL2.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.13	?mwrite at word 1
+research/experiments/constants/cand_d18_s28_13.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.09	?mwrite at word 1
+research/experiments/constants/cand_d18_s29_8.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.07	?mwrite at word 1
+research/experiments/constants/cand_m1_masklit.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/experiments/constants/cand_m2_l16mask.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/experiments/constants/del_11.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.07	?mwrite at word 1
+research/experiments/constants/del_12.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.06	?mwrite at word 1
+research/experiments/constants/del_13.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.12	?mwrite at word 1
+research/experiments/constants/del_14.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.12	?mwrite at word 1
+research/experiments/constants/del_16.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.1	?mwrite at word 1
+research/experiments/constants/del_17.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.1	?mwrite at word 1
+research/experiments/constants/del_18.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.08	?mwrite at word 1
+research/experiments/constants/del_19.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.14	?mwrite at word 1
+research/experiments/constants/del_2.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	92	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.75	4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/constants/del_20.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/experiments/constants/del_25.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.06	?mwrite at word 1
+research/experiments/constants/del_26.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.11	?mwrite at word 1
+research/experiments/constants/del_28.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.09	?mwrite at word 1
+research/experiments/constants/del_29.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.13	?mwrite at word 1
+research/experiments/constants/del_3.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.06	?mwrite at word 1
+research/experiments/constants/del_30.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/experiments/constants/del_31.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.11	?mwrite at word 1
+research/experiments/constants/del_37.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/experiments/constants/del_38.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.09	?mwrite at word 1
+research/experiments/constants/del_39.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.13	?mwrite at word 1
+research/experiments/constants/del_42.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.07	?mwrite at word 1
+research/experiments/constants/del_44.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/experiments/constants/del_45.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.08	?mwrite at word 1
+research/experiments/constants/del_46.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.07	?mwrite at word 1
+research/experiments/constants/del_47.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.12	?mwrite at word 1
+research/experiments/constants/del_48.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.08	?mwrite at word 1
+research/experiments/constants/del_53.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.07	?mwrite at word 1
+research/experiments/constants/del_55.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/experiments/constants/del_58.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.11	?mwrite at word 1
+research/experiments/constants/del_59.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.06	?mwrite at word 1
+research/experiments/constants/del_61.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.17	?mwrite at word 1
+research/experiments/constants/del_62.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.08	?mwrite at word 1
+research/experiments/constants/del_64.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.08	?mwrite at word 1
+research/experiments/constants/del_65.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.06	?mwrite at word 1
+research/experiments/constants/del_66.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.09	?mwrite at word 1
+research/experiments/constants/del_68.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.07	?mwrite at word 1
+research/experiments/constants/del_69.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.08	?mwrite at word 1
+research/experiments/constants/del_70.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.06	?mwrite at word 1
+research/experiments/constants/del_72.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.11	?mwrite at word 1
+research/experiments/constants/del_73.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.06	?mwrite at word 1
+research/experiments/constants/del_75.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.07	?mwrite at word 1
+research/experiments/constants/del_76.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.06	?mwrite at word 1
+research/experiments/constants/del_81.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.15	?mwrite at word 1
+research/experiments/constants/del_82.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/experiments/constants/del_83.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.08	?mwrite at word 1
+research/experiments/constants/del_84.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.06	?mwrite at word 1
+research/experiments/constants/del_86.vsm	alu_int,fp,mau,matrix,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.06	?mwrite at word 1
+research/experiments/constants/del_89.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.09	?mwrite at word 1
+research/experiments/constants/del_9.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.1	?mwrite at word 1
+research/experiments/constants/del_90.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/experiments/constants/del_92.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.11	?mwrite at word 1
+research/experiments/constants/del_93.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.14	?mwrite at word 1
+research/experiments/constants/host18_86.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.09	?mwrite at word 1
+research/experiments/constants/host18_89.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.1	?mwrite at word 1
+research/experiments/constants/host18_90.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.06	?mwrite at word 1
+research/experiments/digit-closedform/cand_r18.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	88	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.09	?mwrite at word 1
+research/experiments/digit-closedform/cand_table_keep51.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	91	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.19	?mwrite at word 1
+research/experiments/digit-closedform/cand_zero.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	88	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/experiments/fable52/v13_54.vsm	alu_int,fp,mau,l1bm,l2bm,mv	54	54	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.81	4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/fable52/v13_55.vsm	alu_int,fp,mau,l1bm,l2bm,mv	55	55	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.65	4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/fable52/v15_47.vsm	alu_int,fp,mau,l1bm,l2bm,mv	47	47	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.56	4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/fable52/v15_47_commented.vsm	alu_int,fp,mau,l1bm,l2bm,mv	47	47	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.6	4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/fable52/v15_47_fmt.vsm	alu_int,fp,mau,l1bm,l2bm,mv	47	47	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.55	4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/fable52/v15_48.vsm	alu_int,fp,mau,l1bm,l2bm,mv	48	48	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.45	4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/fable52/v15_49.vsm	alu_int,fp,mau,l1bm,l2bm,mv	49	49	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.56	4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/fable52/v15_50.vsm	alu_int,fp,mau,l1bm,l2bm,mv	50	50	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.65	4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/fable52/v15_51.vsm	alu_int,fp,mau,l1bm,l2bm,mv	51	51	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.82	4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/fable52/v1_181.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	181	23	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.15	?mwrite at word 23
+research/experiments/fable52/v2_101.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	101	22	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.1	?mwrite at word 22
+research/experiments/fable52/v2_118.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	118	22	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.1	?mwrite at word 22
+research/experiments/fable52/v2_79.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	79	11	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.06	?mwrite at word 11
+research/experiments/fable52/v2_79_commented.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	79	11	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.07	?mwrite at word 11
+research/experiments/fable52/v2_82.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	82	17	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.07	?mwrite at word 17
+research/experiments/fable52/v2_84.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	84	16	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.07	?mwrite at word 16
+research/experiments/fable52/v2_87.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	87	21	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 21
+research/experiments/fable52/v2_92.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.08	?mwrite at word 1
+research/experiments/fable52/v3_75.vsm	alu_int,fp,mau,l1bm,l2bm,mv	75	75	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.5	4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/fable52/v4_60.vsm	alu_int,fp,mau,l1bm,l2bm,mv	60	60	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.42	4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/fable52/v4_62.vsm	alu_int,fp,mau,l1bm,l2bm,mv	62	62	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.52	4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/fable52/v4_65.vsm	alu_int,fp,mau,l1bm,l2bm,mv	65	65	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.6	4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/fable52/v4_66.vsm	alu_int,fp,mau,l1bm,l2bm,mv	66	66	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.47	4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/fable52/v5_59.vsm	alu_int,fp,mau,l1bm,l2bm,mv	59	59	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.33	4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/fable52/v8_58.vsm	alu_int,fp,mau,l1bm,l2bm,mv	58	58	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.35	4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/fable52/v9_55.vsm	alu_int,fp,mau,l1bm,l2bm,mv	55	55	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.47	4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/fable52/v9_57.vsm	alu_int,fp,mau,l1bm,l2bm,mv	57	57	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.4	4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/fb52/prim_8lanes.vsm	alu_int,matrix	24	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/experiments/fb52/val_digit.vsm	alu_int,fp,mau,matrix	107	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.07	?mwrite at word 1
+research/experiments/fb52/val_inv.vsm	alu_int,fp,mau,matrix	67	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/experiments/fb52/val_x.vsm	alu_int,mau,matrix	27	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/experiments/isa-analyst/progs/b_base.vsm	mv	1	1	109824	pass	pass b	as rtl	0.4	 rust ok off_rust same vs_rust pass
+research/experiments/isa-analyst/progs/b_mvd.vsm	mv	2	0	0	E_RANGE	E_RANGE as rust	as rtl	0.05	word 0 at word 0
+research/experiments/isa-analyst/progs/b_mvp_l2bm_par.vsm	mv	1	0	0	E_RANGE	E_RANGE as rust	as rtl	0.05	word 0 at word 0
+research/experiments/isa-analyst/progs/b_mvp_l2bm_single.vsm	mv	1	0	0	E_RANGE	E_RANGE as rust	as rtl	0.06	word 0 at word 0
+research/experiments/isa-analyst/progs/b_mvp_pdm.vsm	mv	2	0	0	E_RANGE	E_RANGE as rust	as rtl	0.05	word 0 at word 0
+research/experiments/isa-analyst/progs/b_mvr.vsm	mv	1	0	0	E_RANGE	E_RANGE as rust	as rtl	0.05	word 0 at word 0
+research/experiments/isa-analyst/progs/b_mvr2.vsm	mv	1	0	0	E_RANGE	E_RANGE as rust	as rtl	0.06	word 0 at word 0
+research/experiments/isa-analyst/progs/b_mvr4.vsm	mv	1	0	0	E_RANGE	E_RANGE as rust	as rtl	0.05	word 0 at word 0
+research/experiments/isa-analyst/progs/e2_l1bmd_extent.vsm	alu_int,l1bm	5	5	109824	pass	pass b	as rtl	0.3	 rust ok off_rust same vs_rust pass
+research/experiments/isa-analyst/progs/e2_multiwrite.vsm	alu_int,l1bm,l2bm	5	5	109824	pass	pass b	as rtl	0.3	 rust ok off_rust same vs_rust pass
+research/experiments/isa-analyst/progs/e2_three_mem.vsm	alu_int,l1bm,l2bm	9	9	109824	mismatch(L2BM)	pass c	as rtl	0.28	217 differ, 0 only official, 0 only board rust ok off_rust differ(L2BM) vs_rust pass
+research/experiments/isa-analyst/progs/t_base.vsm	mv	1	1	109824	pass	pass b	as rtl	0.33	 rust ok off_rust same vs_rust pass
+research/experiments/isa-analyst/progs/t_l2bm_dram.vsm	mv	1	1	109824	pass	pass b	as rtl	0.33	 rust ok off_rust same vs_rust pass
+research/experiments/isa-analyst/progs/t_mvp.vsm	mv	1	1	109824	pass	pass b	as rtl	0.25	 rust ok off_rust same vs_rust pass
+research/experiments/isa-analyst/progs/t_nop.vsm	alu_int	6	6	109824	pass	pass b	as rtl	0.36	 rust ok off_rust same vs_rust pass
+research/experiments/isa-analyst/progs/t_pdm_base.vsm	mv	1	1	109824	pass	pass b	as rtl	0.39	 rust ok off_rust same vs_rust pass
+research/experiments/lowerbound/cand_aluf.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/experiments/lowerbound/cand_one_l2bmd.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.07	?mwrite at word 1
+research/experiments/lowerbound/nine_word.vsm	alu_int,l1bm,l2bm,mv	9	9	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.47	4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/packer/baseline-93.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/experiments/packer/cand/c_direct_l2bm_dram.vsm	alu_int,fp,mau,matrix,l1bm,l2bm	91	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.08	?mwrite at word 1
+research/experiments/packer/cand/c_direct_l2bm_dram_par.vsm	alu_int,fp,mau,matrix,l1bm,l2bm	91	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.08	?mwrite at word 1
+research/experiments/packer/cand/c_l2bm512_to_d0.vsm	alu_int,fp,mau,matrix,l1bm,l2bm	91	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.17	?mwrite at word 1
+research/experiments/packer/cand/c_mvd_only_then_dist.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.07	?mwrite at word 1
+research/experiments/packer/cand/c_skip_gather1.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.08	?mwrite at word 1
+research/experiments/packer/cand/c_skip_gather2.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.16	?mwrite at word 1
+research/experiments/packer/cand/c_skip_l1bmd.vsm	alu_int,fp,mau,matrix,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/experiments/packer/probes/p02_pack_sim.vsm	alu_int	12	12	109828	pass	pass b	as rtl	0.28	 rust ok off_rust same vs_rust pass
+research/experiments/packer/probes/p03_dump_stages.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/experiments/packer/probes/p06_canvas.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.07	?mwrite at word 1
+research/experiments/packer/probes/p07_tag_2block.vsm	alu_int,l1bm,l2bm,mv	21	21	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.27	4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/packer/probes/p10_l1bm_dup.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/experiments/packer/probes/p12_2block_pack.vsm	alu_int,l1bm,l2bm,mv	52	52	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.28	4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/packer/probes/p12_final_2block.vsm	alu_int,l1bm,l2bm,mv	51	51	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.26	4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/packer/probes/p13_flat_canvas_writes.vsm	alu_int	7	7	109824	pass	pass b	as rtl	0.38	 rust ok off_rust same vs_rust pass
+research/experiments/parent/dead_chain_84.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	84	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/experiments/resched/10.sumrow/base.vsm	alu_int,fp,matrix,l1bm	16	3	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.9	?mwrite at word 3
+research/experiments/resched/10.sumrow/best.vsm	alu_int,fp,matrix,l1bm	15	3	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.58	?mwrite at word 3
+research/experiments/resched/10.sumrow/probe_fmmul.vsm	alu_int,fp,matrix	6	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.61	?mwrite at word 1
+research/experiments/resched/10.sumrow/probe_fpassa_t.vsm	alu_int,fp	6	6	109824	pass	pass b	as rtl	0.62	 rust ok off_rust same vs_rust pass
+research/experiments/resched/10.sumrow/probe_peid_t.vsm	alu_int	6	6	109824	pass	pass b	as rtl	0.64	 rust ok off_rust same vs_rust pass
+research/experiments/resched/10.sumrow/r15.vsm	alu_int,fp,matrix,l1bm	15	3	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.47	?mwrite at word 3
+research/experiments/resched/11.maxrow/d1.vsm	-	0	0	109824	pass	pass b	as rtl	0.72	 rust ok off_rust same vs_rust pass
+research/experiments/resched/11.maxrow/t1.vsm	alu_int,fp	6	6	109824	pass	pass b	as rtl	1.18	 rust ok off_rust same vs_rust pass
+research/experiments/resched/11.square-sum/base.vsm	alu_int,mau,l1bm	11	11	109824	pass	pass b	as rtl	0.75	 rust ok off_rust same vs_rust pass
+research/experiments/resched/12.divrow-vec/best.vsm	alu_int,fp,mau,l1bm	28	28	109824	pass	pass b	as rtl	1.08	 rust ok off_rust same vs_rust pass
+research/experiments/resched/12.divrow-vec/p1.vsm	alu_int,fp,mau,l1bm	28	28	109824	pass	pass b	as rtl	0.98	 rust ok off_rust same vs_rust pass
+research/experiments/resched/13.exp-low-prec/answer.vsm	alu_int,fp,mau,l1bm	10	10	109824	pass	pass b	as rtl	0.27	 rust ok off_rust same vs_rust pass
+research/experiments/resched/13.exp-low-prec/c8.vsm	alu_int,fp,mau,l1bm	8	8	109824	pass	pass b	as rtl	0.53	 rust ok off_rust same vs_rust pass
+research/experiments/resched/13.exp-low-prec/exp8.vsm	alu_int,fp,mau,l1bm	8	8	109824	pass	pass b	as rtl	0.29	 rust ok off_rust same vs_rust pass
+research/experiments/resched/13.exp-low-prec/exp9.vsm	alu_int,fp,mau	9	9	109824	pass	pass b	as rtl	0.26	 rust ok off_rust same vs_rust pass
+research/experiments/resched/14.exp/a14.vsm	alu_int,mau,l1bm	14	14	109824	pass	pass b	as rtl	0.34	 rust ok off_rust same vs_rust pass
+research/experiments/resched/14.exp/exp14.vsm	alu_int,mau,l1bm	14	14	109824	pass	pass b	as rtl	0.38	 rust ok off_rust same vs_rust pass
+research/experiments/resched/15.contains/c5_nohbfn.vsm	alu_int,mau,matrix,l1bm	20	5	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.72	?mwrite at word 5
+research/experiments/resched/16.count-up/base.vsm	alu_int,mau,l1bm,l2bm,mv	21	1	0	E_RANGE	E_RANGE as rust	as rtl	0.05	word 1 at word 1
+research/experiments/resched/16.count-up/dbg.vsm	alu_int,mau,l1bm,l2bm,mv	21	1	0	E_RANGE	E_RANGE as rust	as rtl	0.05	word 1 at word 1
+research/experiments/resched/16.count-up/proto_mv.vsm	mv	7	1	0	E_RANGE	E_RANGE as rust	as rtl	0.07	word 1 at word 1
+research/experiments/resched/16.count-up/v1.vsm	alu_int,l1bm,l2bm,mv	35	29	0	E_RANGE	E_RANGE as rust	as rtl	0.07	word 29 at word 29
+research/experiments/resched/16.onehot/c23.vsm	alu_int,mau,l1bm	23	23	109824	pass	pass b	as rtl	4.22	 rust ok off_rust same vs_rust pass
+research/experiments/resched/17.transpose-mab/base.vsm	alu_int,mau,l1bm	15	7	0	E_RANGE	E_RANGE as rust	as rtl	0.1	word 7 at word 7
+research/experiments/resched/25.hsv2rgb/dbg.vsm	alu_int,fp,mau,l1bm	12	12	109824	pass	pass b	as rtl	1.39	 rust ok off_rust same vs_rust pass
+research/experiments/resched/25.hsv2rgb/t1.vsm	alu_int,mau	4	4	109824	pass	pass b	as rtl	0.22	 rust ok off_rust same vs_rust pass
+research/experiments/resched/27.dram-ul-16-1024/base.vsm	alu_int,l1bm,l2bm,mv	13	13	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.36	2816 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/resched/27.dram-ul-16-1024/c3.vsm	alu_int,l1bm,l2bm,mv	12	12	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.42	1792 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/resched/27.dram-ul-16-1024/t1.vsm	alu_int,l1bm,l2bm,mv	12	9	0	E_RANGE	E_RANGE as rust	as rtl	0.27	word 9 at word 9
+research/experiments/resched/27.dram-ul-16-1024/v_bar.vsm	alu_int,l1bm,l2bm,mv	13	13	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.38	2816 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/resched/27.dram-ul-16-1024/v_noimm.vsm	alu_int,l1bm,l2bm,mv	13	13	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.44	2816 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/resched/27.dram-ul-16-1024/v_t1.vsm	alu_int,l1bm,l2bm,mv	12	12	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.42	2816 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/resched/27.dram-ul-16-1024/v_t2.vsm	alu_int,l1bm,l2bm,mv	12	12	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.55	2816 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/resched/39.matmul-trb-pkg-lmdram-256-1024-16/best.vsm	fp,matrix,l1bm,l2bm,mv	29	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	1.71	?mwrite at word 1
+research/experiments/resched/39.matmul-trb-pkg-lmdram-256-1024-16/h1.vsm	fp,matrix,l1bm,l2bm,mv	23	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	1.31	?mwrite at word 1
+research/experiments/resched/39.matmul-trb-pkg-lmdram-256-1024-16/t2.vsm	fp	1	1	109824	pass	pass b	as rtl	0.98	 rust ok off_rust same vs_rust pass
+research/experiments/resched/39.matmul-trb-pkg-lmdram-256-1024-16/v3.vsm	fp,matrix,l1bm,l2bm,mv	29	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.81	?mwrite at word 1
+research/experiments/resched/48.matmul/base.vsm	alu_int,fp,matrix,l1bm,l2bm,mv	61	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 0
+research/experiments/resched/48.matmul/best.vsm	alu_int,fp,matrix,l1bm,l2bm,mv	58	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 0
+research/experiments/resched/48.matmul/c5.vsm	alu_int,fp,matrix,l1bm,l2bm,mv	59	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 0
+research/experiments/resched/48.matmul/c6.vsm	alu_int,fp,matrix,l1bm,l2bm,mv	58	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 0
+research/experiments/resched/48.matmul/p1.vsm	alu_int,fp,matrix,l1bm,l2bm,mv	93	15	0	E_RANGE	E_RANGE as rust	as rtl	0.05	word 15 at word 15
+research/experiments/resched/48.matmul/sh1.vsm	alu_int,fp,matrix,l1bm,l2bm,mv	60	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 0
+research/experiments/resched/48.matmul/t2.vsm	alu_int,fp,matrix,l1bm,l2bm,mv	59	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 0
+research/experiments/resched/5.abs/base.vsm	alu_int,mau,l1bm	13	13	109824	pass	pass b	as rtl	0.81	 rust ok off_rust same vs_rust pass
+research/experiments/resched/5.abs/probe1.vsm	alu_int,mau	10	10	109824	pass	pass b	as rtl	0.37	 rust ok off_rust same vs_rust pass
+research/experiments/resched/5.abs/probe2.vsm	alu_int,mau	9	9	109824	pass	pass b	as rtl	0.34	 rust ok off_rust same vs_rust pass
+research/experiments/resched/6.fadd-mul/dbg.vsm	-	0	0	109824	pass	pass b	as rtl	0.53	 rust ok off_rust same vs_rust pass
+research/experiments/resched/6.fadd-mul/ktest.vsm	alu_int,mau	7	7	109824	pass	pass b	as rtl	0.53	 rust ok off_rust same vs_rust pass
+research/experiments/resched/6.subrow-vec/best.vsm	alu_int,fp,mau,l1bm	22	22	109824	pass	pass b	as rtl	0.92	 rust ok off_rust same vs_rust pass
+research/experiments/resched/6.subrow-vec/cand22.vsm	alu_int,fp,mau,l1bm	22	22	109824	pass	pass b	as rtl	0.81	 rust ok off_rust same vs_rust pass
+research/experiments/resched/6.subrow-vec/cand23.vsm	alu_int,fp,mau,l1bm	23	23	109824	pass	pass b	as rtl	0.84	 rust ok off_rust same vs_rust pass
+research/experiments/resched/8.sumcol/base.vsm	alu_int,l1bm,l2bm,mv	8	8	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.21	24 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/resched/8.sumcol/best.vsm	alu_int,l1bm,l2bm,mv	6	6	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.2	16 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/resched/8.sumcol/c6a.vsm	alu_int,l1bm,l2bm,mv	6	6	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.21	16 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/resched/8.sumcol/c7a.vsm	alu_int,l1bm,l2bm,mv	7	7	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.24	24 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/resched/challenge-mid/14.mat-sq/base.vsm	fp,matrix	10	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.15	?mwrite at word 0
+research/experiments/resched/challenge-mid/18.inversion-small/base.vsm	alu_int,mau,matrix,l1bm	9	2	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.1	?mwrite at word 2
+research/experiments/resched/challenge-mid/21.hello-world/base.vsm	alu_int,mau,l1bm,l2bm,mv	9	9	109824	mismatch(DRAM,L2BM)	pass c	as rtl	1.54	8 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/resched/challenge-mid/23.fizzbuzz-pe/base.vsm	alu_int,mau,l1bm	9	9	109824	pass	pass b	as rtl	0.44	 rust ok off_rust same vs_rust pass
+research/experiments/resched/challenge-mid/23.fizzbuzz-pe/c8a.vsm	alu_int,mau,l1bm	8	8	109824	pass	pass b	as rtl	0.66	 rust ok off_rust same vs_rust pass
+research/experiments/resched/challenge-mid/23.fizzbuzz-pe/full.vsm	-	0	0	109824	pass	pass b	as rtl	0.37	 rust ok off_rust same vs_rust pass
+research/experiments/resched/challenge-mid/9.transpose-addr/base.vsm	alu_int,fp,mau	10	10	109824	pass	pass b	as rtl	0.4	 rust ok off_rust same vs_rust pass
+research/experiments/resched/challenge-mid/9.transpose-addr/dirty10.vsm	alu_int,fp,mau	10	10	109824	pass	pass b	as rtl	0.4	 rust ok off_rust same vs_rust pass
+research/experiments/resched/dar-sweep/17.dram-dl-256-16/d0.vsm	l1bm,l2bm,mv	5	5	109824	pass	pass b	as rtl	0.24	 rust ok off_rust same vs_rust pass
+research/experiments/resched/dar-sweep/18.dram-ul-256-16/a2.vsm	l1bm,l2bm,mv	5	5	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.33	480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/resched/dram-sweep/17.dram-dl-256-16/base.vsm	l1bm,l2bm,mv	5	5	109824	pass	pass b	as rtl	0.47	 rust ok off_rust same vs_rust pass
+research/experiments/resched/dram-sweep/18.dram-ul-256-16/base.vsm	l1bm,l2bm,mv	6	6	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.36	704 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/resched/dram-sweep/19.dram-dl-256-16p/base.vsm	l1bm,l2bm,mv	19	19	109824	pass	pass b	as rtl	0.31	 rust ok off_rust same vs_rust pass
+research/experiments/resched/dram-sweep/20.dram-ul-256-16p/base.vsm	alu_int,l1bm,l2bm,mv	10	10	109824	mismatch(DRAM,L2BM)	pass c	as rtl	1.25	896 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/resched/dram-sweep/21.dram-dl-256-16-l2b/base.vsm	l1bm,l2bm,mv	12	12	109824	pass	pass b	as rtl	0.34	 rust ok off_rust same vs_rust pass
+research/experiments/resched/dram-sweep/22.dram-dl-1024-16/base.vsm	l1bm,l2bm,mv	8	8	109824	pass	pass b	as rtl	0.5	 rust ok off_rust same vs_rust pass
+research/experiments/resched/dram-sweep/23.dram-dl-256-1024/base.vsm	l1bm,l2bm,mv	68	0	0	E_RANGE	E_RANGE as rust	as rtl	2.43	word 0 at word 0
+research/experiments/resched/dram-sweep/24.dram-dl-16/base.vsm	l1bm,l2bm,mv	4	4	109824	pass	pass b	as rtl	0.22	 rust ok off_rust same vs_rust pass
+research/experiments/resched/dram-sweep/24.dram-dl-16/best.vsm	l1bm,l2bm,mv	3	3	109824	pass	pass b	as rtl	0.19	 rust ok off_rust same vs_rust pass
+research/experiments/resched/dram-sweep/24.dram-dl-16/c3.vsm	l1bm,l2bm,mv	3	3	109824	pass	pass b	as rtl	0.2	 rust ok off_rust same vs_rust pass
+research/experiments/resched/dram-sweep/24.dram-dl-16/c3m.vsm	l1bm,l2bm,mv	3	3	109824	pass	pass b	as rtl	0.2	 rust ok off_rust same vs_rust pass
+research/experiments/resched/dram-sweep/25.dram-ul-16/base.vsm	l1bm,l2bm,mv	4	4	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.2	112 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/resched/dram-sweep/26.dram-dl-16-1024/base.vsm	l1bm,l2bm,mv	39	4	0	E_RANGE	E_RANGE as rust	as rtl	0.15	word 4 at word 4
+research/experiments/resched/dram-sweep/27.dram-ul-16-1024/base.vsm	alu_int,l1bm,l2bm,mv	13	13	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.59	2816 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/experiments/resched/dram-sweep/28.dram-dl-16-16/base.vsm	l1bm,l2bm,mv	7	7	109824	mismatch(L1BM,L2BM,LM0)	pass c	as rtl	0.31	1728 differ, 0 only official, 0 only board rust ok off_rust differ(L1BM,L2BM,LM0) vs_rust pass
+research/experiments/resched/dram-sweep/29.dram-ul-16-16/base.vsm	alu_int,l1bm,l2bm,mv	8	8	109824	pass	pass b	as rtl	0.34	 rust ok off_rust same vs_rust pass
+research/experiments/resched/dram-sweep/30.dram-dl-256/base.vsm	alu_int,fp,mau,l1bm,l2bm,mv	10	10	109824	pass	pass b	as rtl	0.27	 rust ok off_rust same vs_rust pass
+research/experiments/resched/dram-sweep/31.dram-ul-256/base.vsm	alu_int,l1bm,l2bm,mv	7	7	109824	pass	pass b	as rtl	0.37	 rust ok off_rust same vs_rust pass
+research/experiments/resched/matmul-sweep/37/best.vsm	fp,matrix	13	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/experiments/resched/matmul-sweep/37/c1.vsm	alu_int,fp,matrix,l1bm	14	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 0
+research/experiments/resched/matmul-sweep/37/c2.vsm	alu_int,fp,matrix,l1bm	14	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.04	?mwrite at word 0
+research/experiments/resched/matmul-sweep/37/c3.vsm	alu_int,fp,matrix,l1bm	14	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 0
+research/experiments/resched/matmul-sweep/37/h13.vsm	fp,matrix	13	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/experiments/resched/matmul-sweep/38/best.vsm	fp,matrix,l1bm	15	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.12	?mwrite at word 1
+research/experiments/resched/matmul-sweep/38/h15.vsm	fp,matrix,l1bm	15	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/experiments/resched/matmul-sweep/42/best.vsm	fp,matrix	9	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 0
+research/experiments/resched/matmul-sweep/42/h9.vsm	fp,matrix	9	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 0
+research/experiments/resched/matmul-sweep/44/best.vsm	fp,matrix	10	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 0
+research/experiments/resched/matmul-sweep/44/h10.vsm	fp,matrix	10	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 0
+research/experiments/resched/matmul-sweep/44/h11.vsm	fp,matrix	11	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.28	?mwrite at word 0
+research/experiments/resched/matmul-sweep/45/best.vsm	fp,matrix	9	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 0
+research/experiments/resched/matmul-sweep/45/h9.vsm	fp,matrix	9	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 0
+research/experiments/resched/matmul-sweep/46/best.vsm	alu_int,fp,matrix,l1bm,l2bm,mv	21	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 0
+research/experiments/resched/matmul-sweep/46/r21.vsm	alu_int,fp,matrix,l1bm,l2bm,mv	21	0	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 0
+research/experiments/resched/matmul-sweep/47/best.vsm	alu_int,fp,matrix,l1bm	14	3	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.18	?mwrite at word 3
+research/experiments/resched/matmul-sweep/47/d3.vsm	alu_int,fp,matrix,l1bm	14	3	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 3
+research/experiments/resched/mnist-small/1.a-b/base.vsm	alu_int,mau	3	3	109824	pass	pass b	as rtl	0.29	 rust ok off_rust same vs_rust pass
+research/experiments/resched/mnist-small/15.onehot-mini/base.vsm	alu_int,mau,l1bm	7	7	109824	pass	pass b	as rtl	0.3	 rust ok off_rust same vs_rust pass
+research/experiments/resched/mnist-small/2.fmul7/base.vsm	alu_int,mau	5	5	109824	pass	pass b	as rtl	0.53	 rust ok off_rust same vs_rust pass
+research/experiments/resched/mnist-small/7.sumcol-mini/base.vsm	fp,mau	4	4	109824	pass	pass b	as rtl	0.24	 rust ok off_rust same vs_rust pass
+research/experiments/resched/mnist-small/7.sumcol-mini/s4_l1bm.vsm	alu_int,l1bm	4	4	109824	pass	pass b	as rtl	0.24	 rust ok off_rust same vs_rust pass
+research/experiments/resched/mnist-small/9.sumrow-mini/base.vsm	alu_int,fp,mau,matrix	6	2	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.08	?mwrite at word 2
+research/experiments/resched/mnist-small/9.sumrow-mini/best.vsm	alu_int,fp,mau,matrix	5	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.08	?mwrite at word 1
+research/experiments/resched/mnist-small/9.sumrow-mini/c4a.vsm	alu_int,fp,matrix	4	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.08	?mwrite at word 1
+research/experiments/resched/mnist-small/9.sumrow-mini/c4b.vsm	alu_int,fp,matrix	4	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.08	?mwrite at word 1
+research/experiments/resched/mnist-small/9.sumrow-mini/c5a.vsm	alu_int,fp,mau,matrix	5	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.15	?mwrite at word 1
+research/experiments/resched/mnist-small/9.sumrow-mini/p1.vsm	alu_int,fp,matrix	3	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.08	?mwrite at word 1
+research/experiments/resched/mnist-small/9.sumrow-mini/p2.vsm	alu_int,fp,matrix	3	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.08	?mwrite at word 1
+research/experiments/resched/mnist-small/9.sumrow-mini/tc_tight.vsm	-	0	0	109824	pass	pass b	as rtl	0.32	 rust ok off_rust same vs_rust pass
+research/experiments/resched/small-alu/22.bit-reverse/c9a.vsm	alu_int,matrix,l1bm	9	9	109824	pass	pass b	as rtl	0.24	 rust ok off_rust same vs_rust pass
+research/experiments/resched/small-alu/22.bit-reverse/tc0.vsm	-	0	0	109824	pass	pass b	as rtl	0.21	 rust ok off_rust same vs_rust pass
+research/experiments/resched/small-alu/22.bit-reverse/tc1.vsm	-	0	0	109824	pass	pass b	as rtl	0.23	 rust ok off_rust same vs_rust pass
+research/experiments/resched/small-alu/22.bit-reverse/tc2.vsm	-	0	0	109824	pass	pass b	as rtl	0.26	 rust ok off_rust same vs_rust pass
+research/experiments/resched/small-alu/22.bit-reverse/tc3.vsm	-	0	0	109824	pass	pass b	as rtl	0.23	 rust ok off_rust same vs_rust pass
+research/experiments/resched/small-alu/24.log2/d7.vsm	alu_int,mau,l1bm	7	7	109824	pass	pass b	as rtl	0.31	 rust ok off_rust same vs_rust pass
+research/experiments/resched/small-alu/24.log2/tc0.vsm	-	0	0	109824	pass	pass b	as rtl	0.34	 rust ok off_rust same vs_rust pass
+research/experiments/resched/small-alu/24.log2/tc1.vsm	-	0	0	109824	pass	pass b	as rtl	0.33	 rust ok off_rust same vs_rust pass
+research/experiments/resched/small-alu/24.log2/tc2.vsm	-	0	0	109824	pass	pass b	as rtl	0.43	 rust ok off_rust same vs_rust pass
+research/experiments/resched/small-alu/7.mul2/d9.vsm	fp,mau,l1bm	9	9	109824	pass	pass b	as rtl	0.52	 rust ok off_rust same vs_rust pass
+research/experiments/superopt/best/93w_9b36e271ad.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/experiments/twoblock/base93.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/experiments/twoblock/const/del_18b_fold32_at_L2.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.06	?mwrite at word 1
+research/experiments/twoblock/const/t1_L17_host_immT.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.07	?mwrite at word 1
+research/experiments/twoblock/const/t1b_L21_host_immT.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/experiments/twoblock/const/t2_imax_25_28_del18.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.08	?mwrite at word 1
+research/experiments/twoblock/const/t3_imin_del18.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/experiments/twoblock/const/t4_w25eq8_del18.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/experiments/twoblock/const/v1_32both_del18.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.14	?mwrite at word 1
+research/experiments/twoblock/const/v2_56at25_del18.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/experiments/twoblock/const/v3_32at16_del18.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.06	?mwrite at word 1
+research/experiments/twoblock/const/v4_32at16_keep.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.16	?mwrite at word 1
+research/experiments/twoblock/const/v5_32at25only_del18.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/preliminary/fizzbuzz-delivery/vsm/aluf_92.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+research/preliminary/fizzbuzz-delivery/vsm/delivery_tail.vsm	l1bm,l2bm,mv	8	8	109824	pass	pass b	as rtl	0.19	 rust ok off_rust same vs_rust pass
+research/preliminary/fizzbuzz-delivery/vsm/mvp16384.vsm	mv	1	1	109824	pass	pass b	as rtl	0.39	 rust ok off_rust same vs_rust pass
+research/preliminary/fizzbuzz-delivery/vsm/nine_word.vsm	alu_int,l1bm,l2bm,mv	9	9	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.3	4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+research/preliminary/fizzbuzz-delivery/vsm/one_l2bmd.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+solutions/00_baseline_93.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	93	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.08	?mwrite at word 1
+solutions/01_nearmiss_92.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	92	1	0	E_UNSUPPORTED pe_mauc_mw	E_UNSUPPORTED pe_mauc_mw	as rtl	0.05	?mwrite at word 1
+solutions/02_fable_47.vsm	alu_int,fp,mau,l1bm,l2bm,mv	47	47	109824	mismatch(DRAM,L2BM)	pass c	as rtl	0.96	4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+testcases/add_colvec.vsm	-	0	0	109824	pass	pass b	as rtl	1.01	 rust ok off_rust same vs_rust pass
+testcases/div_row.vsm	-	0	0	109824	pass	pass b	as rtl	1.41	 rust ok off_rust same vs_rust pass
+testcases/dram_dl_1024_16.vsm	-	0	0	109824	pass	pass b	as rtl	0.29	 rust ok off_rust same vs_rust pass
+testcases/dram_dl_16.vsm	-	0	0	109824	pass	pass b	as rtl	0.97	 rust ok off_rust same vs_rust pass
+testcases/dram_dl_16_1024.vsm	-	0	0	109824	pass	pass b	as rtl	0.85	 rust ok off_rust same vs_rust pass
+testcases/dram_dl_16_16.vsm	-	0	0	109824	pass	pass b	as rtl	0.23	 rust ok off_rust same vs_rust pass
+testcases/dram_dl_256.vsm	-	0	0	109824	pass	pass b	as rtl	0.24	 rust ok off_rust same vs_rust pass
+testcases/dram_dl_256_1024.vsm	-	0	0	109824	pass	pass b	as rtl	4.0	 rust ok off_rust same vs_rust pass
+testcases/dram_dl_256_16.vsm	-	0	0	109824	pass	pass b	as rtl	0.18	 rust ok off_rust same vs_rust pass
+testcases/dram_dl_256_16_l2b.vsm	-	0	0	109824	pass	pass b	as rtl	0.28	 rust ok off_rust same vs_rust pass
+testcases/dram_dl_256_16p.vsm	-	0	0	109824	pass	pass b	as rtl	0.24	 rust ok off_rust same vs_rust pass
+testcases/dram_ul_16.vsm	-	0	0	109824	pass	pass b	as rtl	0.18	 rust ok off_rust same vs_rust pass
+testcases/dram_ul_16_1024.vsm	-	0	0	109824	pass	pass b	as rtl	0.4	 rust ok off_rust same vs_rust pass
+testcases/dram_ul_16_16.vsm	-	0	0	109824	pass	pass b	as rtl	0.25	 rust ok off_rust same vs_rust pass
+testcases/dram_ul_256.vsm	-	0	0	109824	pass	pass b	as rtl	0.25	 rust ok off_rust same vs_rust pass
+testcases/dram_ul_256_16.vsm	-	0	0	109824	pass	pass b	as rtl	0.18	 rust ok off_rust same vs_rust pass
+testcases/dram_ul_256_16p.vsm	-	0	0	109824	pass	pass b	as rtl	0.58	 rust ok off_rust same vs_rust pass
+testcases/exp.vsm	-	0	0	109824	pass	pass b	as rtl	0.22	 rust ok off_rust same vs_rust pass
+testcases/gather_sum.vsm	-	0	0	109824	pass	pass b	as rtl	0.72	 rust ok off_rust same vs_rust pass
+testcases/mat_sub.vsm	-	0	0	109824	pass	pass b	as rtl	0.22	 rust ok off_rust same vs_rust pass
+testcases/matmul_notr_pkg_lm_256_16_16.vsm	-	0	0	109824	pass	pass b	as rtl	0.31	 rust ok off_rust same vs_rust pass
+testcases/matmul_tra_pkg_lmdram_16_256_1024.vsm	-	0	0	109824	pass	pass b	as rtl	1.18	 rust ok off_rust same vs_rust pass
+testcases/matmul_tra_pkg_lmdram_16_256_16.vsm	-	0	0	109824	pass	pass b	as rtl	0.22	 rust ok off_rust same vs_rust pass
+testcases/matmul_trb_pkg_lm_256_16_16.vsm	-	0	0	109824	pass	pass b	as rtl	0.36	 rust ok off_rust same vs_rust pass
+testcases/matmul_trb_pkg_lmdram_256_1024_16.vsm	-	0	0	109824	pass	pass b	as rtl	1.26	 rust ok off_rust same vs_rust pass
+testcases/max_row.vsm	-	0	0	109824	pass	pass b	as rtl	0.59	 rust ok off_rust same vs_rust pass
+testcases/mul_const.vsm	-	0	0	109824	pass	pass b	as rtl	0.35	 rust ok off_rust same vs_rust pass
+testcases/onehot.vsm	-	0	0	109824	pass	pass b	as rtl	0.27	 rust ok off_rust same vs_rust pass
+testcases/relu.vsm	-	0	0	109824	pass	pass b	as rtl	0.26	 rust ok off_rust same vs_rust pass
+testcases/relu_grad.vsm	-	0	0	109824	pass	pass b	as rtl	0.24	 rust ok off_rust same vs_rust pass
+testcases/sub_rowvec.vsm	-	0	0	109824	pass	pass b	as rtl	0.98	 rust ok off_rust same vs_rust pass
+testcases/sum_col.vsm	-	0	0	109824	pass	pass b	as rtl	0.24	 rust ok off_rust same vs_rust pass
+testcases/sum_row.vsm	-	0	0	109824	pass	pass b	as rtl	0.63	 rust ok off_rust same vs_rust pass
+viz/core/benchmarks/mnist_train_step.vsm	alu_int,fp,mau,matrix,l1bm,l2bm,mv	1395	0	0	E_RANGE	E_RANGE as rust	as rtl	0.17	word 0 at word 0

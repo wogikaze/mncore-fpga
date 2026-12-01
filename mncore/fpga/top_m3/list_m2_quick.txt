@@ -1,0 +1,16 @@
+# WP44: the hardware --quick of list_m2.txt (hwrun.py --quick: per corpus group and class of results_vpe16_ux3.tsv the shortest program), 15 programs
+docs/mnist-golf/submissions/30.dram-dl-256.vsm
+mncompile/benchmarks/results/11.square-sum/kernel.vsm
+mncompile/benchmarks/results/23.dram-dl-256-1024/kernel.vsm
+mncompile/benchmarks/results/25.dram-ul-16/kernel.vsm
+problems/8.sumcol/main.vsm
+problems/challenge/16.count-up/answer.vsm
+problems/challenge/17.transpose-mab/answer.vsm
+problems/challenge/20.fizzbuzz/lpha100.vsm
+problems/challenge/7.mul2/answer.vsm
+proofs_lean/evidence/lbf-encoded/01-disabled-discard/template.vsm
+proofs_lean/evidence/lbf-encoded/09-noforward-producer-new/driver.vsm
+research/experiments/isa-analyst/progs/b_base.vsm
+research/experiments/isa-analyst/progs/e2_multiwrite.vsm
+research/experiments/resched/27.dram-ul-16-1024/v_t1.vsm
+research/experiments/resched/6.subrow-vec/cand23.vsm

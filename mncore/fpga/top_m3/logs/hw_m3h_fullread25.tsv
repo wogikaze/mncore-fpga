@@ -1,0 +1,26 @@
+path	groups	words	steps	compared	result	cls	vs_rtl	seconds	detail
+docs/mnist-golf/submissions/12.divrow-vec.vsm	alu_int,fp,mau,l1bm	29	29	109824	pass	pass b	as rtl	13.32	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/14.exp.vsm	alu_int,fp,mau,l1bm	16	16	109824	pass	pass b	as rtl	12.64	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/15.onehot-mini.vsm	alu_int,mau,l1bm	7	7	109824	pass	pass b	as rtl	11.88	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/16.onehot.vsm	alu_int,mau,l1bm	24	24	109824	pass	pass b	as rtl	12.13	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/17.dram-dl-256-16.vsm	l1bm,l2bm,mv	5	5	109824	pass	pass b	as rtl	11.89	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/18.dram-ul-256-16.vsm	l1bm,l2bm,mv	6	6	109824	mismatch(DRAM,L2BM)	pass c	as rtl	12.02	704 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+docs/mnist-golf/submissions/19.dram-dl-256-16p.vsm	l1bm,l2bm,mv	19	19	109824	pass	pass b	as rtl	11.99	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/20.dram-ul-256-16p.vsm	alu_int,l1bm,l2bm,mv	10	10	109824	mismatch(DRAM,L2BM)	pass c	as rtl	12.38	896 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+docs/mnist-golf/submissions/21.dram-dl-256-16-l2b.vsm	l1bm,l2bm,mv	12	12	109824	pass	pass b	as rtl	11.95	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/22.dram-dl-1024-16.vsm	l1bm,l2bm,mv	8	8	109824	pass	pass b	as rtl	11.99	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/23.dram-dl-256-1024.vsm	l1bm,l2bm,mv	68	0	0	E_RANGE	E_RANGE as rust	as rtl	1.74	word 0 at word 0
+docs/mnist-golf/submissions/24.dram-dl-16.vsm	l1bm,l2bm,mv	4	4	109824	pass	pass b	as rtl	11.85	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/25.dram-ul-16.vsm	l1bm,l2bm,mv	4	4	109824	mismatch(DRAM,L2BM)	pass c	as rtl	11.86	112 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+docs/mnist-golf/submissions/26.dram-dl-16-1024.vsm	l1bm,l2bm,mv	39	4	0	E_RANGE	E_RANGE as rust	as rtl	0.15	word 4 at word 4
+docs/mnist-golf/submissions/27.dram-ul-16-1024.vsm	alu_int,l1bm,l2bm,mv	13	13	109824	mismatch(DRAM,L2BM)	pass c	as rtl	12.32	2816 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+docs/mnist-golf/submissions/28.dram-dl-16-16.vsm	l1bm,l2bm,mv	7	7	109824	mismatch(L1BM,L2BM,LM0)	pass c	as rtl	11.88	1728 differ, 0 only official, 0 only board rust ok off_rust differ(L1BM,L2BM,LM0) vs_rust pass
+docs/mnist-golf/submissions/29.dram-ul-16-16.vsm	alu_int,l1bm,l2bm,mv	8	8	109824	pass	pass b	as rtl	11.98	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/30.dram-dl-256.vsm	alu_int,fp,mau,l1bm,l2bm,mv	10	10	109824	pass	pass b	as rtl	11.86	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/31.dram-ul-256.vsm	alu_int,l1bm,l2bm,mv	7	7	109824	pass	pass b	as rtl	11.99	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/6.subrow-vec.vsm	alu_int,fp,mau,l1bm	24	24	109824	pass	pass b	as rtl	12.68	 rust ok off_rust same vs_rust pass
+docs/mnist-golf/submissions/8.sumcol.vsm	alu_int,l1bm,l2bm,mv	8	8	109824	mismatch(DRAM,L2BM)	pass c	as rtl	11.95	24 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+mncompile/benchmarks/results/11.square-sum/kernel.vsm	alu_int,mau,l1bm,l2bm	21	21	109824	mismatch(L1BM,L2BM,LM1)	pass c	as rtl	12.44	72 differ, 0 only official, 0 only board rust ok off_rust differ(L1BM,L2BM,LM1) vs_rust pass
+mncompile/benchmarks/results/12.divrow-vec/kernel.vsm	alu_int,fp,mau,l1bm	56	56	109824	pass	pass b	as rtl	12.7	 rust ok off_rust same vs_rust pass
+mncompile/benchmarks/results/16.count-up/kernel.vsm	alu_int,l1bm,l2bm,mv	43	43	118016	mismatch(DRAM,L2BM)	pass c	as rtl	15.95	17920 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+mncompile/benchmarks/results/16.onehot/kernel.vsm	alu_int,l1bm	44	44	109824	pass	pass b	as rtl	12.21	 rust ok off_rust same vs_rust pass
