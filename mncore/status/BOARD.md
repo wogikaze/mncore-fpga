@@ -31,3 +31,4 @@
 | WP39 | 演算器の共有化（M3: 全機能を 1 本に） | 5b | 実行中 | 実機 |
 | WP41 | デモ（hello、FizzBuzz） | 5b | 完了 2026-11-26 | hello.py で "Hello, world!" が公式と一致（9 s）。fizzbuzz.py は 4 PE で 1〜32、64 PE で 1〜512 が公式と一致。lead も実機で hello を再実行して PASS |
 | WP42b | 公開の仕上げ | 5b | 未着手 | |
+| WP43 | 回帰の高速化（1 回 5〜10 分） | 5b | 実行中 | Verilator、並列、固定費の削減、`--quick`。RTL は変えない |
