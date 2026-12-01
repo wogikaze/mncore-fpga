@@ -133,6 +133,10 @@ module mn_core #(
     parameter N_MAB   = 1,           // VPE: MABs of the L1B (1 .. 16)
     parameter VPE_CXALL = 0,         // VPE: 1 move the whole context around every MAB pass (a check)
     parameter L2MV    = 1,           // M2: 0 the L1BM unit only (no L2BM / MV units; WP34's 64-PE board design)
+    parameter UX      = 0,           // 1: the FP ALU, the MAU and bfn / bfe on the shared unit mn_ux (WP39, M3;
+                                     //    with FPALU = 1, MAU = 1, BFN = 1, MAT = 0; mn_pe_core); 2: also the
+                                     //    integer ALU; 3: also the L1BM and L2BM reductions of the virtual
+                                     //    PEs (mn_l1bm RRN 1 and mn_l2bm RRN 2 become RRN = 3)
     parameter [19:0] GRF_BASE  = 20'hA0000,   // VPE: the region in the SDRAM (long words, aligned)
     parameter [19:0] CTX_BASE  = 20'hA8000,
     parameter [19:0] LM_BASE   = 20'hC0000,
@@ -189,6 +193,16 @@ module mn_core #(
     localparam MU = (M2 != 0) && (N_PE > 1);   // the L1BM / L2BM / MV units
     localparam VP = (VPE != 0) && (N_PE > 1);  // the virtual PEs (WP34)
     localparam NM = VP ? N_MAB : 1;            // MABs
+    // UX = 3 (WP39): the L1BM / L2BM reductions of the virtual PEs on mn_ux (mn_l1bm / mn_l2bm RRN = 3 <->
+    // mn_vpe rx_*; the L2BM's after the PEs, in S_L2P, the L1BM's in its commit: never at the same time)
+    wire         rx_start, rx_busy, rx_done;
+    wire [22:0]  rx_job;
+    wire [63:0]  rx_val, rx_res;
+    wire [4:0]   rx_idx;
+    /* verilator lint_off UNUSEDSIGNAL */
+    // used only with the virtual PEs, the units and UX = 3
+    wire         unused_rx = ^{rx_start, rx_job, rx_val, rx_busy, rx_done, rx_res, rx_idx};
+    /* verilator lint_on UNUSEDSIGNAL */
     localparam [2:0] R_OK = 3'd0, R_RANGE = 3'd1, R_UNSUP = 3'd2, R_DECODE = 3'd3, R_WAIT = 3'd4;
     localparam [7:0] SP_IMEM = 8'h00;
     localparam [16:0] DEPTH = 17'd1 << IMEM_AW;
@@ -411,8 +425,12 @@ module mn_core #(
             wire [22:0]  u_vs_addr;
             wire [63:0]  u_vs_wdata;
             wire [7:0]   u_vs_wmask;
+            wire         u_bx_busy, u_bx_done, u_bx_yield;   // one PE: no block float
+            wire [127:0] u_bx_z;
+            wire         u_rx_busy, u_rx_done;                // one PE: no L1BM
+            wire [4:0]   u_rx_idx;
             /* verilator lint_on UNUSEDSIGNAL */
-            mn_pe_core #(.LM_AW(LM_AW), .GRF_AW(GRF_AW), .FPALU(FPALU), .MAU(MAU),
+            mn_pe_core #(.LM_AW(LM_AW), .GRF_AW(GRF_AW), .FPALU(FPALU), .MAU(MAU), .UX(UX),
                          .POS_N({30'd0, PE_LOC[11:10]}), .POS_C({31'd0, PE_LOC[9]}), .POS_B({29'd0, PE_LOC[8:6]}),
                          .POS_M({28'd0, PE_LOC[5:2]}), .POS_P({30'd0, PE_LOC[1:0]})) u_pe (
                 .clk(clk), .rst(rst),
@@ -434,6 +452,10 @@ module mn_core #(
                 .lr_req(lr_req), .lr_ready(1'b0), .lr_cycle(lr_cycle), .lr_valid(1'b0), .lr_data(128'd0),
                 .lb_rcycle(lb_rcycle), .lb_rdata(128'd0), .lb_we(lb_we), .lb_wcycle(lb_wcycle),
                 .lb_wdata(lb_wdata),
+                .bx_we(1'b0), .bx_addr(5'd0), .bx_wdata(32'd0), .bx_start(1'b0), .bx_busy(u_bx_busy),
+                .bx_done(u_bx_done), .bx_yield(u_bx_yield), .bx_z(u_bx_z), .bx_yack(1'b0),
+                .rx_start(1'b0), .rx_job(23'd0), .rx_busy(u_rx_busy), .rx_done(u_rx_done), .rx_idx(u_rx_idx),
+                .rx_val(64'd0),
                 .hp_req_valid(hp_req_valid), .hp_req_ready(hp_req_ready), .hp_req_we(clr | mw_valid),
                 .hp_pe(2'd0), .hp_req_space(hp_space), .hp_req_addr(hp_addr), .hp_req_wdata(hp_wdata),
                 .hp_req_wmask(hp_wmask), .hp_req_err(hp_req_err),
@@ -454,6 +476,10 @@ module mn_core #(
             wire unused_pe1 = ^{x_act, x_unsup, x_field, lu_src, lu_lbf, lr_ready, lr_valid, lr_data, lb_rdata,
                                 vp_sd_ready, vp_sd_rsp};
             /* verilator lint_on UNUSEDSIGNAL */
+            assign rx_busy = 1'b0;
+            assign rx_done = 1'b0;
+            assign rx_res  = 64'd0;
+            assign rx_idx  = 5'd0;
         end else if (VP) begin : g_vpe
             // the virtual PEs (WP34): N_MAB MABs of 4 PEs on the one datapath, the PE state in the SDRAM
             /* verilator lint_off UNUSEDSIGNAL */
@@ -462,7 +488,7 @@ module mn_core #(
             wire [1:0] unused_hp_pe = hp_pe;
             /* verilator lint_on UNUSEDSIGNAL */
             mn_vpe #(.LM_AW(LM_AW), .GRF_AW(GRF_AW), .FPALU(FPALU), .MAU(MAU), .BFN(BFN), .MAT(MAT),
-                     .BM(MU ? 1 : 0), .N_MAB(NM),
+                     .BM(MU ? 1 : 0), .N_MAB(NM), .UX(UX),
                      .POS_N({30'd0, PE_LOC[11:10]}), .POS_C({31'd0, PE_LOC[9]}), .POS_B({29'd0, PE_LOC[8:6]}),
                      .POS_M({28'd0, PE_LOC[5:2]}), .GRF_BASE(GRF_BASE), .CTX_BASE(CTX_BASE),
                      .LM_BASE(LM_BASE), .CXALL(VPE_CXALL)) u_vpe (
@@ -481,7 +507,9 @@ module mn_core #(
                 .hp_rsp_valid(hp_rsp_valid), .hp_rsp_rdata(hp_rsp_rdata),
                 .sd_req_valid(vp_sd_valid), .sd_req_ready(vp_sd_ready), .sd_req_we(vp_sd_we),
                 .sd_req_addr(vp_sd_addr), .sd_req_wdata(vp_sd_wdata), .sd_req_wmask(vp_sd_wmask),
-                .sd_rsp_valid(vp_sd_rsp), .sd_rsp_rdata(sd_rsp_rdata));
+                .sd_rsp_valid(vp_sd_rsp), .sd_rsp_rdata(sd_rsp_rdata),
+                .rx_start(rx_start), .rx_job(rx_job), .rx_busy(rx_busy), .rx_done(rx_done), .rx_res(rx_res),
+                .rx_idx(rx_idx), .rx_val(rx_val));
         end else begin : g_mab
             // the 4 PEs of a MAB on one time-multiplexed datapath (WP30)
             /* verilator lint_off UNUSEDSIGNAL */
@@ -492,9 +520,12 @@ module mn_core #(
             wire [63:0] u_vs_wdata;
             wire [7:0]  u_vs_wmask;
             wire [5:0]  unused_hp_vpe = hp_vpe;
+            wire        u_rx_busy, u_rx_done;   // one MAB: the L1BM reductions are its own (RRN 1 / 2)
+            wire [63:0] u_rx_res;
+            wire [4:0]  u_rx_idx;
             /* verilator lint_on UNUSEDSIGNAL */
             mn_mab #(.LM_AW(LM_AW), .GRF_AW(GRF_AW), .FPALU(FPALU), .MAU(MAU), .N_PE(N_PE), .BFN(BFN),
-                     .MAT(MAT), .BM(MU ? 1 : 0),
+                     .MAT(MAT), .BM(MU ? 1 : 0), .UX(UX),
                      .POS_N({30'd0, PE_LOC[11:10]}), .POS_C({31'd0, PE_LOC[9]}), .POS_B({29'd0, PE_LOC[8:6]}),
                      .POS_M({28'd0, PE_LOC[5:2]}), .POS_P(0)) u_mab (
                 .clk(clk), .rst(rst),
@@ -512,8 +543,14 @@ module mn_core #(
                 .hp_req_wmask(hp_wmask), .hp_req_err(hp_req_err),
                 .hp_rsp_valid(hp_rsp_valid), .hp_rsp_rdata(hp_rsp_rdata),
                 .vs_req_valid(u_vs_valid), .vs_req_ready(1'b0), .vs_req_we(u_vs_we), .vs_req_addr(u_vs_addr),
-                .vs_req_wdata(u_vs_wdata), .vs_req_wmask(u_vs_wmask), .vs_rsp_valid(1'b0), .vs_rsp_rdata(64'd0)
+                .vs_req_wdata(u_vs_wdata), .vs_req_wmask(u_vs_wmask), .vs_rsp_valid(1'b0), .vs_rsp_rdata(64'd0),
+                .rx_start(1'b0), .rx_job(23'd0), .rx_busy(u_rx_busy), .rx_done(u_rx_done), .rx_res(u_rx_res),
+                .rx_idx(u_rx_idx), .rx_val(64'd0)
             );
+            assign rx_busy = 1'b0;
+            assign rx_done = 1'b0;
+            assign rx_res  = 64'd0;
+            assign rx_idx  = 5'd0;
             assign cur_mab = 4'd0;
             assign vp_sd_valid = 1'b0;
             assign vp_sd_we    = 1'b0;
@@ -590,7 +627,15 @@ module mn_core #(
             // one MAB, or the N_MAB MABs of the virtual PEs (VPE; then the general reduction network)
             // (more than one MAB: the 256-entry source buffer, $lbf and $lbi in BSRAM, BS = 1; mn_vpe sets
             // mn_pe_core LBS to match)
-            localparam integer L1RRN = ((NM > 1) && (L1_RRN == 2)) ? 1 : L1_RRN;
+            wire        l1_rx_start, l2_rx_start;
+            wire [17:0] l1_rx_job;
+            wire [22:0] l2_rx_job;
+            wire [63:0] l1_rx_val, l2_rx_val;
+            assign rx_start = l1_rx_start | l2_rx_start;
+            assign rx_job   = l2_rx_start ? l2_rx_job : {5'd0, l1_rx_job};
+            assign rx_val   = l1_rx_val | l2_rx_val;      // each is 0 while its unit is not reducing
+            localparam integer L1RRN0 = ((NM > 1) && (L1_RRN == 2)) ? 1 : L1_RRN;
+            localparam integer L1RRN  = (VP && (UX >= 3) && (L1RRN0 == 1)) ? 3 : L1RRN0;
             mn_l1bm #(.N_MAB(NM), .AW(L1_AW), .RRN(L1RRN), .CLEAR(1), .REPLICA(REPLICA),
                       .BS((NM > 1) ? 1 : 0)) u_l1 (
                 .clk(clk), .rst(rst),
@@ -607,7 +652,9 @@ module mn_core #(
                 .lbf_we(lb_we), .lbf_wmab(cur_mab), .lbf_wpe(cur_pe), .lbf_wcycle(lb_wcycle), .lbf_wdata(lb_wdata),
                 .b_req_valid(b_valid), .b_req_ready(b_ready), .b_req_we(b_we), .b_req_addr(b_addr),
                 .b_req_wdata(b_wdata), .b_req_wmask(b_wmask), .b_req_err(b_err),
-                .b_rsp_valid(b_rsp), .b_rsp_rdata(b_rdata));
+                .b_rsp_valid(b_rsp), .b_rsp_rdata(b_rdata),
+                .rx_start(l1_rx_start), .rx_job(l1_rx_job), .rx_busy(rx_busy), .rx_done(rx_done),
+                .rx_res(rx_res), .rx_idx(rx_idx), .rx_val(l1_rx_val));
             assign lr_ready = l1_res_ready;
             assign lr_valid = l1_res_valid;
             assign lr_data  = l1_res_data;
@@ -636,7 +683,8 @@ module mn_core #(
             wire        dar_re;
             wire [9:0]  dar_raddr;
             wire [31:0] dar_rdata;
-            mn_l2bm #(.N_L1B(1), .AW(L2_AW), .L1AW(L1_AW), .RRN(L2_RRN), .DAR(L2_DAR), .CLEAR(1),
+            localparam integer L2RRN = (VP && (UX >= 3) && (L2_RRN == 2) && (REPLICA == 0)) ? 3 : L2_RRN;
+            mn_l2bm #(.N_L1B(1), .AW(L2_AW), .L1AW(L1_AW), .RRN(L2RRN), .DAR(L2_DAR), .CLEAR(1),
                       .REPLICA(REPLICA)) u_l2 (
                 .clk(clk), .rst(rst),
                 .ll(d_ll), .l1bm_gwrite(d_gwrite), .l1bm_gadr(d_gadr), .l2bm_lwrite(d_l2lwrite),
@@ -654,7 +702,9 @@ module mn_core #(
                 .b_req_valid(cb_req_valid), .b_req_ready(cb_req_ready), .b_req_we(cb_req_we),
                 .b_req_addr(cb_req_addr), .b_req_wdata(cb_req_wdata), .b_req_wmask(cb_req_wmask),
                 .b_req_err(cb_req_err), .b_rsp_valid(cb_rsp_valid), .b_rsp_rdata(cb_rsp_rdata),
-                .dar_re(dar_re), .dar_raddr(dar_raddr), .dar_rdata(dar_rdata));
+                .dar_re(dar_re), .dar_raddr(dar_raddr), .dar_rdata(dar_rdata),
+                .red_ok(s == S_L2P), .rx_start(l2_rx_start), .rx_job(l2_rx_job), .rx_done(rx_done),
+                .rx_res(rx_res), .rx_val(l2_rx_val));
 
             // ---- MV unit (the group of the core: its L2BM, PDM and DRAM)
             mn_mv #(.L2AW(L2_AW), .PDM_AW(PDM_AW), .DRAM_AW(DRAM_AW), .PDM_BASE(PDM_BASE),
@@ -695,6 +745,9 @@ module mn_core #(
                 assign lb_req_addr  = 23'd0;
                 assign lb_req_wdata = 64'd0;
                 assign lb_req_wmask = 8'd0;
+                assign l2_rx_start  = 1'b0;
+                assign l2_rx_job    = 23'd0;
+                assign l2_rx_val    = 64'd0;
                 assign mv_ready     = 1'b1;     // an m word: started and refused at once (S_MA)
                 assign mv_acc       = 1'b1;
                 assign mv_acc_st    = 2'd2;
@@ -729,6 +782,9 @@ module mn_core #(
             wire unused_u = ^{d_grp, l1_chk_addr, lb_req_l1b};
             /* verilator lint_on UNUSEDSIGNAL */
         end else begin : g_nounits
+            assign rx_start = 1'b0;
+            assign rx_job   = 23'd0;
+            assign rx_val   = 64'd0;
             assign l1_act = 1'b0;
             assign l2_act = 1'b0;
             assign l1_trap = 1'b0;

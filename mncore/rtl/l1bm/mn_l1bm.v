@@ -61,10 +61,11 @@ module mn_l1bm #(
     parameter N_MAB = 1,    // MABs of the L1B (1..16), MAB 0 .. N_MAB-1 exist (contract N_MAB)
     parameter AW    = 10,   // L1BM depth = 2**AW long words (contract L1BM_DEPTH; chip 13)
     parameter RRN   = 1,    // 1: reduction network mn_l1bm_rrn (any N_MAB); 2: N_MAB = 1 only, one
-                            // value and zeros per lane (small); 0: none, l1bmr / l1bmr4 E_UNSUPPORTED
+                            // value and zeros per lane (small); 0: none, l1bmr / l1bmr4 E_UNSUPPORTED;
+                            // 3: the reductions on the shared unit mn_ux (WP39, port rx_*; BS = 1)
     parameter CLEAR = 1,    // 1: after reset, clear the L1BM and $lbi (2**AW clocks, idle = 0)
     parameter REPLICA = 0,  // 1: absent MABs are copies of the implemented ones (WP37, see above)
-    parameter BS    = 0     // 1: the source buffer, $lbf and $lbi in BSRAM (WP34, see above; RRN 0 / 1)
+    parameter BS    = 0     // 1: the source buffer, $lbf and $lbi in BSRAM (WP34, see above; RRN 0 / 1 / 3)
 ) (
     input  wire         clk,
     input  wire         rst,
@@ -127,7 +128,19 @@ module mn_l1bm #(
     input  wire [7:0]   b_req_wmask, // a 32-bit half is written when its 4 bits are all 1
     output wire         b_req_err,   // with the accept: address at or beyond 2**AW (dropped)
     output reg          b_rsp_valid,
-    output wire [63:0]  b_rsp_rdata
+    output wire [63:0]  b_rsp_rdata,
+    // ---- RRN = 3 (WP39): a reduction item (one output long word, all its lanes) on mn_ux (kind 5;
+    //      mncore/rtl/fpu/ux/ucode.py gen_rrn): rx_job = {k, rnd, ext, zgrp, nin_m1, two_stage, out_half,
+    //      fmt, op}; the unit reads long word rx_idx = {h, i} of input i (h: 0 the MSB long word) from the
+    //      source buffer through rx_val, a clock after the index (the BSRAM read); rx_done with the long word
+    //      rx_res. Unused (0) with the other RRN values.
+    output wire         rx_start,
+    output wire [17:0]  rx_job,
+    input  wire         rx_busy,
+    input  wire         rx_done,
+    input  wire [63:0]  rx_res,
+    input  wire [4:0]   rx_idx,
+    output wire [63:0]  rx_val
 );
 `include "mn_jfields.vh"
 
@@ -474,14 +487,14 @@ module mn_l1bm #(
     wire         stg_hit = stg_ok & (stg_lo == in_lo);
     wire [63:0]  stg_rd;
     generate
-        if (BSB) begin : g_stg
+        if (BSB && RRN != 3) begin : g_stg
             mn_ram_lut #(.W(64), .AW(4), .NR(1)) u_stg (
                 .clk(clk), .we(sg_wv), .waddr(sg_wi), .wdata(stg_lo ? sb_rdata[63:0] : sb_rdata[127:64]),
                 .raddr(k_m4 ? {2'b00, rr_idx[1:0]} : rr_idx), .rdata(stg_rd));
         end else begin : g_nostg
             assign stg_rd = 64'd0;
             /* verilator lint_off UNUSEDSIGNAL */
-            // BS = 0: no staging copy
+            // BS = 0, RRN = 3: no staging copy
             wire unused_stg = ^{sg_wv, sg_wi, stg_hit};
             /* verilator lint_on UNUSEDSIGNAL */
         end
@@ -545,7 +558,8 @@ module mn_l1bm #(
         end
     endfunction
 
-    wire rr_start = (ph == P_COMMIT) & k_red & ~k_zero & ~krun & ~rr_busy & (~BSB | stg_hit);
+    // (RRN = 3: one start per item, the unit does its lanes; else one per lane)
+    wire rr_start = (ph == P_COMMIT) & k_red & ~k_zero & ~krun & ~rr_busy & (~BSB | (RRN == 3) | stg_hit);
     generate
         if (RRN == 2) begin : g_rrn1
             // N_MAB = 1: every lane reduces the value of MAB 0 with zeros (the other MABs do not
@@ -571,11 +585,42 @@ module mn_l1bm #(
             assign rr_idx  = 4'd0;
             assign rr_res  = 64'd0;
             wire unused_rr = ^{rr_zg, rr_val, rr_start, rop};
+        end else if (RRN == 3) begin : g_rrnux
+            // the reduction item on the shared unit (mn_ux through mn_core / mn_vpe / mn_mab / mn_pe_core): the
+            // unit's index selects the source buffer entry of input rx_idx[3:0] (sb_raddr), whose long word
+            // rx_idx[4] is rx_val a clock later
+            reg rx_hq, rx_xq;
+            always @(posedge clk) begin
+                rx_hq <= rx_idx[4];
+                rx_xq <= rr_ex & krun;      // 0 while no reduction runs (mn_core ORs the L2BM's value)
+            end
+            assign rx_start = rr_start;
+            assign rx_job   = {k_k, r_rn, r_xt, rr_zg, 4'd3, ~k_m4, r_rn & r_fadd, r_fmt, rop};
+            assign rx_val   = ~rx_xq ? 64'd0 : rx_hq ? sb_rdata[63:0] : sb_rdata[127:64];
+            assign rr_idx   = rx_idx[3:0];
+            assign rr_busy  = rx_busy;
+            assign rr_done  = rx_done;
+            assign rr_res   = rx_res;
+            /* verilator lint_off UNUSEDSIGNAL */
+            // the lane input of the other RRN values
+            wire unused_rv = ^rr_val;
+            /* verilator lint_on UNUSEDSIGNAL */
         end else begin : g_rrn
             mn_l1bm_rrn u_rrn (
                 .clk(clk), .rst(rst), .start(rr_start), .op(rop), .fmt(r_fmt), .out_half(r_rn & r_fadd),
                 .two_stage(~k_m4), .nin_m1(4'd3), .zgrp(rr_zg), .in_idx(rr_idx), .in_val(rr_val),
                 .busy(rr_busy), .done(rr_done), .res(rr_res));
+        end
+    endgenerate
+
+    generate
+        if (RRN != 3) begin : g_norx
+            assign rx_start = 1'b0;
+            assign rx_job   = 18'd0;
+            assign rx_val   = 64'd0;
+            /* verilator lint_off UNUSEDSIGNAL */
+            wire unused_rx = ^{rx_busy, rx_done, rx_res, rx_idx};
+            /* verilator lint_on UNUSEDSIGNAL */
         end
     endgenerate
 
@@ -659,16 +704,17 @@ module mn_l1bm #(
 
     // the value of the current item (0 while clearing after reset)
     wire          clr_on = (ph == P_CLEAR);
-    wire [63:0] kw_n   = put_lane(kw, o_fmt, kj, rr_out);
+    wire [63:0] kw_n   = (RRN == 3) ? rr_res : put_lane(kw, o_fmt, kj, rr_out);   // RRN 3: the long word
     wire        k_dir  = ~k_red;
-    wire        k_lane_last = (kj == kj_last);
+    wire        k_lane_last = (RRN == 3) | (kj == kj_last);
     // an item is written in the clock where its value is ready (BS: a direct item in the clock after its
     // source buffer read)
     wire        k_wr   = (ph == P_COMMIT) & ((k_dir & (~BSB | kp)) | k_zero | (krun & rr_done & k_lane_last));
     // an absent MAB sends 0, or (REPLICA) the value of the MAB it copies (sidx drops its MAB bits)
     wire        k_vz   = clr_on | (k_dir ? ((REPLICA == 0) & ({1'b0, k_mab} >= NM)) : k_zero);
     wire [63:0] k_val  = k_vz ? 64'd0 : ~k_dir ? kw_n : k_k ? sb_rdata[63:0] : sb_rdata[127:64];
-    assign sb_raddr = BSB ? sidx((sg == SG_RD) ? sg_mab : k_mab, k_p, kc) : sidx(k_red ? rr_mab : k_mab, k_p, kc);
+    assign sb_raddr = (BSB && RRN == 3) ? sidx(k_red ? rr_mab : k_mab, k_p, kc) :
+                      BSB ? sidx((sg == SG_RD) ? sg_mab : k_mab, k_p, kc) : sidx(k_red ? rr_mab : k_mab, k_p, kc);
 
     // ------------------------------------------------------------------ port B
     wire          k_mw   = k_wr & l1bm_me;
@@ -725,7 +771,7 @@ module mn_l1bm #(
                 else if (k_dir) kp <= 1'b1;
                 // a reduction item: copy its inputs into stg first (one read a clock, written a clock later)
                 case (sg)
-                    SG_IDLE: if (k_red && !k_zero && !stg_hit && !krun) begin
+                    SG_IDLE: if (RRN != 3 && k_red && !k_zero && !stg_hit && !krun) begin
                         sg     <= SG_RD;
                         si     <= 4'd0;
                         stg_ok <= 1'b0;
@@ -801,6 +847,7 @@ module mn_l1bm #(
 
 `ifndef SYNTHESIS
     initial if ((RRN == 2) && (N_MAB != 1)) $display("mn_l1bm: ERROR RRN = 2 needs N_MAB = 1");
+    initial if ((RRN == 3) && (BS == 0)) $display("mn_l1bm: ERROR RRN = 3 needs BS = 1");
     initial if ((REPLICA != 0) && ((N_MAB & (N_MAB - 1)) != 0))
         $display("mn_l1bm: ERROR REPLICA needs N_MAB to be a power of 2");
     always @(posedge clk) begin

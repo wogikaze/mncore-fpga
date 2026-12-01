@@ -68,25 +68,64 @@ module mn_vpe_ctx #(
     function [26:0] items(input [4:0] gr);
         items = {{8{gr[4]}}, {8{gr[3]}}, {8{gr[2]}}, gr[1], {2{gr[0]}}};
     endfunction
-    // the first enabled item at or after k (found, index)
-    function [5:0] first_from(input [26:0] e, input [4:0] k);
+    // the first enabled item (found, index); first_from(e, k) is first_in(e & the items at or after k). WP39:
+    // the item masks are shifts of constants and the class tests and offsets below are logic, where the
+    // comparisons with constants made a carry chain each (the same function)
+    function [5:0] first_in(input [26:0] e);
         integer i;
         begin
-            first_from = 6'd0;
+            first_in = 6'd0;
             for (i = NI - 1; i >= 0; i = i - 1)
-                if (e[i] && (i >= k)) first_from = {1'b1, i[4:0]};
+                if (e[i]) first_in = {1'b1, i[4:0]};
         end
     endfunction
+    // item classes: k < 2 BAR, k = 2 OMR, 3 <= k < 11 T, 11 <= k < 19 $aluf, k >= 19 $mauf
+    /* verilator lint_off UNUSEDSIGNAL */
+    function i_lt2(input [4:0] k);       // (k[0] does not matter)
+        i_lt2 = (k[4:1] == 4'd0);
+    endfunction
+    /* verilator lint_on UNUSEDSIGNAL */
+    function i_eq2(input [4:0] k);
+        i_eq2 = (k == 5'd2);
+    endfunction
+    function i_lt11(input [4:0] k);
+        i_lt11 = ~k[4] & ~(k[3] & (k[2] | (k[1] & k[0])));
+    endfunction
+    function i_lt19(input [4:0] k);
+        i_lt19 = ~k[4] | (~k[3] & ~k[2] & ~(k[1] & k[0]));
+    endfunction
+    function [3:0] m3_4(input [3:0] x);      // x - 3 mod 16
+        case (x)
+            4'd0: m3_4 = 4'd13;  4'd1: m3_4 = 4'd14;  4'd2: m3_4 = 4'd15;  4'd3: m3_4 = 4'd0;
+            4'd4: m3_4 = 4'd1;   4'd5: m3_4 = 4'd2;   4'd6: m3_4 = 4'd3;   4'd7: m3_4 = 4'd4;
+            4'd8: m3_4 = 4'd5;   4'd9: m3_4 = 4'd6;   4'd10: m3_4 = 4'd7;  4'd11: m3_4 = 4'd8;
+            4'd12: m3_4 = 4'd9;  4'd13: m3_4 = 4'd10; 4'd14: m3_4 = 4'd11; default: m3_4 = 4'd12;
+        endcase
+    endfunction
+    function [2:0] m3_3(input [2:0] x);      // x - 3 mod 8
+        case (x)
+            3'd0: m3_3 = 3'd5;  3'd1: m3_3 = 3'd6;  3'd2: m3_3 = 3'd7;  3'd3: m3_3 = 3'd0;
+            3'd4: m3_3 = 3'd1;  3'd5: m3_3 = 3'd2;  3'd6: m3_3 = 3'd3;  default: m3_3 = 3'd4;
+        endcase
+    endfunction
+    function [3:0] m11_4(input [3:0] x);     // x - 11 mod 16 = x + 5
+        case (x)
+            4'd0: m11_4 = 4'd5;   4'd1: m11_4 = 4'd6;   4'd2: m11_4 = 4'd7;   4'd3: m11_4 = 4'd8;
+            4'd4: m11_4 = 4'd9;   4'd5: m11_4 = 4'd10;  4'd6: m11_4 = 4'd11;  4'd7: m11_4 = 4'd12;
+            4'd8: m11_4 = 4'd13;  4'd9: m11_4 = 4'd14;  4'd10: m11_4 = 4'd15; 4'd11: m11_4 = 4'd0;
+            4'd12: m11_4 = 4'd1;  4'd13: m11_4 = 4'd2;  4'd14: m11_4 = 4'd3;  default: m11_4 = 4'd4;
+        endcase
+    endfunction
     function [7:0] i_space(input [4:0] k);
-        i_space = (k < 5'd2) ? 8'h11 : (k == 5'd2) ? 8'h10 : (k < 5'd11) ? 8'h05 : (k < 5'd19) ? 8'h12 : 8'h13;
+        i_space = i_lt2(k) ? 8'h11 : i_eq2(k) ? 8'h10 : i_lt11(k) ? 8'h05 : i_lt19(k) ? 8'h12 : 8'h13;
     endfunction
     function [3:0] i_addr(input [4:0] k, input [3:0] e);
-        i_addr = (k < 5'd2) ? {3'd0, k[0]} : (k == 5'd2) ? e : (k < 5'd11) ? k[3:0] - 4'd3 :
-                 (k < 5'd19) ? k[3:0] - 4'd11 : k[3:0] - 4'd3;   // 19..26: (k - 19) mod 16 = k - 3
+        i_addr = i_lt2(k) ? {3'd0, k[0]} : i_eq2(k) ? e : i_lt11(k) ? m3_4(k[3:0]) :
+                 i_lt19(k) ? m11_4(k[3:0]) : m3_4(k[3:0]);   // 19..26: (k - 19) mod 16 = k - 3
     endfunction
     function [5:0] i_slot(input [4:0] k, input [3:0] e);
-        i_slot = (k < 5'd2) ? {5'd4, k[0]} : (k == 5'd2) ? {2'b01, e} : (k < 5'd11) ? {2'b00, k[3:0] - 4'd3} :
-                 (k < 5'd19) ? {3'b100, k[2:0] - 3'd3} : {3'b101, k[2:0] - 3'd3};
+        i_slot = i_lt2(k) ? {5'd4, k[0]} : i_eq2(k) ? {2'b01, e} : i_lt11(k) ? {2'b00, m3_4(k[3:0])} :
+                 i_lt19(k) ? {3'b100, m3_3(k[2:0])} : {3'b101, m3_3(k[2:0])};
     endfunction
 
     // two iterators over (PE, item): a = the requests (SDRAM reads of a load, host reads of a save),
@@ -94,11 +133,16 @@ module mn_vpe_ctx #(
     reg  [1:0]  ap, bp;
     reg  [4:0]  ak, bk;
     reg         a_end, b_end;
-    wire [5:0]  a_nx = first_from(en, ak + 5'd1);
-    wire [5:0]  b_nx = first_from(en, bk + 5'd1);
+    /* verilator lint_off UNUSEDSIGNAL */
+    // the items after ak / bk (bits 27.. are not items)
+    wire [31:0] a_gt = 32'hfffffffe << ak;
+    wire [31:0] b_gt = 32'hfffffffe << bk;
+    /* verilator lint_on UNUSEDSIGNAL */
+    wire [5:0]  a_nx = first_in(en & a_gt[26:0]);
+    wire [5:0]  b_nx = first_in(en & b_gt[26:0]);
     /* verilator lint_off UNUSEDSIGNAL */
     // the first item of a PE (its found bit: an operation without items ends before it advances)
-    wire [5:0]  e0   = first_from(en, 5'd0);
+    wire [5:0]  e0   = first_in(en);
     /* verilator lint_on UNUSEDSIGNAL */
     // the next state {end, PE, item} of an iterator: the next item of the PE, the first item of the
     // next PE, or the end after PE 3
@@ -106,12 +150,12 @@ module mn_vpe_ctx #(
         begin
             if (nx[5])          adv = {e, p, nx[4:0]};
             else if (p == 2'd3) adv = {1'b1, p, k};
-            else                adv = {e, p + 2'd1, k0};
+            else                adv = {e, p[1] ^ p[0], ~p[0], k0};
         end
     endfunction
     // the first item of an operation that starts now
     wire [26:0] en_go = items(save ? grp_s : grp_l);
-    wire [5:0]  f_go  = first_from(en_go, 5'd0);
+    wire [5:0]  f_go  = first_in(en_go);
 
     // ------------------------------------------------------------------ load
     wire        la_go = run & ~sv & ~a_end & b_req_ready;          // SDRAM read

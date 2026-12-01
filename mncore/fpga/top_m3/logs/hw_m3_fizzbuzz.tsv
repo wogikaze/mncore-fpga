@@ -1,0 +1,2 @@
+path	groups	words	steps	compared	result	cls	vs_rtl	seconds	detail
+problems/challenge/20.fizzbuzz/answer.vsm	alu_int,fp,mau,l1bm,l2bm,mv	47	47	109824	mismatch(DRAM,L2BM)	pass c	as rtl	77.48	4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass

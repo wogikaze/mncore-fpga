@@ -17,6 +17,7 @@ with --quick / --parallel each run.py builds its own model with a share of the c
   m2rep   run.py --m2 --define TB_REPLICA=1            (results_m2_replica.tsv)
   vpe1    run.py --vpe 1 --m2                          (results_vpe1.tsv)
   vpe16   run.py --vpe 16                              (results_vpe16.tsv)
+  m3      run.py --vpe 16 --define TB_UX=3             (results_vpe16_ux3.tsv; WP39: M3, the shared unit mn_ux)
 
 The full runs go one after the other, each with all the jobs (-j, default run.py's: the CPU count - 2).
 --quick: run.py --quick (per corpus group and result class, the shortest program); the configurations run at
@@ -50,8 +51,9 @@ CONFIGS = [
     ("m2rep", ["--m2", "--define", "TB_REPLICA=1"]),
     ("vpe1", ["--vpe", "1", "--m2"]),
     ("vpe16", ["--vpe", "16"]),
+    ("m3", ["--vpe", "16", "--define", "TB_UX=3"]),     # WP39: M3, the units on the shared unit mn_ux
 ]
-WEIGHT = {"vpe16": 4}          # the share of the jobs when the configurations run at the same time
+WEIGHT = {"vpe16": 4, "m3": 4}          # the share of the jobs when the configurations run at the same time
 SUMMARY = re.compile(r"^\[rtl\] \d+ programs in .*with the build\); simulation cpu (\d+) s, programs (\d+) s, "
                      r"longest (\d+) s", flags=re.MULTILINE)
 

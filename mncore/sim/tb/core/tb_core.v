@@ -92,6 +92,12 @@
 `ifndef TB_L2MV
 `define TB_L2MV 1
 `endif
+// -DTB_UX=1 (WP39): the FP ALU, the MAU and bfn / bfe on the shared unit mn_ux (with TB_FPALU=1, TB_MAU=1,
+// TB_BFN=1, TB_MAT=0; the file list then needs mncore/rtl/fpu/mn_ux.v and mn_ux_rom.v); 2: also the integer
+// ALU; 3: also the L1BM reductions of the virtual PEs (N_MAB > 1)
+`ifndef TB_UX
+`define TB_UX 0
+`endif
 module tb_core;
     localparam IMEM_AW = 9, LM_AW = `TB_LMAW, GRF_AW = 8, NPE = `TB_NPE;
     localparam VPE = `TB_VPE, NMAB = (`TB_VPE != 0) ? `TB_NMAB : 1;
@@ -135,7 +141,7 @@ module tb_core;
               .FPALU(`TB_FPALU), .MAU(`TB_MAU), .N_PE(NPE), .BFN(`TB_BFN), .MAT(`TB_MAT),
               .M2(`TB_M2), .REPLICA(`TB_REPLICA), .SDCLR(`TB_SDCLR), .DRAM_AW(`TB_DRAM_AW),
               .PDM_AW(`TB_PDM_AW), .VPE(`TB_VPE), .N_MAB(`TB_NMAB), .VPE_CXALL(`TB_CXALL),
-              .L2MV(`TB_L2MV)) dut (
+              .L2MV(`TB_L2MV), .UX(`TB_UX)) dut (
         .clk(clk), .rst(rst),
         .mw_valid(mw_valid), .mw_ready(mw_ready), .mw_err(mw_err), .mw_space(mw_space),
         .mw_loc(mw_loc), .mw_addr(mw_addr), .mw_data(mw_data), .mw_mask(mw_mask),

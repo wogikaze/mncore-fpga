@@ -1,0 +1,38 @@
+# hwrun vpe 2026-12-01 19:57:16: design 0x07, 27000000 Hz, 2000000 baud, imem 512, topo (1, 1, 1, 16, 4), LM 2048, units L1BM / L2BM / MV, FPALU=1 MAU=1 BFN=1 REPLICA=0, rtl table vpe16_lm11/results_TB_UX3.tsv (811 rows), 35 programs
+[1/35] pass c                   as rtl      8 words     8 steps 109824 lw   28.54 s  research/experiments/resched/8.sumcol/base.vsm 24 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[2/35] pass c                   as rtl      6 words     6 steps 109824 lw   29.12 s  research/experiments/resched/8.sumcol/best.vsm 16 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[3/35] pass c                   as rtl      6 words     6 steps 109824 lw   21.96 s  research/experiments/resched/8.sumcol/c6a.vsm 16 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[4/35] pass c                   as rtl      7 words     7 steps 109824 lw   16.38 s  research/experiments/resched/8.sumcol/c7a.vsm 24 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[5/35] pass c                   as rtl      9 words     9 steps 109824 lw   13.23 s  research/experiments/resched/challenge-mid/21.hello-world/base.vsm 8 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[6/35] pass b                   as rtl      9 words     9 steps 109824 lw   16.38 s  research/experiments/resched/challenge-mid/23.fizzbuzz-pe/base.vsm  rust ok off_rust same vs_rust pass
+[7/35] pass b                   as rtl      8 words     8 steps 109824 lw   16.58 s  research/experiments/resched/challenge-mid/23.fizzbuzz-pe/c8a.vsm  rust ok off_rust same vs_rust pass
+[8/35] pass b                   as rtl      5 words     5 steps 109824 lw   13.47 s  research/experiments/resched/dar-sweep/17.dram-dl-256-16/d0.vsm  rust ok off_rust same vs_rust pass
+[9/35] pass c                   as rtl      5 words     5 steps 109824 lw   19.72 s  research/experiments/resched/dar-sweep/18.dram-ul-256-16/a2.vsm 480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[10/35] pass b                   as rtl      5 words     5 steps 109824 lw   13.44 s  research/experiments/resched/dram-sweep/17.dram-dl-256-16/base.vsm  rust ok off_rust same vs_rust pass
+[11/35] pass c                   as rtl      6 words     6 steps 109824 lw   23.60 s  research/experiments/resched/dram-sweep/18.dram-ul-256-16/base.vsm 704 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[12/35] pass b                   as rtl     19 words    19 steps 109824 lw   20.69 s  research/experiments/resched/dram-sweep/19.dram-dl-256-16p/base.vsm  rust ok off_rust same vs_rust pass
+[13/35] pass c                   as rtl     10 words    10 steps 109824 lw   82.74 s  research/experiments/resched/dram-sweep/20.dram-ul-256-16p/base.vsm 896 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[14/35] pass b                   as rtl     12 words    12 steps 109824 lw   15.57 s  research/experiments/resched/dram-sweep/21.dram-dl-256-16-l2b/base.vsm  rust ok off_rust same vs_rust pass
+[15/35] pass b                   as rtl      8 words     8 steps 109824 lw   14.10 s  research/experiments/resched/dram-sweep/22.dram-dl-1024-16/base.vsm  rust ok off_rust same vs_rust pass
+[16/35] E_RANGE as rust          as rtl     68 words     0 steps      0 lw    1.94 s  research/experiments/resched/dram-sweep/23.dram-dl-256-1024/base.vsm word 0 at word 0
+[17/35] pass b                   as rtl      4 words     4 steps 109824 lw   17.53 s  research/experiments/resched/dram-sweep/24.dram-dl-16/base.vsm  rust ok off_rust same vs_rust pass
+[18/35] pass b                   as rtl      3 words     3 steps 109824 lw   13.82 s  research/experiments/resched/dram-sweep/24.dram-dl-16/best.vsm  rust ok off_rust same vs_rust pass
+[19/35] pass b                   as rtl      3 words     3 steps 109824 lw   15.82 s  research/experiments/resched/dram-sweep/24.dram-dl-16/c3.vsm  rust ok off_rust same vs_rust pass
+[20/35] pass b                   as rtl      3 words     3 steps 109824 lw   16.63 s  research/experiments/resched/dram-sweep/24.dram-dl-16/c3m.vsm  rust ok off_rust same vs_rust pass
+[21/35] pass c                   as rtl      4 words     4 steps 109824 lw   18.83 s  research/experiments/resched/dram-sweep/25.dram-ul-16/base.vsm 112 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[22/35] E_RANGE as rust          as rtl     39 words     4 steps      0 lw    0.24 s  research/experiments/resched/dram-sweep/26.dram-dl-16-1024/base.vsm word 4 at word 4
+[23/35] pass c                   as rtl     13 words    13 steps 109824 lw   32.06 s  research/experiments/resched/dram-sweep/27.dram-ul-16-1024/base.vsm 2816 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[24/35] pass c                   as rtl      7 words     7 steps 109824 lw   14.03 s  research/experiments/resched/dram-sweep/28.dram-dl-16-16/base.vsm 1728 differ, 0 only official, 0 only board rust ok off_rust differ(L1BM,L2BM,LM0) vs_rust pass
+[25/35] pass b                   as rtl      8 words     8 steps 109824 lw   25.67 s  research/experiments/resched/dram-sweep/29.dram-ul-16-16/base.vsm  rust ok off_rust same vs_rust pass
+[26/35] pass b                   as rtl     10 words    10 steps 109824 lw   13.41 s  research/experiments/resched/dram-sweep/30.dram-dl-256/base.vsm  rust ok off_rust same vs_rust pass
+[27/35] pass b                   as rtl      7 words     7 steps 109824 lw   25.75 s  research/experiments/resched/dram-sweep/31.dram-ul-256/base.vsm  rust ok off_rust same vs_rust pass
+[28/35] pass b                   as rtl      7 words     7 steps 109824 lw   14.15 s  research/experiments/resched/mnist-small/15.onehot-mini/base.vsm  rust ok off_rust same vs_rust pass
+[29/35] pass b                   as rtl      4 words     4 steps 109824 lw   16.33 s  research/experiments/resched/mnist-small/7.sumcol-mini/s4_l1bm.vsm  rust ok off_rust same vs_rust pass
+[30/35] pass b                   as rtl      7 words     7 steps 109824 lw   26.01 s  research/experiments/resched/small-alu/24.log2/d7.vsm  rust ok off_rust same vs_rust pass
+[31/35] pass b                   as rtl      9 words     9 steps 109824 lw   50.47 s  research/experiments/resched/small-alu/7.mul2/d9.vsm  rust ok off_rust same vs_rust pass
+[32/35] pass b                   as rtl      8 words     8 steps 109824 lw   13.20 s  research/preliminary/fizzbuzz-delivery/vsm/delivery_tail.vsm  rust ok off_rust same vs_rust pass
+[33/35] pass b                   as rtl      1 words     1 steps 109824 lw   13.32 s  research/preliminary/fizzbuzz-delivery/vsm/mvp16384.vsm  rust ok off_rust same vs_rust pass
+[34/35] pass c                   as rtl      9 words     9 steps 109824 lw   13.62 s  research/preliminary/fizzbuzz-delivery/vsm/nine_word.vsm 4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[35/35] pass c                   as rtl     47 words    47 steps 109824 lw   18.29 s  solutions/02_fable_47.vsm 4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+# 35 programs in 853 s; link: crc_err 0 frame_err 0 overrun 0 timeout 0, host retries 0
+# pass 33/35 (official or the zero-rule Rust run); as the RTL simulation 35/35

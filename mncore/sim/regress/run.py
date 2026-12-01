@@ -624,7 +624,7 @@ def tb_defines(defines=()) -> list:
 def compile_sim(log, defines=(), backend="iverilog", jobs=None) -> "simexec.Sim":
     """tb_core of the configuration on the backend (WP43: iverilog or verilator)."""
     files, cfg = simrun.parse_files(UNIT)
-    return simexec.compile_sim(backend, files, cfg, tb_defines(defines), BUILD, log, jobs=jobs)
+    return simexec.compile_sim(backend, EXTRA_FILES + files, cfg, tb_defines(defines), BUILD, log, jobs=jobs)
 
 
 def compile_tb(log, defines=()) -> Path:
@@ -880,11 +880,18 @@ def parser() -> argparse.ArgumentParser:
     return ap
 
 
+EXTRA_FILES: list = []        # RTL files the unit's list does not have (WP39, setup)
+
+
 def setup(a) -> None:
+    global EXTRA_FILES
     if a.vpe:
         configure_vpe(a.vpe, a.lm_aw, a.vpe_units)
     else:
         configure(a.pes, a.m2)
+    # WP39 (M3: --vpe 16 --define TB_UX=3): the shared micro-coded unit of mn_core UX = 1 / 2 / 3
+    EXTRA_FILES = (["mncore/rtl/fpu/mn_ux_rom.v", "mncore/rtl/fpu/mn_ux.v"]
+                   if any(d.startswith("TB_UX=") and d != "TB_UX=0" for d in a.define) else [])
 
 
 def init_worker(argv) -> None:

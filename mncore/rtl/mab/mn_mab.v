@@ -50,6 +50,11 @@
 //     mn_vpe checks the ranges of all the virtual MABs this way before any of them writes.
 //   nochk: leave out the check-only pass unless the word needs it for its data (xchk: msl / msr / bfn /
 //     bfe, matrix MAU); mn_vpe sets it for the MABs after the first when the ranges are already known.
+//
+// UX = 1 (WP39, M3): mn_pe_core runs the FP ALU and the MAU on the shared micro-coded unit mn_ux, and the
+// block-float conversion of a cycle runs there too (instead of mn_fp_alu_bfn): the x of PE 0..3 go from the
+// exchange buffer into the unit's registers R0..R15 (a word per clock), the unit converts them and gives
+// the 4 results back one at a time (its yields), which replace the x in the buffer. Needs BFN = 1.
 `default_nettype none
 module mn_mab #(
     parameter LM_AW  = 8,
@@ -62,6 +67,7 @@ module mn_mab #(
     parameter BM     = 0,   // N_PE = 4: the L1BM / L2BM units of mn_core (WP37)
     parameter VPE    = 0,   // N_PE = 4: the virtual PEs (WP34, see above)
     parameter LBS    = 0,   // BM: $lbf from the L1BM unit's BSRAM (mn_l1bm BS = 1; mn_pe_core LBS)
+    parameter UX     = 0,   // 1: the shared unit mn_ux for the FP ALU, the MAU and bfn / bfe (WP39, see above)
     parameter [19:0] LM_BASE  = 20'hC0000,   // VPE: SDRAM bases of the LM / GRF (mn_vpe_store)
     parameter [19:0] GRF_BASE = 20'hA0000,
     parameter integer POS_N = 0,   // chip coordinates of the MAB (contract 06 section 3)
@@ -127,6 +133,14 @@ module mn_mab #(
     output wire [63:0]  vs_req_wdata,
     output wire [7:0]   vs_req_wmask,
     input  wire         vs_rsp_valid,
+    // ---- UX = 3 (WP39): the L1BM reductions on the unit (mn_pe_core rx_*; the result is the unit's za[63:0])
+    input  wire         rx_start,
+    input  wire [22:0]  rx_job,
+    output wire         rx_busy,
+    output wire         rx_done,
+    output wire [63:0]  rx_res,
+    output wire [4:0]   rx_idx,
+    input  wire [63:0]  rx_val,
     input  wire [63:0]  vs_rsp_rdata
 );
     wire         c_start, c_ready, c_done;
@@ -147,9 +161,19 @@ module mn_mab #(
     wire [127:0] mt_y, mw_b, mt_z, mr_val, fr_val;
     wire [7:0]   mr_hen, ma_hen;
     wire [3:0]   mt_flags;
+    // the shared unit's port for the block-float conversion (UX)
+    wire         bx_we, bx_start, bx_busy, bx_done, bx_yield, bx_yack;
+    wire [4:0]   bx_addr;
+    wire [31:0]  bx_wdata;
+    wire [127:0] bx_z;
+    assign rx_res = bx_z[63:0];
+    /* verilator lint_off UNUSEDSIGNAL */
+    // the unit's answers are read only with UX (block float: bx_*; UX = 3: rx_res)
+    wire         unused_bx = ^{bx_busy, bx_done, bx_yield, bx_z};
+    /* verilator lint_on UNUSEDSIGNAL */
 
     mn_pe_core #(.LM_AW(LM_AW), .GRF_AW(GRF_AW), .FPALU(FPALU), .MAU(MAU), .N_PE(N_PE), .BFN(BFN),
-                 .MAT(MAT), .BM(BM), .VPE(VPE), .LBS(LBS), .LM_BASE(LM_BASE), .GRF_BASE(GRF_BASE),
+                 .MAT(MAT), .BM(BM), .VPE(VPE), .LBS(LBS), .UX(UX), .LM_BASE(LM_BASE), .GRF_BASE(GRF_BASE),
                  .POS_N(POS_N), .POS_C(POS_C), .POS_B(POS_B), .POS_M(POS_M), .POS_P(POS_P)) u_pe (
         .clk(clk), .rst(rst),
         .start(c_start), .ready(c_ready), .jw(jw), .pe(c_pe), .vm(vm), .rd_only(c_rdo),
@@ -169,6 +193,10 @@ module mn_mab #(
         .ls_we(ls_we), .ls_cycle(ls_cycle), .ls_data(ls_data),
         .lr_req(lr_req), .lr_ready(lr_ready), .lr_cycle(lr_cycle), .lr_valid(lr_valid), .lr_data(lr_data),
         .lb_rcycle(lb_rcycle), .lb_rdata(lb_rdata), .lb_we(lb_we), .lb_wcycle(lb_wcycle), .lb_wdata(lb_wdata),
+        .bx_we(bx_we), .bx_addr(bx_addr), .bx_wdata(bx_wdata), .bx_start(bx_start), .bx_busy(bx_busy),
+        .bx_done(bx_done), .bx_yield(bx_yield), .bx_z(bx_z), .bx_yack(bx_yack),
+        .rx_start(rx_start), .rx_job(rx_job), .rx_busy(rx_busy), .rx_done(rx_done), .rx_idx(rx_idx),
+        .rx_val(rx_val),
         .hp_req_valid(hp_req_valid), .hp_req_ready(hp_req_ready), .hp_req_we(hp_req_we), .hp_pe(hp_pe),
         .hp_req_space(hp_req_space), .hp_req_addr(hp_req_addr), .hp_req_wdata(hp_req_wdata),
         .hp_req_wmask(hp_req_wmask), .hp_req_err(hp_req_err),
@@ -223,8 +251,14 @@ module mn_mab #(
             assign xz_z     = 128'd0;
             assign ugo      = start & c_ready;
             assign cur_pe   = 2'd0;
+            assign bx_we    = 1'b0;
+            assign bx_addr  = 5'd0;
+            assign bx_wdata = 32'd0;
+            assign bx_start = 1'b0;
+            assign bx_yack  = 1'b0;
             /* verilator lint_off UNUSEDSIGNAL */
-            wire unused_one = ^{xpe_op, prechk, xg_valid, xg_cycle, xg_x, xz_cycle, mat_busy, xchk, chk_only, nochk};
+            wire unused_one = ^{xpe_op, prechk, xg_valid, xg_cycle, xg_x, xz_cycle, mat_busy, xchk, chk_only, nochk,
+                                bx_busy, bx_done, bx_yield, bx_z};
             /* verilator lint_on UNUSEDSIGNAL */
         end else begin : g_mab
             localparam XW = (BFN != 0) ? 128 : 64;   // exchange buffer width
@@ -353,7 +387,65 @@ module mn_mab #(
             assign xb_ra = (m == M_BF) ? bf_ra : {src, xz_cycle};
 
             // ---------------------------------------------------------- block float (bfn / bfe)
-            if (BFN != 0) begin : g_bfn
+            if (UX != 0) begin : g_bfnux
+                // on the shared unit (WP39): per cycle bc, the x of PE 0..3 into R0..R15 (bs 0, word bw per
+                // clock), start (bs 1), the 4 results into the buffer at the unit's yields (bs 2) until its done,
+                // the next cycle (bs 3)
+                assign xz_z = (op_q == 2'd3) ? xb_rd : {xb_rd[127:64], 64'd0};
+                reg  [1:0] bs, bc, bk;
+                reg  [3:0] bw;
+                reg [31:0] bword;
+                always @* begin
+                    case (bw[1:0])
+                        2'd0:    bword = xb_rd[127:96];
+                        2'd1:    bword = xb_rd[95:64];
+                        2'd2:    bword = xb_rd[63:32];
+                        default: bword = xb_rd[31:0];
+                    endcase
+                end
+                assign bf_ra    = {bw[3:2], bc};
+                assign bx_we    = (m == M_BF) & (bs == 2'd0);
+                assign bx_addr  = {1'b0, bw};
+                assign bx_wdata = bword;
+                assign bx_start = (m == M_BF) & (bs == 2'd1) & ~bx_busy;
+                assign bf_we    = (m == M_BF) & (bs == 2'd2) & bx_yield;
+                assign bx_yack  = bf_we;
+                assign bf_wa    = {bk, bc};
+                assign bf_wd    = bx_z;
+                assign bf_fin   = (m == M_BF) & (bs == 2'd3) & (bc == 2'd3);
+                always @(posedge clk) begin
+                    if (rst) begin
+                        bs <= 2'd0;
+                        bc <= 2'd0;
+                        bk <= 2'd0;
+                        bw <= 4'd0;
+                    end else if (m == M_BF) begin
+                        case (bs)
+                            2'd0: begin
+                                bw <= bw + 4'd1;
+                                if (bw == 4'd15) bs <= 2'd1;
+                            end
+                            2'd1: if (~bx_busy) begin
+                                bk <= 2'd0;
+                                bs <= 2'd2;
+                            end
+                            2'd2: begin
+                                if (bf_we) bk <= bk + 2'd1;
+                                if (bx_done) bs <= 2'd3;
+                            end
+                            default: begin
+                                bc <= bc + 2'd1;
+                                bw <= 4'd0;
+                                bs <= 2'd0;
+                            end
+                        endcase
+                    end else begin
+                        bs <= 2'd0;
+                        bc <= 2'd0;
+                        bw <= 4'd0;
+                    end
+                end
+            end else if (BFN != 0) begin : g_bfn
                 // msl / msr: {MSB long word of x, 0}; bfn / bfe: the result
                 assign xz_z = (op_q == 2'd3) ? xb_rd : {xb_rd[127:64], 64'd0};
                 // per cycle bc: load x of PE 0..2 into stg (bs 0..2), issue with PE 3 straight
@@ -373,6 +465,11 @@ module mn_mab #(
                 assign bf_wa  = {bk, bc};
                 assign bf_wd  = bf_z[128*bk +: 128];
                 assign bf_fin = (m == M_BF) & (bs == 3'd6) & (bc == 2'd3);
+                assign bx_we    = 1'b0;
+                assign bx_addr  = 5'd0;
+                assign bx_wdata = 32'd0;
+                assign bx_start = 1'b0;
+                assign bx_yack  = 1'b0;
                 mn_fp_alu_bfn #(.RND(0)) u_bfn (
                     .clk(clk), .rst(rst), .in_valid(bf_iv), .in_ready(bf_ir),
                     .pe_aluc_dmode(jw[425-145 -: 2]), .pe_aluc_aluop(jw[425-147 -: 5]),
@@ -427,6 +524,11 @@ module mn_mab #(
                 assign bf_ra  = 4'd0;
                 assign bf_wd  = {XW{1'b0}};
                 assign bf_fin = 1'b1;
+                assign bx_we    = 1'b0;
+                assign bx_addr  = 5'd0;
+                assign bx_wdata = 32'd0;
+                assign bx_start = 1'b0;
+                assign bx_yack  = 1'b0;
             end
         end
     endgenerate

@@ -44,7 +44,9 @@ module mn_vpe #(
     parameter [19:0] GRF_BASE = 20'hA0000,   // the VPE region of the SDRAM (aligned bases)
     parameter [19:0] CTX_BASE = 20'hA8000,
     parameter [19:0] LM_BASE  = 20'hC0000,
-    parameter CXALL  = 0           // 1: load / save T, BAR, $aluf, $mauf around every MAB pass (a check)
+    parameter CXALL  = 0,          // 1: load / save T, BAR, $aluf, $mauf around every MAB pass (a check)
+    parameter UX     = 0           // 1: the FP ALU, the MAU and bfn / bfe on the shared unit mn_ux (WP39;
+                                   // 2: also the integer ALU; 3: also the L1BM reductions, rx_*)
 ) (
     input  wire         clk,
     input  wire         rst,
@@ -103,7 +105,15 @@ module mn_vpe #(
     output wire [63:0]  sd_req_wdata,
     output wire [7:0]   sd_req_wmask,
     input  wire         sd_rsp_valid,
-    input  wire [63:0]  sd_rsp_rdata
+    input  wire [63:0]  sd_rsp_rdata,
+    // ---- UX = 3 (WP39): the L1BM reductions on the unit (mn_pe_core rx_*; the result is the unit's za[63:0])
+    input  wire         rx_start,
+    input  wire [22:0]  rx_job,
+    output wire         rx_busy,
+    output wire         rx_done,
+    output wire [63:0]  rx_res,
+    output wire [4:0]   rx_idx,
+    input  wire [63:0]  rx_val
 );
     localparam [31:0] LAST32 = N_MAB - 1;
     localparam [3:0]  LAST   = LAST32[3:0];
@@ -143,7 +153,7 @@ module mn_vpe #(
     wire [7:0]  vs_wmask;
     // with more than one MAB the L1BM unit keeps $lbf in BSRAM (mn_core: mn_l1bm BS = 1)
     mn_mab #(.LM_AW(LM_AW), .GRF_AW(GRF_AW), .FPALU(FPALU), .MAU(MAU), .N_PE(4), .BFN(BFN), .MAT(MAT),
-             .BM(BM), .VPE(1), .LBS((N_MAB > 1) ? 1 : 0), .LM_BASE(LM_BASE), .GRF_BASE(GRF_BASE),
+             .BM(BM), .VPE(1), .LBS((N_MAB > 1) ? 1 : 0), .UX(UX), .LM_BASE(LM_BASE), .GRF_BASE(GRF_BASE),
              .POS_N(POS_N), .POS_C(POS_C), .POS_B(POS_B), .POS_M(POS_M), .POS_P(0)) u_mab (
         .clk(clk), .rst(rst),
         .start((v == V_GO) & m_ready), .ready(m_ready), .jw(jw), .vm(vm), .chk_only(gpass),
@@ -156,6 +166,8 @@ module mn_vpe #(
         .lr_req(lr_req), .lr_ready(lr_ready), .lr_cycle(lr_cycle), .lr_valid(lr_valid), .lr_data(lr_data),
         .lb_rcycle(lb_rcycle), .lb_rdata(lb_rdata), .lb_we(lb_we), .lb_wcycle(lb_wcycle),
         .lb_wdata(lb_wdata),
+        .rx_start(rx_start), .rx_job(rx_job), .rx_busy(rx_busy), .rx_done(rx_done), .rx_res(rx_res),
+        .rx_idx(rx_idx), .rx_val(rx_val),
         .hp_req_valid(mh_valid), .hp_req_ready(mh_ready), .hp_req_we(mh_we), .hp_pe(mh_pe),
         .hp_req_space(mh_space), .hp_req_addr(mh_addr), .hp_req_wdata(mh_wdata), .hp_req_wmask(mh_mask),
         .hp_req_err(mh_err), .hp_rsp_valid(mh_rsp), .hp_rsp_rdata(mh_rdata),

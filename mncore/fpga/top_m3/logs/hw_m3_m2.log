@@ -1,0 +1,154 @@
+# hwrun vpe 2026-12-01 17:11:24: design 0x07, 27000000 Hz, 2000000 baud, imem 512, topo (1, 1, 1, 16, 4), LM 2048, units L1BM / L2BM / MV, FPALU=1 MAU=1 BFN=1 REPLICA=0, rtl table vpe16_lm11/results_TB_UX3.tsv (811 rows), 247 programs
+[1/247] pass b                   as rtl     29 words    29 steps 109824 lw  232.52 s  docs/mnist-golf/submissions/12.divrow-vec.vsm  rust ok off_rust same vs_rust pass
+[2/247] pass b                   as rtl     16 words    16 steps 109824 lw   41.53 s  docs/mnist-golf/submissions/14.exp.vsm  rust ok off_rust same vs_rust pass
+[3/247] pass b                   as rtl      7 words     7 steps 109824 lw   45.18 s  docs/mnist-golf/submissions/15.onehot-mini.vsm  rust ok off_rust same vs_rust pass
+[4/247] pass b                   as rtl     24 words    24 steps 109824 lw  148.92 s  docs/mnist-golf/submissions/16.onehot.vsm  rust ok off_rust same vs_rust pass
+[5/247] pass b                   as rtl      5 words     5 steps 109824 lw   39.04 s  docs/mnist-golf/submissions/17.dram-dl-256-16.vsm  rust ok off_rust same vs_rust pass
+[6/247] pass c                   as rtl      6 words     6 steps 109824 lw   77.72 s  docs/mnist-golf/submissions/18.dram-ul-256-16.vsm 704 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[7/247] pass b                   as rtl     19 words    19 steps 109824 lw   52.27 s  docs/mnist-golf/submissions/19.dram-dl-256-16p.vsm  rust ok off_rust same vs_rust pass
+[8/247] pass c                   as rtl     10 words    10 steps 109824 lw  151.68 s  docs/mnist-golf/submissions/20.dram-ul-256-16p.vsm 896 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[9/247] pass b                   as rtl     12 words    12 steps 109824 lw   24.03 s  docs/mnist-golf/submissions/21.dram-dl-256-16-l2b.vsm  rust ok off_rust same vs_rust pass
+[10/247] pass b                   as rtl      8 words     8 steps 109824 lw   22.78 s  docs/mnist-golf/submissions/22.dram-dl-1024-16.vsm  rust ok off_rust same vs_rust pass
+[11/247] E_RANGE as rust          as rtl     68 words     0 steps      0 lw    3.92 s  docs/mnist-golf/submissions/23.dram-dl-256-1024.vsm word 0 at word 0
+[12/247] pass b                   as rtl      4 words     4 steps 109824 lw   21.36 s  docs/mnist-golf/submissions/24.dram-dl-16.vsm  rust ok off_rust same vs_rust pass
+[13/247] pass c                   as rtl      4 words     4 steps 109824 lw   21.68 s  docs/mnist-golf/submissions/25.dram-ul-16.vsm 112 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[14/247] E_RANGE as rust          as rtl     39 words     4 steps      0 lw    0.35 s  docs/mnist-golf/submissions/26.dram-dl-16-1024.vsm word 4 at word 4
+[15/247] pass c                   as rtl     13 words    13 steps 109824 lw   54.10 s  docs/mnist-golf/submissions/27.dram-ul-16-1024.vsm 2816 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[16/247] pass c                   as rtl      7 words     7 steps 109824 lw   29.22 s  docs/mnist-golf/submissions/28.dram-dl-16-16.vsm 1728 differ, 0 only official, 0 only board rust ok off_rust differ(L1BM,L2BM,LM0) vs_rust pass
+[17/247] pass b                   as rtl      8 words     8 steps 109824 lw   52.37 s  docs/mnist-golf/submissions/29.dram-ul-16-16.vsm  rust ok off_rust same vs_rust pass
+[18/247] pass b                   as rtl     10 words    10 steps 109824 lw   21.76 s  docs/mnist-golf/submissions/30.dram-dl-256.vsm  rust ok off_rust same vs_rust pass
+[19/247] pass b                   as rtl      7 words     7 steps 109824 lw   38.75 s  docs/mnist-golf/submissions/31.dram-ul-256.vsm  rust ok off_rust same vs_rust pass
+[20/247] pass b                   as rtl     24 words    24 steps 109824 lw  134.90 s  docs/mnist-golf/submissions/6.subrow-vec.vsm  rust ok off_rust same vs_rust pass
+[21/247] pass c                   as rtl      8 words     8 steps 109824 lw   23.85 s  docs/mnist-golf/submissions/8.sumcol.vsm 24 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[22/247] pass c                   as rtl     21 words    21 steps 109824 lw  103.36 s  mncompile/benchmarks/results/11.square-sum/kernel.vsm 72 differ, 0 only official, 0 only board rust ok off_rust differ(L1BM,L2BM,LM1) vs_rust pass
+[23/247] pass b                   as rtl     56 words    56 steps 109824 lw  128.89 s  mncompile/benchmarks/results/12.divrow-vec/kernel.vsm  rust ok off_rust same vs_rust pass
+[24/247] pass c                   as rtl     43 words    43 steps 118016 lw  189.99 s  mncompile/benchmarks/results/16.count-up/kernel.vsm 17920 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[25/247] pass b                   as rtl     44 words    44 steps 109824 lw   48.31 s  mncompile/benchmarks/results/16.onehot/kernel.vsm  rust ok off_rust same vs_rust pass
+[26/247] pass b                   as rtl      5 words     5 steps 109824 lw   19.25 s  mncompile/benchmarks/results/17.dram-dl-256-16/kernel.vsm  rust ok off_rust same vs_rust pass
+[27/247] pass b                   as rtl     45 words    45 steps 109824 lw   30.78 s  mncompile/benchmarks/results/17.transpose-mab/kernel.vsm  rust ok off_rust same vs_rust pass
+[28/247] pass c                   as rtl      6 words     6 steps 109824 lw   30.55 s  mncompile/benchmarks/results/18.dram-ul-256-16/kernel.vsm 704 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[29/247] pass b                   as rtl     30 words    30 steps 109824 lw   34.86 s  mncompile/benchmarks/results/18.inversion-small/kernel.vsm  rust ok off_rust same vs_rust pass
+[30/247] pass b                   as rtl     25 words    25 steps 109824 lw   25.43 s  mncompile/benchmarks/results/19.dram-dl-256-16p/kernel.vsm  rust ok off_rust same vs_rust pass
+[31/247] pass c                   as rtl     76 words    76 steps 109824 lw   60.37 s  mncompile/benchmarks/results/19.inversion/kernel.vsm 192 differ, 0 only official, 0 only board rust ok off_rust differ(L1BM,L2BM,LM1) vs_rust pass
+[32/247] pass b                   as rtl     16 words    16 steps 109824 lw  112.96 s  mncompile/benchmarks/results/20.dram-ul-256-16p/kernel.vsm  rust ok off_rust same vs_rust pass
+[33/247] pass c                   as rtl    103 words   103 steps 109824 lw   59.66 s  mncompile/benchmarks/results/20.fizzbuzz/kernel.vsm 4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[34/247] pass b                   as rtl     14 words    14 steps 109824 lw   22.76 s  mncompile/benchmarks/results/21.dram-dl-256-16-l2b/kernel.vsm  rust ok off_rust same vs_rust pass
+[35/247] pass c                   as rtl     13 words    13 steps 109824 lw   21.51 s  mncompile/benchmarks/results/21.hello-world/kernel.vsm 280 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[36/247] pass b                   as rtl     10 words    10 steps 109824 lw   21.87 s  mncompile/benchmarks/results/22.dram-dl-1024-16/kernel.vsm  rust ok off_rust same vs_rust pass
+[37/247] E_RANGE as rust          as rtl     74 words     0 steps      0 lw    3.07 s  mncompile/benchmarks/results/23.dram-dl-256-1024/kernel.vsm word 0 at word 0
+[38/247] pass b                   as rtl     12 words    12 steps 109824 lw   25.40 s  mncompile/benchmarks/results/23.fizzbuzz-pe/kernel.vsm  rust ok off_rust same vs_rust pass
+[39/247] pass b                   as rtl      5 words     5 steps 109824 lw   18.53 s  mncompile/benchmarks/results/24.dram-dl-16/kernel.vsm  rust ok off_rust same vs_rust pass
+[40/247] pass c                   as rtl      5 words     5 steps 109824 lw   25.94 s  mncompile/benchmarks/results/25.dram-ul-16/kernel.vsm 280 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[41/247] pass b                   as rtl     27 words    27 steps 109824 lw   27.05 s  mncompile/benchmarks/results/25.hsv2rgb/kernel.vsm  rust ok off_rust same vs_rust pass
+[42/247] E_RANGE as rust          as rtl     44 words     1 steps      0 lw    0.24 s  mncompile/benchmarks/results/26.dram-dl-16-1024/kernel.vsm word 1 at word 1
+[43/247] pass c                   as rtl     18 words    18 steps 109824 lw   50.44 s  mncompile/benchmarks/results/27.dram-ul-16-1024/kernel.vsm 3584 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[44/247] pass c                   as rtl     12 words    12 steps 109824 lw   28.35 s  mncompile/benchmarks/results/28.dram-dl-16-16/kernel.vsm 1728 differ, 0 only official, 0 only board rust ok off_rust differ(L1BM,L2BM,LM0) vs_rust pass
+[45/247] pass b                   as rtl     13 words    13 steps 109824 lw   36.33 s  mncompile/benchmarks/results/29.dram-ul-16-16/kernel.vsm  rust ok off_rust same vs_rust pass
+[46/247] pass b                   as rtl     11 words    11 steps 109824 lw   17.48 s  mncompile/benchmarks/results/30.dram-dl-256/kernel.vsm  rust ok off_rust same vs_rust pass
+[47/247] pass b                   as rtl      9 words     9 steps 109824 lw   39.48 s  mncompile/benchmarks/results/31.dram-ul-256/kernel.vsm  rust ok off_rust same vs_rust pass
+[48/247] pass b                   as rtl     15 words    15 steps 109824 lw   92.57 s  mncompile/benchmarks/results/5.abs/kernel.vsm  rust ok off_rust same vs_rust pass
+[49/247] pass b                   as rtl     35 words    35 steps 109824 lw  128.52 s  mncompile/benchmarks/results/6.subrow-vec/kernel.vsm  rust ok off_rust same vs_rust pass
+[50/247] pass c                   as rtl     12 words    12 steps 109824 lw   25.70 s  mncompile/benchmarks/results/8.sumcol/kernel.vsm 16 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[51/247] pass b                   as rtl     28 words    28 steps 109824 lw  150.81 s  problems/12.divrow-vec/answer.vsm  rust ok off_rust same vs_rust pass
+[52/247] pass b                   as rtl      8 words     8 steps 109824 lw   33.93 s  problems/13.exp-low-prec/answer.vsm  rust ok off_rust same vs_rust pass
+[53/247] pass b                   as rtl     14 words    14 steps 109824 lw   28.19 s  problems/14.exp/answer.vsm  rust ok off_rust same vs_rust pass
+[54/247] pass b                   as rtl      7 words     7 steps 109824 lw   20.21 s  problems/15.onehot-mini/answer.vsm  rust ok off_rust same vs_rust pass
+[55/247] pass b                   as rtl     24 words    24 steps 109824 lw   45.26 s  problems/16.onehot/answer.vsm  rust ok off_rust same vs_rust pass
+[56/247] pass b                   as rtl      5 words     5 steps 109824 lw   19.53 s  problems/17.dram-dl-256-16/answer.vsm  rust ok off_rust same vs_rust pass
+[57/247] pass b                   as rtl      5 words     5 steps 109824 lw   20.46 s  problems/17.dram-dl-256-16/main.vsm  rust ok off_rust same vs_rust pass
+[58/247] pass c                   as rtl      6 words     6 steps 109824 lw   29.82 s  problems/18.dram-ul-256-16/answer.vsm 704 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[59/247] pass c                   as rtl      6 words     6 steps 109824 lw   29.94 s  problems/18.dram-ul-256-16/main.vsm 704 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[60/247] pass b                   as rtl     19 words    19 steps 109824 lw   25.01 s  problems/19.dram-dl-256-16p/answer.vsm  rust ok off_rust same vs_rust pass
+[61/247] pass b                   as rtl     25 words    25 steps 109824 lw   28.23 s  problems/19.dram-dl-256-16p/main.vsm  rust ok off_rust same vs_rust pass
+[62/247] pass c                   as rtl     10 words    10 steps 109824 lw  120.97 s  problems/20.dram-ul-256-16p/answer.vsm 896 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[63/247] pass b                   as rtl     26 words    26 steps 109824 lw  104.84 s  problems/20.dram-ul-256-16p/main.vsm  rust ok off_rust same vs_rust pass
+[64/247] pass b                   as rtl     12 words    12 steps 109824 lw   19.44 s  problems/21.dram-dl-256-16-l2b/answer.vsm  rust ok off_rust same vs_rust pass
+[65/247] pass b                   as rtl     14 words    14 steps 109824 lw   22.44 s  problems/21.dram-dl-256-16-l2b/main.vsm  rust ok off_rust same vs_rust pass
+[66/247] pass b                   as rtl      8 words     8 steps 109824 lw   21.08 s  problems/22.dram-dl-1024-16/answer.vsm  rust ok off_rust same vs_rust pass
+[67/247] pass b                   as rtl     10 words    10 steps 109824 lw   24.21 s  problems/22.dram-dl-1024-16/main.vsm  rust ok off_rust same vs_rust pass
+[68/247] E_RANGE as rust          as rtl     68 words     0 steps      0 lw    3.09 s  problems/23.dram-dl-256-1024/answer.vsm word 0 at word 0
+[69/247] E_RANGE as rust          as rtl     74 words     0 steps      0 lw    2.97 s  problems/23.dram-dl-256-1024/main.vsm word 0 at word 0
+[70/247] pass b                   as rtl      3 words     3 steps 109824 lw   19.75 s  problems/24.dram-dl-16/answer.vsm  rust ok off_rust same vs_rust pass
+[71/247] pass b                   as rtl      5 words     5 steps 109824 lw   19.50 s  problems/24.dram-dl-16/main.vsm  rust ok off_rust same vs_rust pass
+[72/247] pass c                   as rtl      4 words     4 steps 109824 lw   23.30 s  problems/25.dram-ul-16/answer.vsm 112 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[73/247] pass c                   as rtl      5 words     5 steps 109824 lw   22.60 s  problems/25.dram-ul-16/main.vsm 112 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[74/247] E_RANGE as rust          as rtl     39 words     4 steps      0 lw    0.28 s  problems/26.dram-dl-16-1024/answer.vsm word 4 at word 4
+[75/247] E_RANGE as rust          as rtl     41 words     4 steps      0 lw    0.33 s  problems/26.dram-dl-16-1024/main.vsm word 4 at word 4
+[76/247] pass c                   as rtl     13 words    13 steps 109824 lw   52.13 s  problems/27.dram-ul-16-1024/answer.vsm 2816 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[77/247] E_RANGE as rust          as rtl     41 words    12 steps      0 lw   13.05 s  problems/27.dram-ul-16-1024/main.vsm word 12 at word 12
+[78/247] pass c                   as rtl      7 words     7 steps 109824 lw   23.07 s  problems/28.dram-dl-16-16/answer.vsm 1728 differ, 0 only official, 0 only board rust ok off_rust differ(L1BM,L2BM,LM0) vs_rust pass
+[79/247] pass c                   as rtl     13 words    13 steps 109824 lw   22.00 s  problems/28.dram-dl-16-16/main.vsm 1728 differ, 0 only official, 0 only board rust ok off_rust differ(L1BM,L2BM,LM0) vs_rust pass
+[80/247] pass b                   as rtl      8 words     8 steps 109824 lw   50.23 s  problems/29.dram-ul-16-16/answer.vsm  rust ok off_rust same vs_rust pass
+[81/247] pass b                   as rtl      8 words     8 steps 109824 lw   49.13 s  problems/29.dram-ul-16-16/improved.vsm  rust ok off_rust same vs_rust pass
+[82/247] pass b                   as rtl     13 words    13 steps 109824 lw   40.62 s  problems/29.dram-ul-16-16/main.vsm  rust ok off_rust same vs_rust pass
+[83/247] pass b                   as rtl     10 words    10 steps 109824 lw   21.34 s  problems/30.dram-dl-256/answer.vsm  rust ok off_rust same vs_rust pass
+[84/247] pass b                   as rtl     11 words    11 steps 109824 lw   24.02 s  problems/30.dram-dl-256/main.vsm  rust ok off_rust same vs_rust pass
+[85/247] pass b                   as rtl      7 words     7 steps 109824 lw   56.93 s  problems/31.dram-ul-256/answer.vsm  rust ok off_rust same vs_rust pass
+[86/247] pass b                   as rtl     22 words    22 steps 109824 lw  167.09 s  problems/6.subrow-vec/answer.vsm  rust ok off_rust same vs_rust pass
+[87/247] pass c                   as rtl      6 words     6 steps 109824 lw   34.33 s  problems/8.sumcol/answer.vsm 16 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[88/247] pass c                   as rtl     11 words    11 steps 109824 lw   36.97 s  problems/8.sumcol/main.vsm 32 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[89/247] pass b                   as rtl     11 words    11 steps 109824 lw  126.71 s  problems/challenge/11.square-sum/answer.vsm  rust ok off_rust same vs_rust pass
+[90/247] pass b                   as rtl     11 words    11 steps 109824 lw  165.37 s  problems/challenge/11.square-sum/main.vsm  rust ok off_rust same vs_rust pass
+[91/247] pass b                   as rtl      8 words     8 steps 109824 lw   75.98 s  problems/challenge/13.mod3/answer.vsm  rust ok off_rust same vs_rust pass
+[92/247] pass b                   as rtl      8 words     8 steps 109824 lw   68.82 s  problems/challenge/13.mod3/main.vsm  rust ok off_rust same vs_rust pass
+[93/247] E_RANGE as rust          as rtl     21 words     1 steps      0 lw    0.15 s  problems/challenge/16.count-up/answer.vsm word 1 at word 1
+[94/247] E_RANGE as rust          as rtl     21 words     1 steps      0 lw    0.07 s  problems/challenge/16.count-up/main.vsm word 1 at word 1
+[95/247] E_RANGE as rust          as rtl     15 words     7 steps      0 lw   15.58 s  problems/challenge/17.transpose-mab/answer.vsm word 7 at word 7
+[96/247] E_RANGE as rust          as rtl     15 words     7 steps      0 lw   19.04 s  problems/challenge/17.transpose-mab/main.vsm word 7 at word 7
+[97/247] pass c                   as rtl     31 words    31 steps 109824 lw  118.08 s  problems/challenge/19.inversion/answer.vsm 192 differ, 0 only official, 0 only board rust ok off_rust differ(L1BM,L2BM,LM1) vs_rust pass
+[98/247] pass c                   as rtl     31 words    31 steps 109824 lw  135.06 s  problems/challenge/19.inversion/main.vsm 192 differ, 0 only official, 0 only board rust ok off_rust differ(L1BM,L2BM,LM1) vs_rust pass
+[99/247] pass c                   as rtl     47 words    47 steps 109824 lw  111.34 s  problems/challenge/20.fizzbuzz/answer.vsm 4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[100/247] E_RANGE                  as rtl    100 words    98 steps      0 lw    0.47 s  problems/challenge/20.fizzbuzz/lpha100.vsm word 98 at word 98
+[101/247] pass c                   as rtl      9 words     9 steps 109824 lw   24.75 s  problems/challenge/21.hello-world/answer.vsm 8 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[102/247] pass c                   as rtl      9 words     9 steps 109824 lw   21.22 s  problems/challenge/21.hello-world/main.vsm 8 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[103/247] pass b                   as rtl      9 words     9 steps 109824 lw   29.94 s  problems/challenge/23.fizzbuzz-pe/answer.vsm  rust ok off_rust same vs_rust pass
+[104/247] pass b                   as rtl      9 words     9 steps 109824 lw   56.19 s  problems/challenge/23.fizzbuzz-pe/main.vsm  rust ok off_rust same vs_rust pass
+[105/247] pass b                   as rtl      7 words     7 steps 109824 lw   83.96 s  problems/challenge/24.log2/answer.vsm  rust ok off_rust same vs_rust pass
+[106/247] pass b                   as rtl      7 words     7 steps 109824 lw   61.76 s  problems/challenge/24.log2/main.vsm  rust ok off_rust same vs_rust pass
+[107/247] pass b                   as rtl     12 words    12 steps 109824 lw   69.31 s  problems/challenge/25.hsv2rgb/answer.vsm  rust ok off_rust same vs_rust pass
+[108/247] pass b                   as rtl     12 words    12 steps 109824 lw   80.30 s  problems/challenge/25.hsv2rgb/main.vsm  rust ok off_rust same vs_rust pass
+[109/247] pass b                   as rtl     13 words    13 steps 109824 lw  123.25 s  problems/challenge/5.abs/answer.vsm  rust ok off_rust same vs_rust pass
+[110/247] pass b                   as rtl     13 words    13 steps 109824 lw  112.12 s  problems/challenge/5.abs/main.vsm  rust ok off_rust same vs_rust pass
+[111/247] pass b                   as rtl     14 words    14 steps 109824 lw  131.25 s  problems/challenge/6.fadd-mul/answer.vsm  rust ok off_rust same vs_rust pass
+[112/247] pass b                   as rtl     14 words    14 steps 109824 lw  130.00 s  problems/challenge/6.fadd-mul/main.vsm  rust ok off_rust same vs_rust pass
+[113/247] pass b                   as rtl      9 words     9 steps 109824 lw  101.59 s  problems/challenge/7.mul2/answer.vsm  rust ok off_rust same vs_rust pass
+[114/247] pass b                   as rtl      9 words     9 steps 109824 lw   91.57 s  problems/challenge/7.mul2/main.vsm  rust ok off_rust same vs_rust pass
+[115/247] pass b                   as rtl      4 words     4 steps 109824 lw   25.07 s  proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/30-lbf-valid.vsm  rust ok off_rust same vs_rust pass
+[116/247] pass b                   as rtl      7 words     7 steps 109824 lw   24.32 s  proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/31-lbf-nop.vsm  rust ok off_rust same vs_rust pass
+[117/247] pass b                   as rtl      5 words     5 steps 109824 lw   26.16 s  proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/32-lbf-noforward.vsm  rust ok off_rust same vs_rust pass
+[118/247] pass b                   as rtl      5 words     5 steps 109824 lw   28.03 s  proofs_lean/evidence/forwarding/initial-uniform-assumption/programs/33-lbf-noforward-alu.vsm  rust ok off_rust same vs_rust pass
+[119/247] pass b                   as rtl      4 words     4 steps 109824 lw   26.96 s  proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/30-lbf-valid.vsm  rust ok off_rust same vs_rust pass
+[120/247] pass b                   as rtl      7 words     7 steps 109824 lw   24.51 s  proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/31-lbf-nop.vsm  rust ok off_rust same vs_rust pass
+[121/247] pass b                   as rtl      4 words     4 steps 109824 lw   26.61 s  proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/31-lbf-valid.vsm  rust ok off_rust same vs_rust pass
+[122/247] pass b                   as rtl      5 words     5 steps 109824 lw   22.74 s  proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/32-lbf-noforward.vsm  rust ok off_rust same vs_rust pass
+[123/247] pass b                   as rtl      7 words     7 steps 109824 lw   21.75 s  proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/32-lbf-nop.vsm  rust ok off_rust same vs_rust pass
+[124/247] pass b                   as rtl      5 words     5 steps 109824 lw   27.79 s  proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/33-lbf-noforward-alu.vsm  rust ok off_rust same vs_rust pass
+[125/247] pass b                   as rtl      5 words     5 steps 109824 lw   23.50 s  proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/33-lbf-noforward.vsm  rust ok off_rust same vs_rust pass
+[126/247] pass b                   as rtl      5 words     5 steps 109824 lw   23.60 s  proofs_lean/evidence/forwarding/matrix-retention-assumption/programs/34-lbf-noforward-alu.vsm  rust ok off_rust same vs_rust pass
+[127/247] pass b                   as rtl      4 words     4 steps 109824 lw   23.98 s  proofs_lean/evidence/forwarding/programs/33-lbf-valid.vsm  rust ok off_rust same vs_rust pass
+[128/247] pass b                   as rtl      7 words     7 steps 109824 lw   21.62 s  proofs_lean/evidence/forwarding/programs/34-lbf-nop.vsm  rust ok off_rust same vs_rust pass
+[129/247] pass b                   as rtl      5 words     5 steps 109824 lw   22.03 s  proofs_lean/evidence/forwarding/programs/35-lbf-noforward.vsm  rust ok off_rust same vs_rust pass
+[130/247] pass b                   as rtl      5 words     5 steps 109824 lw   18.67 s  proofs_lean/evidence/forwarding/programs/36-lbf-noforward-alu.vsm  rust ok off_rust same vs_rust pass
+[131/247] pass b                   as rtl      4 words     4 steps 109824 lw   21.67 s  proofs_lean/evidence/lbf-encoded/00-disabled-write/template.vsm  rust ok off_rust same vs_rust pass
+[132/247] pass b                   as rtl      4 words     4 steps 109824 lw   32.58 s  proofs_lean/evidence/lbf-encoded/01-disabled-discard/template.vsm  rust ok off_rust same vs_rust pass
+[133/247] pass b                   as rtl      4 words     4 steps 109824 lw   25.84 s  proofs_lean/evidence/lbf-encoded/02-disabled-mask-off/template.vsm  rust ok off_rust same vs_rust pass
+[134/247] pass b                   as rtl      4 words     4 steps 109824 lw   21.47 s  proofs_lean/evidence/lbf-encoded/03-disabled-narrow-off/template.vsm  rust ok off_rust same vs_rust pass
+[135/247] pass b                   as rtl      5 words     5 steps 109824 lw   21.15 s  proofs_lean/evidence/lbf-encoded/04-disabled-chain/template.vsm  rust ok off_rust same vs_rust pass
+[136/247] pass b                   as rtl      4 words     4 steps 109824 lw   20.81 s  proofs_lean/evidence/lbf-encoded/05-after-alu-imm/template.vsm  rust ok off_rust same vs_rust pass
+[137/247] pass b                   as rtl      4 words     4 steps 109824 lw   21.29 s  proofs_lean/evidence/lbf-encoded/06-after-mau/template.vsm  rust ok off_rust same vs_rust pass
+[138/247] pass b                   as rtl      4 words     4 steps 109824 lw   20.03 s  proofs_lean/evidence/lbf-encoded/07-after-two-ordinary/template.vsm  rust ok off_rust same vs_rust pass
+[139/247] pass b                   as rtl      1 words     1 steps 109824 lw   17.97 s  proofs_lean/evidence/lbf-encoded/08-producer-new/driver.vsm  rust ok off_rust same vs_rust pass
+[140/247] pass b                   as rtl      5 words     5 steps 109824 lw   15.76 s  proofs_lean/evidence/lbf-encoded/08-producer-new/intended.vsm  rust ok off_rust same vs_rust pass
+[141/247] pass b                   as rtl      4 words     4 steps 109824 lw   15.68 s  proofs_lean/evidence/lbf-encoded/08-producer-new/template.vsm  rust ok off_rust same vs_rust pass
+[142/247] pass b                   as rtl      1 words     1 steps 109824 lw   14.64 s  proofs_lean/evidence/lbf-encoded/09-noforward-producer-new/driver.vsm  rust ok off_rust same vs_rust pass
+[143/247] pass b                   as rtl      5 words     5 steps 109824 lw   15.18 s  proofs_lean/evidence/lbf-encoded/09-noforward-producer-new/intended.vsm  rust ok off_rust same vs_rust pass
+[144/247] pass b                   as rtl      4 words     4 steps 109824 lw   15.94 s  proofs_lean/evidence/lbf-encoded/09-noforward-producer-new/template.vsm  rust ok off_rust same vs_rust pass
+[145/247] pass b                   as rtl      7 words     7 steps 109824 lw   15.71 s  proofs_lean/evidence/lbf-encoded/10-nop/intended.vsm  rust ok off_rust same vs_rust pass
+[146/247] pass b                   as rtl      4 words     4 steps 109824 lw   16.55 s  proofs_lean/evidence/lbf-encoded/10-nop/template.vsm  rust ok off_rust same vs_rust pass
+[147/247] pass b                   as rtl      8 words     8 steps 109824 lw   15.14 s  proofs_lean/evidence/ul29/solution.vsm  rust ok off_rust same vs_rust pass
+[148/247] pass c                   as rtl     19 words    19 steps 109824 lw   15.17 s  research/experiments/algo-redesign/t_coord.vsm 3584 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM) vs_rust pass
+[149/247] pass c                   as rtl     20 words    20 steps 109824 lw   15.68 s  research/experiments/algo-redesign/t_coord2.vsm 3584 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM) vs_rust pass
+[150/247] pass c                   as rtl     54 words    54 steps 109824 lw   19.89 s  research/experiments/fable52/v13_54.vsm 4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[151/247] pass c                   as rtl     55 words    55 steps 109824 lw   19.80 s  research/experiments/fable52/v13_55.vsm 4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[152/247] pass c                   as rtl     47 words    47 steps 109824 lw   19.47 s  research/experiments/fable52/v15_47.vsm 4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+[153/247] pass c                   as rtl     47 words    47 steps 109824 lw   18.51 s  research/experiments/fable52/v15_47_commented.vsm 4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass

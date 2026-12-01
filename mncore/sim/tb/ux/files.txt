@@ -1,0 +1,10 @@
+# WP39: the micro-coded shared execution unit mn_ux (rtl/fpu/mn_ux.v, microcode mn_ux_rom.v from
+# rtl/fpu/ux/) against the jobs of the unit vectors. Default stimulus mncore/sim/tb/ux/fixed/stim.txt (the
+# vectors_fixed rows); all generated vectors: python mncore/sim/tb/ux/ux_vec.py
+top: tb_ux
+rtl_top: mn_ux
+mncore/fpga/recipes/mn_ram_lut.v
+mncore/fpga/recipes/mn_mul_pipe.v
+mncore/rtl/fpu/mn_ux_rom.v
+mncore/rtl/fpu/mn_ux.v
+mncore/sim/tb/ux/tb_ux.sv

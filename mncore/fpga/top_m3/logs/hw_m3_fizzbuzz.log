@@ -1,0 +1,4 @@
+# hwrun vpe 2026-12-01 17:09:45: design 0x07, 27000000 Hz, 2000000 baud, imem 512, topo (1, 1, 1, 16, 4), LM 2048, units L1BM / L2BM / MV, FPALU=1 MAU=1 BFN=1 REPLICA=0, rtl table vpe16_lm11/results_TB_UX3.tsv (811 rows), 1 programs
+[1/1] pass c                   as rtl     47 words    47 steps 109824 lw   77.48 s  problems/challenge/20.fizzbuzz/answer.vsm 4480 differ, 0 only official, 0 only board rust ok off_rust differ(DRAM,L2BM) vs_rust pass
+# 1 programs in 83 s; link: crc_err 0 frame_err 0 overrun 0 timeout 0, host retries 0
+# pass 1/1 (official or the zero-rule Rust run); as the RTL simulation 1/1
