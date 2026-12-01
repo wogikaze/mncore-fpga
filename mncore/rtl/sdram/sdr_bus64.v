@@ -9,6 +9,9 @@
 // stays in one row for 128 long words (1 KiB) and then moves to the next bank.
 //
 // ASYNC = 0: the whole design runs on clk/rst (sclk/srst unused).
+//            QAW = 0 (WP47): no request queue; the bus goes straight into the controller's two-entry
+//            request window (req_ready = the controller's registered cmd_ready). The fewest LUTs: no
+//            LUT RAM, no pointers.
 // ASYNC = 1: the bus side runs on clk/rst, the controller on sclk/srst. Requests and responses
 //            cross through asynchronous FIFOs; the number of reads in flight is limited to
 //            2**RAW so the response FIFO never overflows. Assert rst and srst together.
@@ -114,7 +117,21 @@ module sdr_bus64 #(
     end
 
     generate
-        if (ASYNC == 0) begin : g_sync
+        if (ASYNC == 0 && QAW == 0) begin : g_direct
+            // WP47: the controller's request window is the only queue
+            assign q_out     = q_in;
+            assign q_empty   = !req_valid;
+            assign req_ready = cmd_ready;
+            assign init_done = c_init_done;
+            /* verilator lint_off UNUSEDSIGNAL */
+            wire unused_pop = q_pop;             // the controller takes the request when it is ready
+            /* verilator lint_on UNUSEDSIGNAL */
+
+            always @(posedge clk) begin
+                rsp_valid <= pk_v && !rst;
+                if (pk_v) rsp_rdata <= pk_d;
+            end
+        end else if (ASYNC == 0) begin : g_sync
             wire q_full;
             sdr_fifo #(.W(QW), .AW(QAW)) u_q (
                 .clk(clk), .rst(rst), .we(req_acc), .wdata(q_in), .full(q_full),

@@ -25,6 +25,7 @@ if shutil.which("yosys") is None:
 
 # 27 MHz input: f = 27 * (FBDIV_SEL + 1) / (IDIV_SEL + 1), VCO = f * ODIV_SEL in 500..1250 MHz
 PLL = {
+    27: dict(IDIV_SEL=0, FBDIV_SEL=0, ODIV_SEL=32, CL=2),    # WP47: M4, the controller on the core clock
     54: dict(IDIV_SEL=0, FBDIV_SEL=1, ODIV_SEL=16, CL=2),
     81: dict(IDIV_SEL=0, FBDIV_SEL=2, ODIV_SEL=8, CL=2),
     99: dict(IDIV_SEL=2, FBDIV_SEL=10, ODIV_SEL=8, CL=2),

@@ -38,23 +38,26 @@ if shutil.which("openFPGALoader") is None:
     os.environ["PATH"] = os.pathsep.join([str(_oss / "bin"), str(_oss / "lib"), os.environ.get("PATH", "")])
 
 
+LOCK_ID = ["WP05"]          # --lock-id: the WP that holds (or takes) the lock (WP47)
+
+
 def take_lock():
     """Returns True if this run created the lock (and must remove it)."""
     if LOCK.exists():
         age = time.time() - LOCK.stat().st_mtime
         text = LOCK.read_text(encoding="utf-8", errors="replace").strip()
-        if text.startswith("WP05"):
+        if text.startswith(LOCK_ID[0]):
             return False                    # already held by this WP's session
         if age < 2 * 3600:
             sys.exit(f"board is locked ({text!r}, {age / 60:.0f} min old): test deferred")
-    LOCK.write_text(f"WP05 {datetime.datetime.now().isoformat(timespec='seconds')} sdram_test\n",
+    LOCK.write_text(f"{LOCK_ID[0]} {datetime.datetime.now().isoformat(timespec='seconds')} sdram_test\n",
                     encoding="utf-8")
     return True
 
 
 def drop_lock():
     try:
-        if LOCK.read_text(encoding="utf-8").startswith("WP05"):
+        if LOCK.read_text(encoding="utf-8").startswith(LOCK_ID[0]):
             LOCK.unlink()
     except FileNotFoundError:
         pass
@@ -126,7 +129,10 @@ def main():
     ap.add_argument("--baud", type=int, default=1000000)
     ap.add_argument("--iters", type=int, default=3)
     ap.add_argument("--timeout", type=float, default=60.0)
+    ap.add_argument("--lock-id", default="WP05",
+                    help="the WP id in the board lock (WP47: a lock of this WP is used as it is and kept)")
     a = ap.parse_args()
+    LOCK_ID[0] = a.lock_id
     mine = take_lock()
     try:
         results = [(fs, run_one(fs, a.port, a.baud, a.iters, a.timeout)) for fs in a.fs]
